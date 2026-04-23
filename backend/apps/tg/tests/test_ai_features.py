@@ -579,7 +579,7 @@ class CsvUploadAiAnalysisTests(TestCase):
         return buf
 
     def test_valid_csv_upload_returns_202(self):
-        with patch("apps.tg.tasks.analyze_csv_upload_task.delay") as mock_task:
+        with patch("apps.tg.tasks.analyze_csv_upload_task.delay"):
             r = self.client.post(
                 "/api/telemetry-uploads/",
                 {"file": self._make_csv()},
