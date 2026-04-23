@@ -51,6 +51,23 @@ export async function listTelemetryUploads(
   }
 }
 
+export async function getTelemetryUpload(
+  base: string,
+  token: string,
+  uploadId: number,
+): Promise<UploadedTelemetryFile | null> {
+  try {
+    const res = await fetch(`${base}/api/telemetry-uploads/${uploadId}/`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as UploadedTelemetryFile;
+  } catch {
+    return null;
+  }
+}
+
 export async function reanalyzeTelemetryUpload(
   base: string,
   token: string,

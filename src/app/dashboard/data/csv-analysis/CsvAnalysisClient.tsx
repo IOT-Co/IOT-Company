@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  getTelemetryUpload,
   listTelemetryUploads,
   reanalyzeTelemetryUpload,
   uploadTelemetryCsv,
@@ -357,6 +358,25 @@ export function CsvAnalysisClient() {
     if (live) void loadHistory();
   }, [live, loadHistory]);
 
+  // Extract primitives so the polling effect has clean, lint-safe deps.
+  const pollingId = current?.analysis_status === "running" ? current.id : null;
+
+  // Poll the backend every 3 s while the current upload is still being analysed.
+  // Stops automatically once analysis_status moves away from "running".
+  useEffect(() => {
+    if (!pollingId || !base || !token) return;
+    const timer = setInterval(async () => {
+      const updated = await getTelemetryUpload(base, token, pollingId);
+      if (!updated) return;
+      setCurrent(updated);
+      if (updated.analysis_status !== "running") {
+        clearInterval(timer);
+        void loadHistory();
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [pollingId, base, token, loadHistory]);
+
   function handleFileDrop(e: React.DragEvent) {
     e.preventDefault();
     setDragOver(false);
@@ -495,11 +515,11 @@ export function CsvAnalysisClient() {
             onClick={() => void handleUpload()}
             className="rounded-xl border border-accent/40 bg-accent/15 px-5 py-2 text-sm font-medium text-foreground hover:bg-accent/25 disabled:opacity-40"
           >
-            {uploading ? "Uploading & analysing…" : "Upload & analyse"}
+            {uploading ? "Uploading…" : "Upload & analyse"}
           </button>
           {uploading ? (
             <p className="self-center text-xs text-muted-foreground">
-              This may take 15–30 seconds while the AI processes your data.
+              Uploading your file…
             </p>
           ) : null}
         </div>
@@ -536,7 +556,9 @@ export function CsvAnalysisClient() {
           </div>
 
           {current.analysis_status === "running" ? (
-            <p className="mt-4 text-sm text-muted">Analysis in progress…</p>
+            <p className="mt-4 text-sm text-muted">
+              AI analysis in progress — checking automatically every few seconds…
+            </p>
           ) : null}
 
           {analysisError ? (
