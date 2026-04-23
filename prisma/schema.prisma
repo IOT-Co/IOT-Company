@@ -1,0 +1,23 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Provider: postgresql for production, sqlite for local dev
+  // Set DATABASE_URL environment variable before running prisma commands
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  /// Stored lowercase; enforce at application layer before insert.
+  email         String    @unique
+  passwordHash  String
+  name          String?
+  company       String?
+  role          String?
+  emailVerified Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}

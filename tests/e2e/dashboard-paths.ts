@@ -1,0 +1,23 @@
+/** Authenticated dashboard routes (sidebar + welcome + admin shell). */
+export const DASHBOARD_AUTH_PATHS = [
+  "/dashboard",
+  "/dashboard/projects",
+  "/dashboard/assets",
+  "/dashboard/devices",
+  "/dashboard/device-types",
+  "/dashboard/alerts",
+  "/dashboard/thresholds",
+  "/dashboard/activity",
+  "/dashboard/data",
+  "/dashboard/notes",
+  "/dashboard/reports",
+  "/dashboard/billing",
+  "/dashboard/team",
+  "/dashboard/support",
+  "/dashboard/settings",
+  "/dashboard/welcome",
+  "/dashboard/advisor",
+  "/dashboard/admin/devices",
+  "/dashboard/admin/device-types",
+  "/dashboard/admin/devices/new",
+] as const;

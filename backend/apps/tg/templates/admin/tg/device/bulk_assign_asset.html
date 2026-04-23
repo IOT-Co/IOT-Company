@@ -1,0 +1,23 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url 'admin:tg_device_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; {% trans 'Bulk assign asset' %}
+</div>
+{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{% trans "Only devices whose project matches the asset's project will be updated. Others are skipped and reported." %}</p>
+<form method="post">{% csrf_token %}
+  <fieldset class="module aligned">
+    {{ asset_form.as_p }}
+  </fieldset>
+  <div class="submit-row">
+    <input type="submit" class="default" value="{% trans 'Assign' %}">
+    <a href="{% url 'admin:tg_device_changelist' %}" class="button cancel-link">{% trans 'Cancel' %}</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+{% block form_top %}
+{% if one_time_device_key %}
+<div class="help" style="background:#fff8e1;padding:14px 16px;margin-bottom:16px;border:1px solid #f0ad4e;border-radius:4px;max-width:960px;">
+  <strong style="display:block;margin-bottom:8px;">{% trans "One-time API key" %}</strong>
+  <p class="help" style="margin:0 0 8px 0;">{% trans "Copy this value now. It will not be shown again after you navigate away or refresh." %}</p>
+  <pre id="tg-one-time-key" style="white-space:pre-wrap;user-select:all;font-size:13px;line-height:1.4;padding:12px;background:#fff;border:1px solid #ddd;border-radius:4px;margin:0;">{{ one_time_device_key }}</pre>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,259 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ───────────────────────────────────────────────────────────────────────────
+  # Job 1: Frontend unit tests (Vitest)
+  # ───────────────────────────────────────────────────────────────────────────
+  frontend-unit:
+    name: Frontend Unit Tests (Vitest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Vitest
+        run: npm test
+        env:
+          DATABASE_URL: file:./prisma/dev.db
+          AUTH_SECRET: ci-test-secret
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Job 2: Backend unit tests (Django / SQLite)
+  # ───────────────────────────────────────────────────────────────────────────
+  backend-unit:
+    name: Backend Unit Tests (Django)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Django tests
+        run: python manage.py test apps.tg.tests
+        env:
+          USE_SQLITE: "1"
+          DJANGO_DEBUG: "1"
+          DJANGO_SECRET_KEY: ci-test-secret
+          DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Job 3: Playwright E2E — Prisma-only (no Django required)
+  # ───────────────────────────────────────────────────────────────────────────
+  playwright-prisma:
+    name: Playwright E2E (Prisma-only)
+    runs-on: ubuntu-latest
+    needs: [frontend-unit]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Push Prisma schema to SQLite
+        run: npx prisma db push
+        env:
+          DATABASE_URL: file:./prisma/dev.db
+
+      - name: Run Playwright Prisma-only specs
+        run: npx playwright test tests/e2e/signup-flow.spec.ts tests/e2e/marketing-and-guards.spec.ts
+        env:
+          DATABASE_URL: file:./prisma/dev.db
+          AUTH_SECRET: ci-test-secret
+          E2E_PRISMA_ONLY: "1"
+          CI: "true"
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-prisma
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Upload test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-prisma
+          path: test-results/
+          retention-days: 7
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Job 4: Full-stack Django E2E (main branch / PRs targeting main only)
+  # ───────────────────────────────────────────────────────────────────────────
+  playwright-django:
+    name: Playwright E2E (Full-stack Django)
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+    needs: [frontend-unit, backend-unit]
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: testogauge
+          POSTGRES_USER: testogauge
+          POSTGRES_PASSWORD: testogauge
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Python dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+
+      - name: Run Django migrations
+        working-directory: backend
+        run: python manage.py migrate
+        env:
+          DJANGO_SECRET_KEY: ci-test-secret
+          DJANGO_DEBUG: "1"
+          DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+          POSTGRES_HOST: localhost
+          POSTGRES_DB: testogauge
+          POSTGRES_USER: testogauge
+          POSTGRES_PASSWORD: testogauge
+          REDIS_HOST: localhost
+          REDIS_PORT: "6379"
+
+      - name: Seed demo data
+        working-directory: backend
+        run: |
+          python manage.py seed_demo
+          python manage.py seed_pier_demo
+        env:
+          DJANGO_SECRET_KEY: ci-test-secret
+          DJANGO_DEBUG: "1"
+          DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+          POSTGRES_HOST: localhost
+          POSTGRES_DB: testogauge
+          POSTGRES_USER: testogauge
+          POSTGRES_PASSWORD: testogauge
+          REDIS_HOST: localhost
+          REDIS_PORT: "6379"
+
+      - name: Start Django server in background
+        working-directory: backend
+        run: python manage.py runserver 127.0.0.1:8000 &
+        env:
+          DJANGO_SECRET_KEY: ci-test-secret
+          DJANGO_DEBUG: "1"
+          DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+          CORS_ALLOWED_ORIGINS: "http://127.0.0.1:3000,http://localhost:3000"
+          POSTGRES_HOST: localhost
+          POSTGRES_DB: testogauge
+          POSTGRES_USER: testogauge
+          POSTGRES_PASSWORD: testogauge
+          REDIS_HOST: localhost
+          REDIS_PORT: "6379"
+          CHANNEL_LAYER_IN_MEMORY: "1"
+          CELERY_TASK_ALWAYS_EAGER: "1"
+
+      - name: Wait for Django to be ready
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf -o /dev/null http://127.0.0.1:8000/api/health/; then
+              break
+            fi
+            echo "Waiting for Django... attempt $i"
+            sleep 2
+          done
+
+      - name: Push Prisma schema to SQLite
+        run: npx prisma db push
+        env:
+          DATABASE_URL: file:./prisma/dev.db
+
+      - name: Run full-stack Playwright specs
+        run: npx playwright test tests/e2e/django-demo-login.spec.ts tests/e2e/pier-demo.spec.ts
+        env:
+          DATABASE_URL: file:./prisma/dev.db
+          AUTH_SECRET: ci-test-secret
+          NEXT_PUBLIC_DJANGO_API_URL: "http://127.0.0.1:8000"
+          DJANGO_API_URL: "http://127.0.0.1:8000"
+          E2E_WITH_DJANGO: "1"
+          CI: "true"
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-django
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Upload test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-django
+          path: test-results/
+          retention-days: 7
