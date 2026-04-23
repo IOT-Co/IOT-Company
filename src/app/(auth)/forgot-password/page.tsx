@@ -25,11 +25,21 @@ export default function ForgotPasswordPage() {
     setError(null);
     setPending(true);
     try {
-      await fetch(`${base}/api/auth/password-reset/request/`, {
+      const res = await fetch(`${base}/api/auth/password-reset/request/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        const detail = (data as { detail?: string }).detail;
+        if (res.status === 429) {
+          setError("Too many requests. Please wait a moment and try again.");
+        } else {
+          setError(detail ?? "Something went wrong. Please try again.");
+        }
+        return;
+      }
       setSent(true);
     } catch {
       setError("Network error. Please try again.");

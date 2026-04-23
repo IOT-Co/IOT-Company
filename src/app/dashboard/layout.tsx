@@ -1,6 +1,8 @@
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { DashboardTopBar } from "@/components/dashboard/DashboardTopBar";
 import { DashboardShellClient } from "./DashboardShellClient";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -8,11 +10,16 @@ export const metadata: Metadata = {
   description: "TESTOGAUGE client dashboard—monitoring programs, usage, and billing.",
 };
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const session = await auth();
+  if (!session) {
+    redirect("/sign-in");
+  }
+
   return (
     <div className="flex min-h-[100dvh] flex-1 flex-col bg-background md:flex-row">
       <DashboardSidebar />

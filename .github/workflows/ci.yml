@@ -277,11 +277,14 @@ jobs:
         run: |
           for i in $(seq 1 30); do
             if curl -sf -o /dev/null http://127.0.0.1:8000/api/health/; then
-              break
+              echo "Django is ready after attempt $i"
+              exit 0
             fi
             echo "Waiting for Django... attempt $i"
             sleep 2
           done
+          echo "ERROR: Django did not become ready in time"
+          exit 1
 
       - name: Push Prisma schema to SQLite
         run: npx prisma db push

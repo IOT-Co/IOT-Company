@@ -127,7 +127,7 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<p className="mt-10 text-sm text-muted">Loading…</p>}>
       <ResetPasswordForm />
     </Suspense>
   );

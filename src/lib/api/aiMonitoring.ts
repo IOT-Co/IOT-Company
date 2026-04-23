@@ -54,19 +54,23 @@ export async function fetchAnomalies(
   token: string,
   params: Record<string, string | undefined> = {},
 ): Promise<AnomalyEventDto[]> {
-  const q = new URLSearchParams();
-  if (!params.page_size) q.set("page_size", "50");
-  for (const [k, v] of Object.entries(params)) {
-    if (v) q.set(k, v);
+  try {
+    const q = new URLSearchParams();
+    if (!params.page_size) q.set("page_size", "50");
+    for (const [k, v] of Object.entries(params)) {
+      if (v) q.set(k, v);
+    }
+    const url = `${base}/api/anomalies/?${q}`;
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as Paginated<AnomalyEventDto>;
+    return data.results ?? [];
+  } catch {
+    return [];
   }
-  const url = `${base}/api/anomalies/?${q}`;
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-  });
-  if (!res.ok) return [];
-  const data = (await res.json()) as Paginated<AnomalyEventDto>;
-  return data.results ?? [];
 }
 
 export async function fetchPredictions(
@@ -74,19 +78,23 @@ export async function fetchPredictions(
   token: string,
   params: Record<string, string | undefined> = {},
 ): Promise<PredictiveInsightDto[]> {
-  const q = new URLSearchParams();
-  if (!params.page_size) q.set("page_size", "50");
-  for (const [k, v] of Object.entries(params)) {
-    if (v) q.set(k, v);
+  try {
+    const q = new URLSearchParams();
+    if (!params.page_size) q.set("page_size", "50");
+    for (const [k, v] of Object.entries(params)) {
+      if (v) q.set(k, v);
+    }
+    const url = `${base}/api/predictions/?${q}`;
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as Paginated<PredictiveInsightDto>;
+    return data.results ?? [];
+  } catch {
+    return [];
   }
-  const url = `${base}/api/predictions/?${q}`;
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-  });
-  if (!res.ok) return [];
-  const data = (await res.json()) as Paginated<PredictiveInsightDto>;
-  return data.results ?? [];
 }
 
 export async function fetchSummaries(
@@ -94,19 +102,23 @@ export async function fetchSummaries(
   token: string,
   params: Record<string, string | undefined> = {},
 ): Promise<MonitoringSummaryDto[]> {
-  const q = new URLSearchParams();
-  if (!params.page_size) q.set("page_size", "20");
-  for (const [k, v] of Object.entries(params)) {
-    if (v) q.set(k, v);
+  try {
+    const q = new URLSearchParams();
+    if (!params.page_size) q.set("page_size", "20");
+    for (const [k, v] of Object.entries(params)) {
+      if (v) q.set(k, v);
+    }
+    const url = `${base}/api/summaries/?${q}`;
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as Paginated<MonitoringSummaryDto>;
+    return data.results ?? [];
+  } catch {
+    return [];
   }
-  const url = `${base}/api/summaries/?${q}`;
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-  });
-  if (!res.ok) return [];
-  const data = (await res.json()) as Paginated<MonitoringSummaryDto>;
-  return data.results ?? [];
 }
 
 export async function generateMonitoringSummary(

@@ -8,6 +8,7 @@ from datetime import timezone as dt_timezone
 
 import pandas as pd
 from celery import shared_task
+from celery.exceptions import MaxRetriesExceededError
 from django.core.files.base import ContentFile
 from django.db.models import Count, Q
 from django.utils import timezone
@@ -249,14 +250,12 @@ def process_export_job(self, job_id: int):
     except Exception as exc:
         logger.error("process_export_job failed job_id=%s: %s", job_id, exc)
         try:
-            # Attempt a retry; Celery raises MaxRetriesExceededError when exhausted.
             raise self.retry(exc=exc) from exc
-        except Exception:
+        except MaxRetriesExceededError:
             # All retries exhausted — mark permanently failed.
             job.status = "failed"
             job.error_message = str(exc)[:2000]
             job.save(update_fields=["status", "error_message"])
-            raise
 
 
 @shared_task(bind=True, max_retries=3, default_retry_delay=30)
@@ -589,6 +588,15 @@ def analyze_csv_upload_task(self, upload_id: int):
         )
 
         if analysis.get("error"):
+            # Retry with exponential backoff on rate-limit errors.
+            if "rate_limit" in str(analysis.get("error", "")).lower() or "rate-limit" in str(analysis.get("error", "")).lower():
+                attempt = self.request.retries
+                countdown = 30 * (2 ** attempt)
+                logger.warning("analyze_csv_upload_task rate-limited upload_id=%s, retry %s in %ss", upload_id, attempt + 1, countdown)
+                try:
+                    raise self.retry(countdown=countdown)
+                except MaxRetriesExceededError:
+                    pass
             obj.analysis_status = "failed"
             obj.analysis = {"error": analysis["error"]}
         else:
@@ -602,11 +610,10 @@ def analyze_csv_upload_task(self, upload_id: int):
         logger.error("analyze_csv_upload_task failed upload_id=%s: %s", upload_id, exc)
         try:
             raise self.retry(exc=exc) from exc
-        except Exception:
+        except MaxRetriesExceededError:
             obj.analysis_status = "failed"
             obj.analysis = {"error": str(exc)[:500]}
             obj.save(update_fields=["analysis_status", "analysis"])
-            raise
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=15)

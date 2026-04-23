@@ -30,13 +30,17 @@ function AcceptInviteForm() {
   useEffect(() => {
     if (!token || !base) return;
     (async () => {
-      const res = await fetch(`${base}/api/auth/accept-invite/?token=${encodeURIComponent(token)}`);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setMetaError((data as { detail?: string }).detail ?? "Invalid invitation.");
-        return;
+      try {
+        const res = await fetch(`${base}/api/auth/accept-invite/?token=${encodeURIComponent(token)}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setMetaError((data as { detail?: string }).detail ?? "Invalid invitation.");
+          return;
+        }
+        setMeta(data as InviteMeta);
+      } catch {
+        setMetaError("Network error. Please check your connection and try again.");
       }
-      setMeta(data as InviteMeta);
     })();
   }, [token, base]);
 
@@ -205,7 +209,7 @@ function AcceptInviteForm() {
 
 export default function AcceptInvitePage() {
   return (
-    <Suspense>
+    <Suspense fallback={<p className="mt-10 text-sm text-muted">Loading invitation…</p>}>
       <AcceptInviteForm />
     </Suspense>
   );

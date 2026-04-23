@@ -42,7 +42,7 @@ def reset_client_for_tests():
 @dataclass
 class ChatOutcome:
     ok: bool
-    kind: str  # success | missing_key | timeout | api_error | bad_json
+    kind: str  # success | missing_key | timeout | rate_limit | api_error | bad_json
     text: str | None = None
     data: dict[str, Any] | None = None
     usage: dict[str, int] | None = None
@@ -99,6 +99,23 @@ def chat_text(
     except Exception as e:
         elapsed = time.monotonic() - t0
         err_name = type(e).__name__
+
+        # Distinguish rate-limit errors (HTTP 429) so callers can retry with backoff.
+        try:
+            from openai import RateLimitError as _RateLimitError  # noqa: PLC0415
+            if isinstance(e, _RateLimitError):
+                logger.warning(
+                    "openai rate_limit feature=%s model=%s user_id=%s project_id=%s elapsed=%.2fs",
+                    feature, m, user_id, project_id, elapsed,
+                )
+                return ChatOutcome(
+                    ok=False,
+                    kind="rate_limit",
+                    error_message="The AI service is temporarily rate-limited. Please try again shortly.",
+                )
+        except ImportError:
+            pass
+
         if "Timeout" in err_name or "timeout" in str(e).lower():
             logger.warning(
                 "openai timeout feature=%s model=%s user_id=%s project_id=%s elapsed=%.2fs",

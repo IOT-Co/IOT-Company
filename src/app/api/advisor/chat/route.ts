@@ -586,6 +586,13 @@ export async function POST(req: Request): Promise<Response> {
     const systemArchitecture = computeSystemArchitecture(merged);
 
     // Layer 5: Stream advisory text from OpenAI
+    if (!advisoryRes.ok) {
+      const errBody = await advisoryRes.text().catch(() => "");
+      send({ type: "error", message: `AI service error (${advisoryRes.status}): ${errBody.slice(0, 200)}` });
+      send({ type: "done" });
+      return;
+    }
+
     const reader = advisoryRes.body?.getReader();
     const decoder = new TextDecoder();
     let lineBuffer = "";

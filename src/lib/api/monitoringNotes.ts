@@ -16,14 +16,18 @@ export async function fetchMonitoringNotes(
   token: string,
   opts?: { pageSize?: number },
 ): Promise<{ ok: true; rows: MonitoringNoteRow[] } | { ok: false }> {
-  const pageSize = opts?.pageSize ?? 100;
-  const res = await fetch(`${base}/api/notes/?page_size=${pageSize}`, {
-    headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-  });
-  if (!res.ok) return { ok: false };
-  const data = (await res.json()) as Paginated<MonitoringNoteRow>;
-  return { ok: true, rows: data.results ?? [] };
+  try {
+    const pageSize = opts?.pageSize ?? 100;
+    const res = await fetch(`${base}/api/notes/?page_size=${pageSize}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return { ok: false };
+    const data = (await res.json()) as Paginated<MonitoringNoteRow>;
+    return { ok: true, rows: data.results ?? [] };
+  } catch {
+    return { ok: false };
+  }
 }
 
 export async function createMonitoringNote(

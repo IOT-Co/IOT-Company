@@ -245,7 +245,7 @@ class CompanyUsersView(APIView):
         rows = (
             User.objects.filter(company_id=cid)
             .order_by("email")
-            .values("id", "email", "first_name", "last_name", "role")
+            .values("id", "email", "first_name", "last_name", "role")[:200]
         )
         return Response(list(rows))
 
@@ -2145,6 +2145,18 @@ def readings_aggregate(request):
 
     date_from = request.query_params.get("date_from")
     date_to = request.query_params.get("date_to")
+    if date_from and date_to:
+        from datetime import timedelta
+
+        from django.utils.dateparse import parse_datetime as _pd
+
+        dt_from = _pd(date_from)
+        dt_to = _pd(date_to)
+        if dt_from and dt_to and (dt_to - dt_from) > timedelta(days=90):
+            return Response(
+                {"detail": "Date range must not exceed 90 days. Use date_from and date_to within a 90-day window."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
     if date_from:
         qs = qs.filter(timestamp__gte=date_from)
     if date_to:
@@ -2296,7 +2308,7 @@ def device_poll_commands(request):
     now = timezone.now()
     ids = list(pending.values_list("pk", flat=True))
     pending.update(status="sent", sent_at=now)
-    commands = DeviceCommand.objects.filter(pk__in=ids)
+    commands = DeviceCommand.objects.filter(pk__in=ids).select_related("issued_by", "device")
     return Response(DeviceCommandSerializer(commands, many=True).data)
 
 
@@ -2352,7 +2364,7 @@ class TelemetryUploadViewSet(CompanyScopedViewSet):
 
     def get_queryset(self):
         cid = self.request.user.company_id
-        return UploadedTelemetryFile.objects.filter(company_id=cid)
+        return UploadedTelemetryFile.objects.filter(company_id=cid).select_related("uploaded_by")
 
     def create(self, request):
         uploaded = request.FILES.get("file")
@@ -2453,8 +2465,14 @@ class TelemetryUploadViewSet(CompanyScopedViewSet):
         if not parse_result["ok"]:
             return Response({"detail": parse_result["error"]}, status=status.HTTP_400_BAD_REQUEST)
 
-        obj.analysis_status = "running"
-        obj.save(update_fields=["analysis_status"])
+        # Atomic conditional update: only enqueue if not already running.
+        # This prevents duplicate AI jobs from concurrent reanalyze requests.
+        updated = UploadedTelemetryFile.objects.filter(
+            pk=obj.pk,
+            analysis_status__in=["ready", "failed"],
+        ).update(analysis_status="running")
+        if not updated:
+            return Response({"status": "running"}, status=status.HTTP_202_ACCEPTED)
 
         from apps.tg.tasks import analyze_csv_upload_task
         analyze_csv_upload_task.delay(obj.id)
