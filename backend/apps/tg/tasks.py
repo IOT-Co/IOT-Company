@@ -5,16 +5,25 @@ from __future__ import annotations
 import io
 import logging
 from datetime import timezone as dt_timezone
-import pandas as pd
 
-logger = logging.getLogger(__name__)
-from django.utils.dateparse import parse_datetime
+import pandas as pd
 from celery import shared_task
 from django.core.files.base import ContentFile
 from django.db.models import Count, Q
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from reportlab.lib.pagesizes import letter
 
+from apps.tg.models import (
+    Alert,
+    AnomalyEvent,
+    Device,
+    MonitoringNote,
+    MonitoringSummary,
+    PredictiveInsight,
+    Report,
+    TelemetryReading,
+)
 from apps.tg.services.report_pdf import (
     BrandedReportCanvas,
     draw_string_safe,
@@ -24,18 +33,7 @@ from apps.tg.services.report_pdf import (
     resolve_document_title,
 )
 
-from apps.tg.models import (
-    Alert,
-    AnomalyEvent,
-    Device,
-    ExportJob,
-    MonitoringNote,
-    MonitoringSummary,
-    PredictiveInsight,
-    Project,
-    Report,
-    TelemetryReading,
-)
+logger = logging.getLogger(__name__)
 
 
 @shared_task(bind=True, max_retries=3, default_retry_delay=30)

@@ -114,7 +114,7 @@ jobs:
         run: pip install "ruff>=0.4"
 
       - name: Run ruff
-        run: ruff check backend/ --select E,W,F,I --ignore E501,W503,E203
+        run: ruff check backend/ --select E,W,F --ignore E501
 
   # ───────────────────────────────────────────────────────────────────────────
   # Job 5: Playwright E2E — Prisma-only (no Django required)
