@@ -116,24 +116,28 @@ export function ReportsHubClient() {
 
   const reloadScheduled = async () => {
     if (!live || !base || !token || !projectId) return;
-    const sr = await fetch(`${base}/api/scheduled-reports/`, {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: "no-store",
-    });
-    if (!sr.ok) return;
-    const sj = (await sr.json()) as {
-      results?: {
-        id: number;
-        project: number;
-        report_type: string;
-        frequency: string;
-        is_active: boolean;
-        next_run_at: string | null;
-      }[];
-    };
-    setScheduled(
-      (sj.results ?? []).filter((x) => x.project === Number(projectId)),
-    );
+    try {
+      const sr = await fetch(`${base}/api/scheduled-reports/`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      if (!sr.ok) return;
+      const sj = (await sr.json()) as {
+        results?: {
+          id: number;
+          project: number;
+          report_type: string;
+          frequency: string;
+          is_active: boolean;
+          next_run_at: string | null;
+        }[];
+      };
+      setScheduled(
+        (sj.results ?? []).filter((x) => x.project === Number(projectId)),
+      );
+    } catch {
+      // Network error — leave existing schedule list intact.
+    }
   };
 
   useEffect(() => {
@@ -144,45 +148,49 @@ export function ReportsHubClient() {
     }
     let cancelled = false;
     (async () => {
-      const [ar, dr, sr] = await Promise.all([
-        fetch(`${base}/api/assets/?project=${encodeURIComponent(projectId)}`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        }),
-        fetch(`${base}/api/devices/?project=${encodeURIComponent(projectId)}`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        }),
-        fetch(`${base}/api/scheduled-reports/`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        }),
-      ]);
-      if (cancelled) return;
-      if (ar.ok) {
-        const j = (await ar.json()) as { results?: { id: number; name: string }[] };
-        setAssets(j.results ?? []);
-      }
-      if (dr.ok) {
-        const j = (await dr.json()) as {
-          results?: { id: number; serial_number: string }[];
-        };
-        setDevices(j.results ?? []);
-      }
-      if (sr.ok) {
-        const sj = (await sr.json()) as {
-          results?: {
-            id: number;
-            project: number;
-            report_type: string;
-            frequency: string;
-            is_active: boolean;
-            next_run_at: string | null;
-          }[];
-        };
-        setScheduled(
-          (sj.results ?? []).filter((x) => x.project === Number(projectId)),
-        );
+      try {
+        const [ar, dr, sr] = await Promise.all([
+          fetch(`${base}/api/assets/?project=${encodeURIComponent(projectId)}`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          }),
+          fetch(`${base}/api/devices/?project=${encodeURIComponent(projectId)}`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          }),
+          fetch(`${base}/api/scheduled-reports/`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          }),
+        ]);
+        if (cancelled) return;
+        if (ar.ok) {
+          const j = (await ar.json()) as { results?: { id: number; name: string }[] };
+          setAssets(j.results ?? []);
+        }
+        if (dr.ok) {
+          const j = (await dr.json()) as {
+            results?: { id: number; serial_number: string }[];
+          };
+          setDevices(j.results ?? []);
+        }
+        if (sr.ok) {
+          const sj = (await sr.json()) as {
+            results?: {
+              id: number;
+              project: number;
+              report_type: string;
+              frequency: string;
+              is_active: boolean;
+              next_run_at: string | null;
+            }[];
+          };
+          setScheduled(
+            (sj.results ?? []).filter((x) => x.project === Number(projectId)),
+          );
+        }
+      } catch {
+        // Network error — dropdowns will remain empty; user can refresh page.
       }
     })();
     return () => {
@@ -192,6 +200,10 @@ export function ReportsHubClient() {
 
   async function requestReport() {
     if (!live || !projectId || !base || !token) return;
+    if (repDateFrom > repDateTo) {
+      setMsg("Date from must be on or before Date to.");
+      return;
+    }
     setBusy(true);
     setMsg(null);
     try {
@@ -231,8 +243,11 @@ export function ReportsHubClient() {
         setNote("");
         await refreshLists();
       } else {
-        setMsg("Unable to queue the report. Verify permissions and try again.");
+        const data = await res.json().catch(() => ({}));
+        setMsg(formatDrfError(data, "Unable to queue the report. Verify permissions and try again."));
       }
+    } catch {
+      setMsg("Network error. Could not reach the API — check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -267,6 +282,8 @@ export function ReportsHubClient() {
             : "Could not start export job.";
         setMsg(detail);
       }
+    } catch {
+      setMsg("Network error. Could not reach the API — check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -274,6 +291,10 @@ export function ReportsHubClient() {
 
   async function runAiSummary() {
     if (!live || !projectId || !base || !token) return;
+    if (sumStart > sumEnd) {
+      setMsg("Summary 'From' date must be on or before the 'To' date.");
+      return;
+    }
     setBusy(true);
     setMsg(null);
     try {
@@ -291,6 +312,8 @@ export function ReportsHubClient() {
       } else {
         setMsg("Summary could not be generated. Check the date range and project data.");
       }
+    } catch {
+      setMsg("Network error. Could not reach the summary service — check your connection.");
     } finally {
       setBusy(false);
     }
@@ -298,6 +321,10 @@ export function ReportsHubClient() {
 
   async function runOpenAiSummaryFromReports() {
     if (!live || !projectId || !base || !token) return;
+    if (sumStart > sumEnd) {
+      setMsg("Summary 'From' date must be on or before the 'To' date.");
+      return;
+    }
     setBusy(true);
     setMsg(null);
     try {
@@ -321,6 +348,8 @@ export function ReportsHubClient() {
           ? "AI narrative summary generated and saved to the project record."
           : "AI narrative summary generated (not persisted — viewer role or policy).",
       );
+    } catch {
+      setMsg("Network error. Could not reach the AI summary service — check your connection.");
     } finally {
       setBusy(false);
     }
@@ -330,6 +359,10 @@ export function ReportsHubClient() {
     if (!live || !projectId || !base || !token) return;
     if (role === "viewer") {
       setMsg("Narrative draft generation requires an engineer or owner account.");
+      return;
+    }
+    if (repDateFrom > repDateTo) {
+      setMsg("Date from must be on or before Date to.");
       return;
     }
     setBusy(true);
@@ -360,6 +393,8 @@ export function ReportsHubClient() {
       setMsg(
         "Narrative draft is ready and will be embedded in the next PDF report you generate for this scope.",
       );
+    } catch {
+      setMsg("Network error. Could not reach the narrative draft service — check your connection.");
     } finally {
       setBusy(false);
     }
@@ -367,18 +402,27 @@ export function ReportsHubClient() {
 
   async function downloadReadingsCsv() {
     if (!live || !projectId || !base || !token) return;
-    const res = await fetch(
-      `${base}/api/readings/export/?project=${encodeURIComponent(projectId)}`,
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
-    if (!res.ok) return;
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `readings_${projectId}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      const res = await fetch(
+        `${base}/api/readings/export/?project=${encodeURIComponent(projectId)}`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (!res.ok) {
+        setMsg("Could not download readings CSV. Check permissions and try again.");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `readings_${projectId}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      setMsg("Network error. Could not download readings CSV — check your connection.");
+    }
   }
 
   if (!live) {
@@ -663,40 +707,45 @@ export function ReportsHubClient() {
             onClick={async () => {
               if (!base || !token || !projectId) return;
               setBusy(true);
-              const emails = schedEmails
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean);
-              const res = await fetch(`${base}/api/scheduled-reports/`, {
-                method: "POST",
-                headers: {
-                  Authorization: `Bearer ${token}`,
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                  project: Number(projectId),
-                  report_type: reportType,
-                  frequency: schedFreq,
-                  recipient_emails: emails,
-                  filters: {
-                    date_from: `${repDateFrom}T00:00:00Z`,
-                    date_to: `${repDateTo}T23:59:59Z`,
+              try {
+                const emails = schedEmails
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean);
+                const res = await fetch(`${base}/api/scheduled-reports/`, {
+                  method: "POST",
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
                   },
-                }),
-              });
-              setBusy(false);
-              if (res.ok) {
-                setMsg("Recurring schedule created.");
-                await refreshLists();
-                await reloadScheduled();
-              } else {
-                const data = await res.json().catch(() => ({}));
-                setMsg(
-                  formatDrfError(
-                    data,
-                    "Schedule could not be created. Verify inputs and permissions.",
-                  ),
-                );
+                  body: JSON.stringify({
+                    project: Number(projectId),
+                    report_type: reportType,
+                    frequency: schedFreq,
+                    recipient_emails: emails,
+                    filters: {
+                      date_from: `${repDateFrom}T00:00:00Z`,
+                      date_to: `${repDateTo}T23:59:59Z`,
+                    },
+                  }),
+                });
+                if (res.ok) {
+                  setMsg("Recurring schedule created.");
+                  await refreshLists();
+                  await reloadScheduled();
+                } else {
+                  const data = await res.json().catch(() => ({}));
+                  setMsg(
+                    formatDrfError(
+                      data,
+                      "Schedule could not be created. Verify inputs and permissions.",
+                    ),
+                  );
+                }
+              } catch {
+                setMsg("Network error. Could not create schedule — check your connection.");
+              } finally {
+                setBusy(false);
               }
             }}
           >
@@ -741,29 +790,29 @@ export function ReportsHubClient() {
                             if (!base || !token) return;
                             setScheduleBusyId(s.id);
                             setMsg(null);
-                            const res = await fetch(
-                              `${base}/api/scheduled-reports/${s.id}/`,
-                              {
-                                method: "PATCH",
-                                headers: {
-                                  Authorization: `Bearer ${token}`,
-                                  "Content-Type": "application/json",
+                            try {
+                              const res = await fetch(
+                                `${base}/api/scheduled-reports/${s.id}/`,
+                                {
+                                  method: "PATCH",
+                                  headers: {
+                                    Authorization: `Bearer ${token}`,
+                                    "Content-Type": "application/json",
+                                  },
+                                  body: JSON.stringify({ is_active: false }),
                                 },
-                                body: JSON.stringify({ is_active: false }),
-                              },
-                            );
-                            setScheduleBusyId(null);
-                            if (res.ok) {
-                              setMsg("Schedule paused.");
-                              await reloadScheduled();
-                            } else {
-                              const data = await res.json().catch(() => ({}));
-                              setMsg(
-                                formatDrfError(
-                                  data,
-                                  "Could not pause schedule.",
-                                ),
                               );
+                              if (res.ok) {
+                                setMsg("Schedule paused.");
+                                await reloadScheduled();
+                              } else {
+                                const data = await res.json().catch(() => ({}));
+                                setMsg(formatDrfError(data, "Could not pause schedule."));
+                              }
+                            } catch {
+                              setMsg("Network error. Could not pause schedule.");
+                            } finally {
+                              setScheduleBusyId(null);
                             }
                           }}
                         >
@@ -780,29 +829,29 @@ export function ReportsHubClient() {
                             if (!base || !token) return;
                             setScheduleBusyId(s.id);
                             setMsg(null);
-                            const res = await fetch(
-                              `${base}/api/scheduled-reports/${s.id}/`,
-                              {
-                                method: "PATCH",
-                                headers: {
-                                  Authorization: `Bearer ${token}`,
-                                  "Content-Type": "application/json",
+                            try {
+                              const res = await fetch(
+                                `${base}/api/scheduled-reports/${s.id}/`,
+                                {
+                                  method: "PATCH",
+                                  headers: {
+                                    Authorization: `Bearer ${token}`,
+                                    "Content-Type": "application/json",
+                                  },
+                                  body: JSON.stringify({ is_active: true }),
                                 },
-                                body: JSON.stringify({ is_active: true }),
-                              },
-                            );
-                            setScheduleBusyId(null);
-                            if (res.ok) {
-                              setMsg("Schedule resumed.");
-                              await reloadScheduled();
-                            } else {
-                              const data = await res.json().catch(() => ({}));
-                              setMsg(
-                                formatDrfError(
-                                  data,
-                                  "Could not resume schedule.",
-                                ),
                               );
+                              if (res.ok) {
+                                setMsg("Schedule resumed.");
+                                await reloadScheduled();
+                              } else {
+                                const data = await res.json().catch(() => ({}));
+                                setMsg(formatDrfError(data, "Could not resume schedule."));
+                              }
+                            } catch {
+                              setMsg("Network error. Could not resume schedule.");
+                            } finally {
+                              setScheduleBusyId(null);
                             }
                           }}
                         >
@@ -819,25 +868,25 @@ export function ReportsHubClient() {
                             if (!base || !token) return;
                             setScheduleBusyId(s.id);
                             setMsg(null);
-                            const res = await fetch(
-                              `${base}/api/scheduled-reports/${s.id}/`,
-                              {
-                                method: "DELETE",
-                                headers: { Authorization: `Bearer ${token}` },
-                              },
-                            );
-                            setScheduleBusyId(null);
-                            if (res.status === 204 || res.ok) {
-                              setMsg("Schedule deleted.");
-                              await reloadScheduled();
-                            } else {
-                              const data = await res.json().catch(() => ({}));
-                              setMsg(
-                                formatDrfError(
-                                  data,
-                                  "Could not delete schedule.",
-                                ),
+                            try {
+                              const res = await fetch(
+                                `${base}/api/scheduled-reports/${s.id}/`,
+                                {
+                                  method: "DELETE",
+                                  headers: { Authorization: `Bearer ${token}` },
+                                },
                               );
+                              if (res.status === 204 || res.ok) {
+                                setMsg("Schedule deleted.");
+                                await reloadScheduled();
+                              } else {
+                                const data = await res.json().catch(() => ({}));
+                                setMsg(formatDrfError(data, "Could not delete schedule."));
+                              }
+                            } catch {
+                              setMsg("Network error. Could not delete schedule.");
+                            } finally {
+                              setScheduleBusyId(null);
                             }
                           }}
                         >

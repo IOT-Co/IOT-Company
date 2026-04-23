@@ -133,16 +133,20 @@ export async function generateMonitoringSummary(
     device?: number | null;
   },
 ): Promise<MonitoringSummaryDto | null> {
-  const res = await fetch(`${base}/api/summaries/generate/`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) return null;
-  return (await res.json()) as MonitoringSummaryDto;
+  try {
+    const res = await fetch(`${base}/api/summaries/generate/`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as MonitoringSummaryDto;
+  } catch {
+    return null;
+  }
 }
 
 export async function postAssistantQuery(

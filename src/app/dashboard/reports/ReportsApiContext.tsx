@@ -92,36 +92,40 @@ export function ReportsApiProvider({ children }: { children: ReactNode }) {
 
   const refreshLists = useCallback(async () => {
     if (!live || !base || !token) return;
-    const [rr, jr, pr] = await Promise.all([
-      fetch(`${base}/api/reports/`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      }),
-      fetch(`${base}/api/export-jobs/`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      }),
-      fetch(`${base}/api/projects/`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      }),
-    ]);
-    if (pr.ok) {
-      const p = (await pr.json()) as Paginated<ApiProject>;
-      const list = p.results ?? [];
-      setProjects(list);
-      setProjectId((prev) => {
-        if (prev && list.some((x) => String(x.id) === prev)) return prev;
-        return list[0] ? String(list[0].id) : "";
-      });
-    }
-    if (rr.ok) {
-      const r = (await rr.json()) as Paginated<ApiReport>;
-      setReports(r.results ?? []);
-    }
-    if (jr.ok) {
-      const j = (await jr.json()) as Paginated<ApiExportJob>;
-      setJobs(j.results ?? []);
+    try {
+      const [rr, jr, pr] = await Promise.all([
+        fetch(`${base}/api/reports/`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        }),
+        fetch(`${base}/api/export-jobs/`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        }),
+        fetch(`${base}/api/projects/`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        }),
+      ]);
+      if (pr.ok) {
+        const p = (await pr.json()) as Paginated<ApiProject>;
+        const list = p.results ?? [];
+        setProjects(list);
+        setProjectId((prev) => {
+          if (prev && list.some((x) => String(x.id) === prev)) return prev;
+          return list[0] ? String(list[0].id) : "";
+        });
+      }
+      if (rr.ok) {
+        const r = (await rr.json()) as Paginated<ApiReport>;
+        setReports(r.results ?? []);
+      }
+      if (jr.ok) {
+        const j = (await jr.json()) as Paginated<ApiExportJob>;
+        setJobs(j.results ?? []);
+      }
+    } catch {
+      // Network error — leave existing state intact; user can refresh manually.
     }
   }, [live, base, token]);
 
