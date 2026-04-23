@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from django.utils import timezone
 
 if TYPE_CHECKING:
-    from apps.tg.models import Device, DeviceCommand, User
+    from apps.tg.models import DeviceCommand
 
 logger = logging.getLogger(__name__)
 

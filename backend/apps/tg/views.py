@@ -74,7 +74,7 @@ from .serializers import (
     UserSerializer,
 )
 from .services.billing import apply_stripe_event, build_billing_plan_response
-from .services.csv_upload_analysis import analyze_csv_upload, parse_csv_file
+from .services.csv_upload_analysis import parse_csv_file
 from .services.ingest.errors import IngestAdapterError, UnknownAdapterError
 from .services.ingest.pipeline import normalize_ingest_payload_with_meta
 from .services.telemetry_ingest_pipeline import process_device_telemetry
@@ -2113,12 +2113,10 @@ def readings_aggregate(request):
 
     Returns: [{bucket_start, value}]
     """
-    from datetime import timedelta
     from django.db.models import Avg, Cast, FloatField, Max, Min, Sum
     from django.db.models.functions import (
         TruncDate, TruncHour, TruncWeek,
     )
-    from django.db.models.expressions import RawSQL
     from django.db.models.transforms import KeyTextTransform
 
     device_id = request.query_params.get("device")

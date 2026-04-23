@@ -29,7 +29,7 @@ def _compare(op: str, actual: float, threshold: float) -> bool:
 
 
 def evaluate_telemetry_for_alerts(reading: TelemetryReading) -> list:
-    from apps.tg.models import Alert, Device, ThresholdRule
+    from apps.tg.models import Alert, ThresholdRule
 
     device: Device = reading.device
     company = device.project.company

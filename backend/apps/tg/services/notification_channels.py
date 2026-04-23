@@ -9,7 +9,7 @@ import logging
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from apps.tg.models import Alert
+    pass
 
 logger = logging.getLogger(__name__)
 

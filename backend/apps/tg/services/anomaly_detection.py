@@ -5,7 +5,6 @@ Pure functions — no Django imports — for unit testing and reuse.
 """
 from __future__ import annotations
 
-import math
 import statistics
 from dataclasses import dataclass
 from datetime import datetime

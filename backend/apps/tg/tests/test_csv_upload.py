@@ -6,7 +6,6 @@ analysis task path (Celery task is patched to avoid real OpenAI calls).
 """
 from __future__ import annotations
 
-import io
 from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile

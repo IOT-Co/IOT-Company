@@ -45,7 +45,7 @@ class Command(BaseCommand):
         else:
             self.stdout.write(
                 self.style.WARNING(
-                    f"  missing — create it or export OPENAI_API_KEY in the shell that starts Django"
+                    "  missing — create it or export OPENAI_API_KEY in the shell that starts Django"
                 )
             )
 

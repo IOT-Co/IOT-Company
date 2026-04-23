@@ -1,9 +1,8 @@
-import json
 from unittest.mock import patch, MagicMock
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
-from apps.tg.models import Company, Device, DeviceType, Project, TelemetryReading, User, Asset, ThresholdRule, Alert, Report
+from apps.tg.models import Company, Device, DeviceType, Project, TelemetryReading, User, ThresholdRule, Alert, Report
 
 class E2EFlowTest(TestCase):
     def setUp(self):
@@ -98,7 +97,7 @@ class AlertTriggerTest(TestCase):
             "timestamp": timezone.now().isoformat(),
             "measurements": {"temp": 35.0} # Over the threshold value of 30.0
         }, format="json", HTTP_X_DEVICE_KEY=self.api_key)
-        
+
         self.assertEqual(res.status_code, 201)
         self.assertEqual(Alert.objects.filter(device=self.device).count(), 1)
         alert = Alert.objects.first()
@@ -162,7 +161,7 @@ class DuplicateEmailSignupTest(TestCase):
     def test_duplicate_email_returns_400(self):
         res1 = self.client.post("/api/auth/signup/", self.payload, format="json")
         self.assertEqual(res1.status_code, 201)
-        
+
         res2 = self.client.post("/api/auth/signup/", self.payload, format="json")
         self.assertEqual(res2.status_code, 400)
         self.assertIn("exists", str(res2.data).lower())
@@ -195,7 +194,7 @@ class VendorPathIngestTest(TestCase):
     def setUp(self):
         self.company = Company.objects.create(name="Vendor Co")
         self.dt = DeviceType.objects.create(
-            slug="vendor-dt", 
+            slug="vendor-dt",
             name="Vendor DT",
             measurement_schema={
                 "schema_version": 1,
@@ -222,7 +221,7 @@ class VendorPathIngestTest(TestCase):
             "timestamp": timezone.now().isoformat(),
             "t_ext": 28.5
         }, format="json", HTTP_X_DEVICE_KEY=self.api_key)
-        
+
         self.assertEqual(res.status_code, 201)
         reading = TelemetryReading.objects.filter(device=self.device).last()
         self.assertEqual(reading.measurements["temperature"], 28.5)
@@ -242,10 +241,10 @@ class ReportGenerationTest(TestCase):
                 "project": self.project.id,
                 "report_type": "monitoring_summary"
             }, format="json")
-            
+
             self.assertEqual(res.status_code, 202)
             mock_task.assert_called_once()
             report_id = res.data["id"]
-            
+
             report = Report.objects.get(id=report_id)
             self.assertEqual(report.status, "pending")
