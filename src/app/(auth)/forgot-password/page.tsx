@@ -17,6 +17,11 @@ export default function ForgotPasswordPage() {
       setError("API not configured.");
       return;
     }
+    const trimmed = email.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
     setError(null);
     setPending(true);
     try {

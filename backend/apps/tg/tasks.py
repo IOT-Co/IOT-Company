@@ -249,10 +249,16 @@ def process_export_job(self, job_id: int):
         job.status = "ready"
         job.save(update_fields=["status", "output_file"])
     except Exception as exc:
-        job.status = "failed"
-        job.error_message = str(exc)[:2000]
-        job.save(update_fields=["status", "error_message"])
-        raise self.retry(exc=exc) from exc
+        logger.error("process_export_job failed job_id=%s: %s", job_id, exc)
+        try:
+            # Attempt a retry; Celery raises MaxRetriesExceededError when exhausted.
+            raise self.retry(exc=exc) from exc
+        except Exception:
+            # All retries exhausted — mark permanently failed.
+            job.status = "failed"
+            job.error_message = str(exc)[:2000]
+            job.save(update_fields=["status", "error_message"])
+            raise
 
 
 @shared_task(bind=True, max_retries=3, default_retry_delay=30)
@@ -549,6 +555,60 @@ def generate_report_task(self, report_id: int):
         report.status = "failed"
         report.error_message = str(exc)[:2000]
         report.save(update_fields=["status", "error_message"])
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=30)
+def analyze_csv_upload_task(self, upload_id: int):
+    """
+    Background task: run AI analysis on an already-parsed CSV upload.
+
+    The view sets parse_status='ok' and analysis_status='running', saves the
+    record, then enqueues this task.  We re-parse the stored file to recover
+    the cleaned CSV and call the AI service.
+    """
+    from apps.tg.models import UploadedTelemetryFile
+    from apps.tg.services.csv_upload_analysis import analyze_csv_upload, parse_csv_file
+
+    try:
+        obj = UploadedTelemetryFile.objects.select_related("uploaded_by").get(pk=upload_id)
+    except UploadedTelemetryFile.DoesNotExist:
+        return
+
+    try:
+        obj.file.seek(0)
+        parse_result = parse_csv_file(obj.file)
+
+        if not parse_result["ok"]:
+            obj.analysis_status = "failed"
+            obj.save(update_fields=["analysis_status"])
+            return
+
+        analysis = analyze_csv_upload(
+            cleaned_csv=parse_result["cleaned_csv"],
+            original_filename=obj.original_filename,
+            user=obj.uploaded_by,
+            project_id=obj.project_id,
+        )
+
+        if analysis.get("error"):
+            obj.analysis_status = "failed"
+            obj.analysis = {"error": analysis["error"]}
+        else:
+            obj.analysis_status = "ready"
+            obj.analysis = analysis
+            obj.analysis_model = analysis.get("model", "")
+
+        obj.save(update_fields=["analysis_status", "analysis", "analysis_model"])
+
+    except Exception as exc:
+        logger.error("analyze_csv_upload_task failed upload_id=%s: %s", upload_id, exc)
+        try:
+            raise self.retry(exc=exc) from exc
+        except Exception:
+            obj.analysis_status = "failed"
+            obj.analysis = {"error": str(exc)[:500]}
+            obj.save(update_fields=["analysis_status", "analysis"])
+            raise
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=15)

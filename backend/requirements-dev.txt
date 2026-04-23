@@ -1,3 +1,4 @@
-# Local dev / IDE type checking (optional; not installed in Docker image)
+# Local dev / IDE type checking and linting (optional; not installed in Docker image)
 -r requirements.txt
 django-stubs>=5.1,<5.3
+ruff>=0.4

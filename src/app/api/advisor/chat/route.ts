@@ -441,6 +441,14 @@ function advisorMetaSources(
 }
 
 export async function POST(req: Request): Promise<Response> {
+  const session = await auth();
+  if (!session) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
   let body: {
     messages?: ChatMessage[];
     projectState?: Partial<ProjectState>;
@@ -468,7 +476,6 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const apiKey = process.env.OPENAI_API_KEY;
-  const session = await auth();
   const djangoToken = session?.accessToken;
   const djangoBase = djangoServerBase();
   const lastUserMsg =

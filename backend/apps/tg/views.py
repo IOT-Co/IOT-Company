@@ -2375,17 +2375,30 @@ class TelemetryUploadViewSet(CompanyScopedViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Resolve optional FK ids
-        def _fk(field):
+        # Resolve optional FK ids — scope each to the user's company to prevent
+        # cross-tenant references from being persisted on the upload record.
+        company_id = request.user.company_id
+
+        def _fk(field, model_class, extra_filter=None):
             raw = request.data.get(field)
             try:
-                return int(raw) if raw else None
+                pk = int(raw) if raw else None
             except (TypeError, ValueError):
+                pk = None
+            if pk is None:
                 return None
+            qs = model_class.objects.filter(pk=pk)
+            if extra_filter:
+                qs = qs.filter(**extra_filter)
+            if not qs.exists():
+                return None
+            return pk
 
-        device_id = _fk("device")
-        asset_id = _fk("asset")
-        project_id = _fk("project")
+        from apps.tg.models import Asset, Device, Project as TGProject
+
+        device_id = _fk("device", Device, {"project__company_id": company_id})
+        asset_id = _fk("asset", Asset, {"project__company_id": company_id})
+        project_id = _fk("project", TGProject, {"company_id": company_id})
 
         # Create the record first so we can save the file
         obj = UploadedTelemetryFile.objects.create(
@@ -2421,25 +2434,13 @@ class TelemetryUploadViewSet(CompanyScopedViewSet):
             "parse_status", "parse_notes", "row_count", "column_names", "analysis_status"
         ])
 
-        # Analyze
-        analysis = analyze_csv_upload(
-            cleaned_csv=parse_result["cleaned_csv"],
-            original_filename=original_name,
-            user=request.user,
-            project_id=project_id,
-        )
+        # Enqueue AI analysis as a background task so the upload response is fast.
+        # Clients poll GET /api/telemetry-uploads/{id}/ until analysis_status != "running".
+        from apps.tg.tasks import analyze_csv_upload_task
+        analyze_csv_upload_task.delay(obj.id)
 
-        if analysis.get("error"):
-            obj.analysis_status = "failed"
-            obj.analysis = {"error": analysis["error"]}
-        else:
-            obj.analysis_status = "ready"
-            obj.analysis = analysis
-            obj.analysis_model = analysis.get("model", "")
-
-        obj.save(update_fields=["analysis_status", "analysis", "analysis_model"])
         ser = self.get_serializer(obj, context={"request": request})
-        return Response(ser.data, status=status.HTTP_201_CREATED)
+        return Response(ser.data, status=status.HTTP_202_ACCEPTED)
 
     @action(detail=True, methods=["post"])
     def reanalyze(self, request, pk=None):
@@ -2457,21 +2458,8 @@ class TelemetryUploadViewSet(CompanyScopedViewSet):
         obj.analysis_status = "running"
         obj.save(update_fields=["analysis_status"])
 
-        analysis = analyze_csv_upload(
-            cleaned_csv=parse_result["cleaned_csv"],
-            original_filename=obj.original_filename,
-            user=request.user,
-            project_id=obj.project_id,
-        )
+        from apps.tg.tasks import analyze_csv_upload_task
+        analyze_csv_upload_task.delay(obj.id)
 
-        if analysis.get("error"):
-            obj.analysis_status = "failed"
-            obj.analysis = {"error": analysis["error"]}
-        else:
-            obj.analysis_status = "ready"
-            obj.analysis = analysis
-            obj.analysis_model = analysis.get("model", "")
-
-        obj.save(update_fields=["analysis_status", "analysis", "analysis_model"])
         ser = self.get_serializer(obj, context={"request": request})
-        return Response(ser.data)
+        return Response(ser.data, status=status.HTTP_202_ACCEPTED)
