@@ -125,6 +125,8 @@ export function PlatformAlertsClient({
         setComments((prev) => [...prev, newComment]);
         setCommentBody("");
       }
+    } catch {
+      // Network error — comment not saved; user can retry.
     } finally {
       setCommentPosting(false);
     }

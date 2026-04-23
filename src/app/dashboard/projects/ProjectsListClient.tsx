@@ -99,6 +99,7 @@ function ProjectsListInner() {
     if (!shouldFetch) return;
     let cancelled = false;
     (async () => {
+      try {
       const res = await fetch(`${base}/api/projects/`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
@@ -112,6 +113,9 @@ function ProjectsListInner() {
       const data = (await res.json()) as Paginated<ApiProject>;
       setFailed(false);
       setDjangoProjects(data.results);
+      } catch {
+        if (!cancelled) { setFailed(true); setDjangoProjects(null); }
+      }
     })();
     return () => {
       cancelled = true;

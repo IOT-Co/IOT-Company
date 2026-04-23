@@ -98,41 +98,49 @@ function ExplorerReadingsTable({
     setFetchError(null);
     snapshotRef.current?.({ status: "loading" });
     (async () => {
-      const { dateFrom, dateTo } = readingsRangeToIso(rangePreset);
-      const pageSize = readingsPageSizeForPreset(rangePreset);
-      const q = new URLSearchParams({
-        device: String(deviceId),
-        page_size: String(pageSize),
-        date_from: dateFrom,
-        date_to: dateTo,
-      });
-      const res = await fetch(`${base}/api/readings/?${q}`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      if (cancelled) return;
-      if (!res.ok) {
-        setReadings([]);
-        setFetchError({ status: res.status });
-        snapshotRef.current?.({ status: "error", httpStatus: res.status });
-        return;
+      try {
+        const { dateFrom, dateTo } = readingsRangeToIso(rangePreset);
+        const pageSize = readingsPageSizeForPreset(rangePreset);
+        const q = new URLSearchParams({
+          device: String(deviceId),
+          page_size: String(pageSize),
+          date_from: dateFrom,
+          date_to: dateTo,
+        });
+        const res = await fetch(`${base}/api/readings/?${q}`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (cancelled) return;
+        if (!res.ok) {
+          setReadings([]);
+          setFetchError({ status: res.status });
+          snapshotRef.current?.({ status: "error", httpStatus: res.status });
+          return;
+        }
+        const data = (await res.json()) as Paginated<ApiReading>;
+        const list = [...(data.results ?? [])].reverse();
+        setReadings(list);
+        const csvRows = list.map((r) => {
+          const m = (r.measurements ?? {}) as Record<string, unknown>;
+          const v =
+            pickMeasurementValueForKey(m, measurementKey) ??
+            pickMeasurementValue(m, chartKind);
+          const iso = r.timestamp;
+          return {
+            iso,
+            displayTime: new Date(r.timestamp).toLocaleString(),
+            value: v == null ? "—" : String(v),
+          };
+        });
+        snapshotRef.current?.({ status: "ok", csvRows });
+      } catch {
+        if (!cancelled) {
+          setReadings([]);
+          setFetchError({ status: 0 });
+          snapshotRef.current?.({ status: "error", httpStatus: 0 });
+        }
       }
-      const data = (await res.json()) as Paginated<ApiReading>;
-      const list = [...(data.results ?? [])].reverse();
-      setReadings(list);
-      const csvRows = list.map((r) => {
-        const m = (r.measurements ?? {}) as Record<string, unknown>;
-        const v =
-          pickMeasurementValueForKey(m, measurementKey) ??
-          pickMeasurementValue(m, chartKind);
-        const iso = r.timestamp;
-        return {
-          iso,
-          displayTime: new Date(r.timestamp).toLocaleString(),
-          value: v == null ? "—" : String(v),
-        };
-      });
-      snapshotRef.current?.({ status: "ok", csvRows });
     })();
     return () => {
       cancelled = true;
@@ -284,35 +292,43 @@ export function DataExplorerClient() {
     setProjectsHydrated(false);
     setProjectsFailureHint(null);
     (async () => {
-      const res = await fetch(`${base}/api/projects/`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      if (cancelled) return;
-      if (!res.ok) {
-        let hint = `projects HTTP ${res.status}`;
-        if (res.status === 401) {
-          hint +=
-            " — sign out and sign in again so your JWT is refreshed.";
-        } else if (res.status === 502) {
-          hint +=
-            " — Next could not reach Django; start the API or set DJANGO_API_PROXY_TARGET.";
+      try {
+        const res = await fetch(`${base}/api/projects/`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (cancelled) return;
+        if (!res.ok) {
+          let hint = `projects HTTP ${res.status}`;
+          if (res.status === 401) {
+            hint +=
+              " — sign out and sign in again so your JWT is refreshed.";
+          } else if (res.status === 502) {
+            hint +=
+              " — Next could not reach Django; start the API or set DJANGO_API_PROXY_TARGET.";
+          }
+          setProjectsFailureHint(hint);
+          setLoadError(true);
+          setProjectsHydrated(true);
+          return;
         }
-        setProjectsFailureHint(hint);
-        setLoadError(true);
+        const data = (await res.json()) as Paginated<ApiProject>;
+        const list = data.results ?? [];
+        setProjects(list);
+        setLoadError(false);
+        setProjectsFailureHint(null);
         setProjectsHydrated(true);
-        return;
+        setProjectId((prev) => {
+          if (prev && list.some((p) => String(p.id) === prev)) return prev;
+          return list[0] ? String(list[0].id) : "";
+        });
+      } catch {
+        if (!cancelled) {
+          setProjectsFailureHint("Network error — could not load projects. Check your connection.");
+          setLoadError(true);
+          setProjectsHydrated(true);
+        }
       }
-      const data = (await res.json()) as Paginated<ApiProject>;
-      const list = data.results ?? [];
-      setProjects(list);
-      setLoadError(false);
-      setProjectsFailureHint(null);
-      setProjectsHydrated(true);
-      setProjectId((prev) => {
-        if (prev && list.some((p) => String(p.id) === prev)) return prev;
-        return list[0] ? String(list[0].id) : "";
-      });
     })();
     return () => {
       cancelled = true;
@@ -333,50 +349,59 @@ export function DataExplorerClient() {
     setFleetLoadError(false);
     setFleetFailureHint(null);
     (async () => {
-      const [ar, dr] = await Promise.all([
-        fetch(`${base}/api/assets/?project=${debouncedProjectId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        }),
-        fetch(`${base}/api/devices/?project=${debouncedProjectId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        }),
-      ]);
-      if (cancelled) return;
-      if (!ar.ok || !dr.ok) {
-        const parts: string[] = [];
-        if (!ar.ok) parts.push(`assets HTTP ${ar.status}`);
-        if (!dr.ok) parts.push(`devices HTTP ${dr.status}`);
-        let hint = parts.join(" · ");
-        if (ar.status === 401 || dr.status === 401) {
-          hint +=
-            " — sign out and sign in again so your JWT is refreshed.";
-        } else if (ar.status === 502 || dr.status === 502) {
-          hint +=
-            " — Next could not reach Django; start the API or set DJANGO_API_PROXY_TARGET.";
+      try {
+        const [ar, dr] = await Promise.all([
+          fetch(`${base}/api/assets/?project=${debouncedProjectId}`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          }),
+          fetch(`${base}/api/devices/?project=${debouncedProjectId}`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          }),
+        ]);
+        if (cancelled) return;
+        if (!ar.ok || !dr.ok) {
+          const parts: string[] = [];
+          if (!ar.ok) parts.push(`assets HTTP ${ar.status}`);
+          if (!dr.ok) parts.push(`devices HTTP ${dr.status}`);
+          let hint = parts.join(" · ");
+          if (ar.status === 401 || dr.status === 401) {
+            hint +=
+              " — sign out and sign in again so your JWT is refreshed.";
+          } else if (ar.status === 502 || dr.status === 502) {
+            hint +=
+              " — Next could not reach Django; start the API or set DJANGO_API_PROXY_TARGET.";
+          }
+          setFleetFailureHint(hint);
+          setFleetLoadError(true);
+          setAssets([]);
+          setDevices([]);
+          setDeviceId("");
+          setAssetId("");
+          return;
         }
-        setFleetFailureHint(hint);
-        setFleetLoadError(true);
-        setAssets([]);
-        setDevices([]);
-        setDeviceId("");
-        setAssetId("");
-        return;
+        const ajson = (await ar.json()) as Paginated<ApiAssetRow>;
+        const djson = (await dr.json()) as Paginated<ApiDeviceRow>;
+        setAssets(ajson.results ?? []);
+        setDevices(djson.results ?? []);
+        const devs = djson.results ?? [];
+        if (devs.length) {
+          setDeviceId(String(devs[0].id));
+        } else {
+          setDeviceId("");
+        }
+        const ast = ajson.results ?? [];
+        if (ast.length) setAssetId(String(ast[0].id));
+        else setAssetId("");
+      } catch {
+        if (!cancelled) {
+          setFleetFailureHint("Network error — could not load assets and devices. Check your connection.");
+          setFleetLoadError(true);
+          setAssets([]);
+          setDevices([]);
+        }
       }
-      const ajson = (await ar.json()) as Paginated<ApiAssetRow>;
-      const djson = (await dr.json()) as Paginated<ApiDeviceRow>;
-      setAssets(ajson.results ?? []);
-      setDevices(djson.results ?? []);
-      const devs = djson.results ?? [];
-      if (devs.length) {
-        setDeviceId(String(devs[0].id));
-      } else {
-        setDeviceId("");
-      }
-      const ast = ajson.results ?? [];
-      if (ast.length) setAssetId(String(ast[0].id));
-      else setAssetId("");
     })();
     return () => {
       cancelled = true;
@@ -430,31 +455,36 @@ export function DataExplorerClient() {
     let cancelled = false;
     setAggLoading(true);
     void (async () => {
-      const { dateFrom, dateTo } = readingsRangeToIso(readingsRange);
-      const q = new URLSearchParams({
-        device: String(activeDeviceIdNum),
-        measurement_key: measurementKeyLive,
-        date_from: dateFrom,
-        date_to: dateTo,
-        bucket: bucketSize,
-        agg: aggFunc,
-      });
-      const res = await fetch(`${base}/api/readings/aggregate/?${q}`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      if (cancelled) return;
-      if (res.ok) {
-        const data = (await res.json()) as { bucket_start: string; value: number | null }[];
-        setAggPoints(
-          data
-            .filter((r) => r.bucket_start && r.value != null)
-            .map((r) => ({ ts: new Date(r.bucket_start).getTime(), v: r.value as number }))
-        );
-      } else {
-        setAggPoints([]);
+      try {
+        const { dateFrom, dateTo } = readingsRangeToIso(readingsRange);
+        const q = new URLSearchParams({
+          device: String(activeDeviceIdNum),
+          measurement_key: measurementKeyLive,
+          date_from: dateFrom,
+          date_to: dateTo,
+          bucket: bucketSize,
+          agg: aggFunc,
+        });
+        const res = await fetch(`${base}/api/readings/aggregate/?${q}`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (cancelled) return;
+        if (res.ok) {
+          const data = (await res.json()) as { bucket_start: string; value: number | null }[];
+          setAggPoints(
+            data
+              .filter((r) => r.bucket_start && r.value != null)
+              .map((r) => ({ ts: new Date(r.bucket_start).getTime(), v: r.value as number }))
+          );
+        } else {
+          setAggPoints([]);
+        }
+      } catch {
+        if (!cancelled) setAggPoints([]);
+      } finally {
+        if (!cancelled) setAggLoading(false);
       }
-      setAggLoading(false);
     })();
     return () => { cancelled = true; };
   }, [viewMode, live, base, token, activeDeviceIdNum, measurementKeyLive, readingsRange, bucketSize, aggFunc]);
@@ -492,7 +522,9 @@ export function DataExplorerClient() {
     a.href = url;
     const serial = selectedApiDevice?.serial_number ?? "device";
     a.download = `readings_${serial}_${readingsRange}_${deviceId}.csv`;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
     setExportBanner(null);
   }
@@ -500,23 +532,29 @@ export function DataExplorerClient() {
   async function downloadProjectCsv() {
     if (!live || !token || !base || !projectId) return;
     setExportBanner(null);
-    const res = await fetch(
-      `${base}/api/readings/export/?project=${encodeURIComponent(projectId)}`,
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
-    if (!res.ok) {
-      setExportBanner(
-        `Project export failed (HTTP ${res.status}). Check API permissions and session.`,
+    try {
+      const res = await fetch(
+        `${base}/api/readings/export/?project=${encodeURIComponent(projectId)}`,
+        { headers: { Authorization: `Bearer ${token}` } },
       );
-      return;
+      if (!res.ok) {
+        setExportBanner(
+          `Project export failed (HTTP ${res.status}). Check API permissions and session.`,
+        );
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `readings_project_${projectId}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      setExportBanner("Network error. Could not download project CSV — check your connection.");
     }
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `readings_project_${projectId}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
   }
 
   if (!live) {

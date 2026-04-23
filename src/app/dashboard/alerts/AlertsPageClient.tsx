@@ -128,6 +128,8 @@ export function AlertsPageClient() {
         .then((r) => r.json())
         .then((d) => setTeamMembers(Array.isArray(d) ? d : []))
         .catch(() => {});
+    } catch {
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -141,28 +143,36 @@ export function AlertsPageClient() {
 
   async function assignAlert(alertId: number, userId: number | null) {
     if (!base || !token) return;
-    await fetch(`${base}/api/alerts/${alertId}/assign/`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ user_id: userId }),
-    });
-    void load();
+    try {
+      await fetch(`${base}/api/alerts/${alertId}/assign/`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ user_id: userId }),
+      });
+      void load();
+    } catch {
+      // Network error — assignment not saved; list unchanged.
+    }
   }
 
   async function patchAlert(id: string, pathSuffix: "acknowledge" | "resolve") {
     if (!base || !token) return;
-    const res = await fetch(`${base}/api/alerts/${id}/${pathSuffix}/`, {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: "{}",
-    });
-    if (res.ok) await load();
+    try {
+      const res = await fetch(`${base}/api/alerts/${id}/${pathSuffix}/`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: "{}",
+      });
+      if (res.ok) await load();
+    } catch {
+      // Network error — action not saved; list unchanged.
+    }
   }
 
   const refreshWs = useCallback(() => {

@@ -43,15 +43,19 @@ export function TeamClient() {
     if (!live) return;
     let cancelled = false;
     (async () => {
-      const res = await fetch(`${base}/api/company/users/`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      if (cancelled) return;
-      if (!res.ok) { setFailed(true); setMembers(null); return; }
-      const data = (await res.json()) as Member[];
-      setFailed(false);
-      setMembers(Array.isArray(data) ? data : []);
+      try {
+        const res = await fetch(`${base}/api/company/users/`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (cancelled) return;
+        if (!res.ok) { setFailed(true); setMembers(null); return; }
+        const data = (await res.json()) as Member[];
+        setFailed(false);
+        setMembers(Array.isArray(data) ? data : []);
+      } catch {
+        if (!cancelled) { setFailed(true); setMembers(null); }
+      }
     })();
     return () => { cancelled = true; };
   }, [live, base, token, nonce]);

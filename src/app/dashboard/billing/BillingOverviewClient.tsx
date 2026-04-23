@@ -408,21 +408,25 @@ export function BillingOverviewClient() {
     let cancelled = false;
     setLoading(true);
     (async () => {
-      const res = await fetch(`${base}/api/billing/plan/`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      if (cancelled) return;
-      if (!res.ok) {
-        setErr(true);
-        setData(null);
+      try {
+        const res = await fetch(`${base}/api/billing/plan/`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (cancelled) return;
+        if (!res.ok) {
+          setErr(true);
+          setData(null);
+          setLoading(false);
+          return;
+        }
+        const json = (await res.json()) as BillingPlanPayload;
+        setData(json);
+        setErr(false);
         setLoading(false);
-        return;
+      } catch {
+        if (!cancelled) { setErr(true); setData(null); setLoading(false); }
       }
-      const json = (await res.json()) as BillingPlanPayload;
-      setData(json);
-      setErr(false);
-      setLoading(false);
     })();
     return () => {
       cancelled = true;

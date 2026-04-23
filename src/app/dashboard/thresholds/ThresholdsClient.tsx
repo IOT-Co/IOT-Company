@@ -58,19 +58,23 @@ export function ThresholdsClient() {
     if (!live) return;
     let cancelled = false;
     (async () => {
-      const res = await fetch(`${base}/api/thresholds/`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      if (cancelled) return;
-      if (!res.ok) {
-        setFailed(true);
-        setRows(null);
-        return;
+      try {
+        const res = await fetch(`${base}/api/thresholds/`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (cancelled) return;
+        if (!res.ok) {
+          setFailed(true);
+          setRows(null);
+          return;
+        }
+        const data = (await res.json()) as Paginated<ThresholdRow>;
+        setFailed(false);
+        setRows(data.results ?? []);
+      } catch {
+        if (!cancelled) { setFailed(true); setRows(null); }
       }
-      const data = (await res.json()) as Paginated<ThresholdRow>;
-      setFailed(false);
-      setRows(data.results ?? []);
     })();
     return () => {
       cancelled = true;
@@ -119,11 +123,15 @@ export function ThresholdsClient() {
   async function removeRule(id: number) {
     if (!base || !token) return;
     if (!confirm("Delete this threshold rule?")) return;
-    const res = await fetch(`${base}/api/thresholds/${id}/`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.ok) refetch();
+    try {
+      const res = await fetch(`${base}/api/thresholds/${id}/`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) refetch();
+    } catch {
+      // Network error — rule may not have been deleted; list will refresh on next load.
+    }
   }
 
   if (!live) {

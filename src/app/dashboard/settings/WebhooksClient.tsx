@@ -69,15 +69,19 @@ export function WebhooksClient() {
     if (!live) return;
     let cancelled = false;
     (async () => {
-      const res = await fetch(`${base}/api/webhooks/`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      if (cancelled) return;
-      if (!res.ok) { setFailed(true); setHooks(null); return; }
-      const data = await res.json().catch(() => ({ results: [] }));
-      setFailed(false);
-      setHooks(data.results ?? data ?? []);
+      try {
+        const res = await fetch(`${base}/api/webhooks/`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (cancelled) return;
+        if (!res.ok) { setFailed(true); setHooks(null); return; }
+        const data = await res.json().catch(() => ({ results: [] }));
+        setFailed(false);
+        setHooks(data.results ?? data ?? []);
+      } catch {
+        if (!cancelled) { setFailed(true); setHooks(null); }
+      }
     })();
     return () => { cancelled = true; };
   }, [live, base, token, nonce]);
@@ -116,11 +120,15 @@ export function WebhooksClient() {
 
   async function deleteHook(id: number) {
     if (!confirm("Delete this webhook?")) return;
-    await fetch(`${base}/api/webhooks/${id}/`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token ?? ""}` },
-    });
-    refetch();
+    try {
+      await fetch(`${base}/api/webhooks/${id}/`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token ?? ""}` },
+      });
+      refetch();
+    } catch {
+      // Network error — list will be stale; user can refresh manually.
+    }
   }
 
   async function loadDeliveries(id: number) {
@@ -128,20 +136,24 @@ export function WebhooksClient() {
     setDeliveryLogFor(id);
     setDeliveryRows(null);
     setDeliveryError(null);
-    const res = await fetch(`${base}/api/webhooks/${id}/deliveries/`, {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: "no-store",
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok) {
-      setDeliveryError(
-        formatApiError(
-          data && typeof data === "object" ? data : { detail: "Request failed." },
-        ),
-      );
-      return;
+    try {
+      const res = await fetch(`${base}/api/webhooks/${id}/deliveries/`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setDeliveryError(
+          formatApiError(
+            data && typeof data === "object" ? data : { detail: "Request failed." },
+          ),
+        );
+        return;
+      }
+      setDeliveryRows(Array.isArray(data) ? (data as WebhookDeliveryRow[]) : []);
+    } catch {
+      setDeliveryError("Network error — could not load delivery logs.");
     }
-    setDeliveryRows(Array.isArray(data) ? (data as WebhookDeliveryRow[]) : []);
   }
 
   if (!live) {

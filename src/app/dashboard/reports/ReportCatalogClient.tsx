@@ -92,7 +92,9 @@ export function ReportCatalogClient() {
           const a = document.createElement("a");
           a.href = url;
           a.download = `readings_${projectId}.csv`;
+          document.body.appendChild(a);
           a.click();
+          document.body.removeChild(a);
           URL.revokeObjectURL(url);
           setBanner("CSV download initiated in your browser.");
           return;
@@ -141,6 +143,8 @@ export function ReportCatalogClient() {
             setBanner("PDF report could not be queued. Verify permissions and inputs.");
           }
         }
+      } catch {
+        setBanner("Network error. Could not reach the API — check your connection and try again.");
       } finally {
         setBusyTitle(null);
       }

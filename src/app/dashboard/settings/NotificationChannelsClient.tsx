@@ -64,15 +64,19 @@ export function NotificationChannelsClient() {
     if (!live) return;
     let cancelled = false;
     void (async () => {
-      const res = await fetch(`${base}/api/notification-channels/`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      if (cancelled) return;
-      if (!res.ok) { setFailed(true); setChannels(null); return; }
-      const data = await res.json().catch(() => ({ results: [] }));
-      setFailed(false);
-      setChannels(data.results ?? data ?? []);
+      try {
+        const res = await fetch(`${base}/api/notification-channels/`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (cancelled) return;
+        if (!res.ok) { setFailed(true); setChannels(null); return; }
+        const data = await res.json().catch(() => ({ results: [] }));
+        setFailed(false);
+        setChannels(data.results ?? data ?? []);
+      } catch {
+        if (!cancelled) { setFailed(true); setChannels(null); }
+      }
     })();
     return () => { cancelled = true; };
   }, [live, base, token, nonce]);
@@ -121,11 +125,15 @@ export function NotificationChannelsClient() {
 
   async function deleteChannel(id: number) {
     if (!confirm("Delete this notification channel?")) return;
-    await fetch(`${base}/api/notification-channels/${id}/`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token ?? ""}` },
-    });
-    refetch();
+    try {
+      await fetch(`${base}/api/notification-channels/${id}/`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token ?? ""}` },
+      });
+      refetch();
+    } catch {
+      // Network error — channel may not have been deleted; list will refresh on next load.
+    }
   }
 
   if (!live) {

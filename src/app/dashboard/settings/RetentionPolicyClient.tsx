@@ -51,19 +51,23 @@ export function RetentionPolicyClient() {
     if (!live) return;
     let cancelled = false;
     void (async () => {
-      const [polRes, dtRes] = await Promise.all([
-        fetch(`${base}/api/retention-policies/`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }),
-        fetch(`${base}/api/device-types/`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }),
-      ]);
-      if (cancelled) return;
-      if (!polRes.ok) { setFailed(true); return; }
-      const polData = await polRes.json().catch(() => ({ results: [] }));
-      setPolicies(polData.results ?? polData ?? []);
-      if (dtRes.ok) {
-        const dtData = await dtRes.json().catch(() => ({ results: [] }));
-        setDeviceTypes(dtData.results ?? dtData ?? []);
+      try {
+        const [polRes, dtRes] = await Promise.all([
+          fetch(`${base}/api/retention-policies/`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }),
+          fetch(`${base}/api/device-types/`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }),
+        ]);
+        if (cancelled) return;
+        if (!polRes.ok) { setFailed(true); return; }
+        const polData = await polRes.json().catch(() => ({ results: [] }));
+        setPolicies(polData.results ?? polData ?? []);
+        if (dtRes.ok) {
+          const dtData = await dtRes.json().catch(() => ({ results: [] }));
+          setDeviceTypes(dtData.results ?? dtData ?? []);
+        }
+        setFailed(false);
+      } catch {
+        if (!cancelled) setFailed(true);
       }
-      setFailed(false);
     })();
     return () => { cancelled = true; };
   }, [live, base, token, nonce]);
@@ -101,11 +105,15 @@ export function RetentionPolicyClient() {
 
   async function deletePolicy(id: number) {
     if (!confirm("Delete this retention policy?")) return;
-    await fetch(`${base}/api/retention-policies/${id}/`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token ?? ""}` },
-    });
-    refetch();
+    try {
+      await fetch(`${base}/api/retention-policies/${id}/`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token ?? ""}` },
+      });
+      refetch();
+    } catch {
+      // Network error — policy may not have been deleted; list will refresh on next load.
+    }
   }
 
   if (!live) {
