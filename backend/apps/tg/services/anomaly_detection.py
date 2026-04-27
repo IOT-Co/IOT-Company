@@ -166,6 +166,72 @@ def detect_short_vs_long_drift(
     )
 
 
+def detect_sustained_deviation(
+    series: Sequence[tuple[datetime, float]],
+    *,
+    band_sigma: float = 2.0,
+    min_consecutive: int = 3,
+    min_points: int = 15,
+) -> AnomalyCandidate | None:
+    """Detect consecutive readings that all stay outside the mean ± band_sigma window."""
+    vals = _values(series)
+    if len(vals) < min_points:
+        return None
+    # Use the first 80% of the series as baseline to avoid contaminating with the anomaly itself.
+    baseline_end = max(min_points - min_consecutive, int(len(vals) * 0.8))
+    baseline = vals[:baseline_end]
+    m, s = _mean_std(baseline)
+    if s < 1e-12:
+        return None
+    upper = m + band_sigma * s
+    lower = m - band_sigma * s
+
+    # Count the longest run of tail readings outside the band.
+    tail = vals[baseline_end:]
+    if not tail:
+        return None
+    run = 0
+    direction = 0
+    for v in tail:
+        if v > upper:
+            if direction >= 0:
+                run += 1
+                direction = 1
+            else:
+                run = 1
+                direction = 1
+        elif v < lower:
+            if direction <= 0:
+                run += 1
+                direction = -1
+            else:
+                run = 1
+                direction = -1
+        else:
+            run = 0
+            direction = 0
+
+    if run < min_consecutive:
+        return None
+
+    actual = vals[-1]
+    shift = abs(actual - m) / s
+    conf = min(0.90, 0.40 + 0.06 * run)
+    dir_label = "above" if direction > 0 else "below"
+    return AnomalyCandidate(
+        anomaly_type="",
+        severity="warning",
+        confidence_score=conf,
+        actual_value=actual,
+        baseline_value=m,
+        deviation_score=shift,
+        summary=(
+            f"{run} consecutive readings {dir_label} the {band_sigma}σ band "
+            f"(baseline {m:.4g} ± {s:.4g})."
+        ),
+    )
+
+
 def merge_candidates(
     candidates: list[AnomalyCandidate | None],
     anomaly_type: str,

@@ -23,12 +23,17 @@ def answer_assistant_question(
     pid = project.id if project else None
     ctx_rule = build_assistant_context(user, pid)
     rich = build_assistant_llm_context(user, pid, question)
-    user_msg = f"{context_as_user_json(rich)}"
+    user_msg = (
+        f"USER QUESTION: {question[:2000]}\n\n"
+        f"MONITORING CONTEXT (answer using only this data):\n"
+        f"{context_as_user_json(rich)}"
+    )
 
     out = chat_text(
         ASSISTANT_SYSTEM,
         user_msg,
         model=settings.OPENAI_MODEL_DEFAULT,
+        temperature=0.1,
         feature="assistant",
         user_id=user.id,
         project_id=pid,

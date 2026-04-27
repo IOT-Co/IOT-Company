@@ -13,6 +13,7 @@ from apps.tg.services.anomaly_detection import (
     detect_rate_spike,
     detect_short_vs_long_drift,
     detect_sudden_jump,
+    detect_sustained_deviation,
     detect_zscore,
     merge_candidates,
 )
@@ -99,6 +100,7 @@ def run_analyze_telemetry_ai(reading_id: int) -> dict:
                     detect_rate_spike(series),
                     detect_sudden_jump(series),
                     detect_short_vs_long_drift(series),
+                    detect_sustained_deviation(series),
                 ],
                 atype,
             )

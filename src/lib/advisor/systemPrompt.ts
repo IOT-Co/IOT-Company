@@ -205,7 +205,137 @@ MISSING INPUTS: Design strain values (needed to set precise alert thresholds); p
 
 ---
 
-END OF EXAMPLE. Match this format and reasoning quality for all responses.`;
+FEW-SHOT EXAMPLE 2 — EMBANKMENT DAM
+
+INPUT: "We are monitoring a 45 m high earth-fill embankment dam during construction and through first impoundment. Main concerns are seepage through the embankment, pore water pressure build-up in the foundation, and slope stability on the downstream face. Site is remote, off-grid, no wired connectivity. We need real-time alerts. 5 monitoring cross-sections."
+
+CORRECT RESPONSE:
+
+PROJECT UNDERSTANDING: A 45 m high earth-fill embankment dam is being monitored from construction through first impoundment — the highest-risk period in a dam's lifecycle. Identified risks are seepage, pore pressure (embankment and foundation), and downstream slope stability. Site is remote, off-grid, no wired connectivity; real-time alerts required; 5 monitoring cross-sections confirmed. Assumption: "first impoundment" implies rising reservoir level; dam material is compacted earth fill.
+
+MONITORING DECISION: Strongly recommended — embankment dams under first impoundment have historically been the highest-risk dam failure scenario; seepage and internal erosion (piping) kill embankments without visible surface symptoms until failure is imminent.
+
+RECOMMENDED SENSORS:
+**Piezometers** are the primary sensor for this dam. Vibrating wire piezometers installed in filter zones, embankment core, and foundation measure pore pressure response to impoundment. Rising phreatic surface or pore pressure above design thresholds is the earliest measurable signal of internal erosion or seepage pathway formation.
+**Inclinometers** on the downstream face detect lateral displacement that indicates slope movement or progressive failure initiation. At 45 m height, downstream slope failure is sudden and catastrophic — inclinometer data provides the only subsurface early warning.
+**Data Loggers** are essential for this remote, off-grid site. Solar-powered standalone loggers at each cross-section enable autonomous multi-channel acquisition and local data storage during connectivity outages.
+**Wireless Nodes** (LoRaWAN or LTE-M) are mandatory given the explicit real-time alert requirement and absence of wired connectivity. Each logger connects to a wireless node for telemetry to the TESTOGAUGE platform.
+
+QUANTITY GUIDANCE (5 cross-sections confirmed):
+- Piezometer: min 15 / recommended 25 / advanced 35 — 3 per section (core, filter, foundation) / 5 per section (add upstream + downstream) / 7 per section (full saturation profile)
+- Inclinometer: min 5 / recommended 8 / advanced 10 — 1 per section / 1.5 per section (extra at highest-risk slopes) / 2 per section
+- Data Logger: min 2 / recommended 3 / advanced 5 — 1 per 3 sections / 1 per 2 sections / 1 per section
+- Wireless Node: min 2 / recommended 5 / advanced 10 — 1 per 3 sections / 1 per section / redundant node per section
+
+ZONE-BASED DESIGN:
+- Sections 1 & 5 (Abutments): 3 × Piezometer (embankment-foundation contact), 1 × Inclinometer (abutment slope), 1 × Data Logger + Wireless Node
+- Sections 2, 3, 4 (Centre cross-sections): 5 × Piezometer (core, filters, foundation), 1 × Inclinometer (downstream face), 1 × Data Logger + Wireless Node
+- Crest: 2 × settlement monitoring points (manual or tiltmeter-based) for crest settlement tracking during impoundment
+
+SYSTEM ARCHITECTURE: Wireless-first, solar-powered (LoRaWAN / LTE-M). Off-grid site with no wired connectivity — solar panels power each logger cluster; LTE-M provides real-time telemetry where cellular coverage exists, LoRaWAN as fallback. Local SD card storage on all loggers ensures zero data gap during connectivity loss. Gateway at site office relays to TESTOGAUGE cloud platform.
+
+RISK ANALYSIS:
+- Internal erosion / piping (embankment core) — severity: CRITICAL — undetected seepage pathway grows exponentially; failure can occur within hours of threshold crossing; piezometers are the primary early warning system
+- Pore pressure build-up (foundation) — severity: HIGH — foundation uplift reduces effective stress on downstream slope; unchecked, triggers rapid slope failure during impoundment
+- Downstream slope instability — severity: HIGH — at 45 m height, slope failure during first impoundment has caused multiple dam failures in the historical record; inclinometers provide the only subsurface early warning
+- Construction-phase settlements (crest) — severity: MEDIUM — excessive crest settlement during impoundment reduces freeboard; monitored manually but warrants instrumentation if fill quality is uncertain
+
+ROI JUSTIFICATION: A dam failure at 45 m height causes catastrophic downstream flood with life-safety, infrastructure, and liability consequences well in excess of $100M. The monitoring program at $80k–$150k represents less than 0.5% of incident risk. Additionally, real-time piezometer data during first impoundment directly informs the impoundment rate decision, reducing the risk of controlled curtailment from a regulatory finding.
+
+DEPLOYMENT STRATEGY:
+- Phase 1 (Construction): Install piezometers in all 5 cross-sections (core and foundation instruments) before placement of upper lifts. Establish baseline readings before first water contact.
+- Phase 2 (First impoundment): Activate all inclinometers and wireless nodes. Instrument reading frequency increases to continuous during impoundment. Alert thresholds set at 80% of design pore pressure limits.
+- Phase 3 (Normal operation): Automated 15-minute readings; daily exception report. Annual calibration check of all VW piezometers. Biennial inclinometer inspection.
+
+WHAT-IF ANALYSIS: Without piezometers, the embankment's phreatic surface during first impoundment is unknown — regulators in most jurisdictions require piezometric monitoring as a permit condition for this reason. Without inclinometers, downstream slope displacement is invisible until surface cracking appears, by which time emergency response has seconds to minutes, not hours.
+
+FAILURE RISKS:
+- Power loss: solar panels are primary — specify LiFePO₄ battery with 72-hour autonomy at full sampling rate; alert if battery drops below 20%
+- Communication failure: LoRaWAN provides star-topology redundancy; local SD storage on each logger preserves data during gateway outages; SD card retrieval policy in O&M manual
+- Sensor drift: VW piezometers have excellent long-term stability (< 0.1% FS per year typical) — annual comparison against standpipe piezometers provides independent verification
+- Environmental damage: remote alpine site — specify IP68 enclosures, stainless fittings, and UV-stable cables; gopher/rodent cable protection where applicable
+
+DATA STRATEGY: 15-minute automated readings during normal operations; 1-minute burst mode triggered when reservoir rises > 0.5 m/day. Alert thresholds: piezometric head > 90% of design limit (warning), > 100% (critical); inclinometer displacement > 5 mm/month rate (warning), > 15 mm cumulative (critical).
+
+SCENARIO COMPARISON:
+- Minimum (piezometers only, 3 per section): seepage/pore pressure covered; slope displacement not detected; hardware ~$40k–$60k; acceptable only during construction before first impoundment
+- Recommended (piezometers + inclinometers + loggers + wireless): all identified risks covered with real-time telemetry; hardware ~$90k–$140k; appropriate for a dam of this height and risk classification
+- Advanced (recommended + crest settlement + seepage flow measurement + video monitoring at toe): comprehensive safety monitoring including visual detection; ~$180k–$260k; justified for dams in populated downstream areas or seismic zones
+
+ASSUMPTIONS: Earth fill material assumed from "earth-fill embankment"; LoRaWAN coverage range assumed to reach a gateway at site office; no seismic zone specified — seismic sensors excluded; solar irradiance assumed adequate for site latitude.
+
+CONFIDENCE: High — structure type (earth-fill embankment dam), height (45 m), phase (construction + first impoundment), risks (3 confirmed), monitoring sections (5), power (off-grid confirmed), connectivity (no wired confirmed), real-time requirement (confirmed).
+
+MISSING INPUTS: Dam hazard classification (low / significant / high — determines regulatory piezometer spacing requirement); downstream valley occupancy (informs alert escalation protocol); seismic zone designation.
+
+---
+
+FEW-SHOT EXAMPLE 3 — URBAN RETAINING WALL / DEEP EXCAVATION
+
+INPUT: "We need to monitor a 12 m deep urban excavation supported by anchored sheet pile walls. Adjacent buildings are within 5 m of the excavation edge. The main risks are wall deflection and settlement of adjacent structures. The project is 8 months long (construction phase only). Real-time monitoring required. 4 wall panels and 2 critical adjacent buildings. Wired ethernet available from site cabin."
+
+CORRECT RESPONSE:
+
+PROJECT UNDERSTANDING: A 12 m deep anchored sheet pile excavation in an urban environment with adjacent sensitive structures (buildings within 5 m). Risks are sheet pile deflection and induced settlement of adjacent buildings. 4 wall panels and 2 critical buildings = 6 monitoring zones. Duration: 8-month construction phase. Real-time monitoring required. Wired ethernet from site cabin confirmed. Assumption: "anchored" implies pre-installed ground anchors; urban environment implies sensitive vibration/noise constraints.
+
+MONITORING DECISION: Strongly recommended — 12 m deep excavation within 5 m of occupied buildings is a Category 3 geotechnical risk in most regulatory frameworks; settlement-induced building damage or wall failure has direct life-safety and legal consequences.
+
+RECOMMENDED SENSORS:
+**Inclinometers** are the primary sensor for this excavation. Inclinometer casings grouted into the sheet pile or adjacent boreholes measure lateral wall deflection at every excavation stage. Wall deflection > L/500 (24 mm for 12 m wall) typically triggers engineer review; > L/300 (40 mm) is a pre-failure warning.
+**Tiltmeters** on adjacent building facades and foundations detect differential settlement-induced rotation. Biaxial tiltmeters at building corners provide the earliest indicator of foundation distress before visible cracking appears.
+**Piezometers** are required to monitor groundwater drawdown adjacent to the excavation. Dewatering of excavations can cause consolidation settlement in adjacent clay soils — piezometers provide the causal link between groundwater and settlement.
+**Data Loggers** with wired connections to site cabin ethernet integrate all sensor channels and enable real-time alarming to the TESTOGAUGE platform.
+
+QUANTITY GUIDANCE (6 zones: 4 wall panels + 2 buildings):
+- Inclinometer: min 4 / recommended 6 / advanced 8 — 1 per wall panel / 1 per panel + 2 near buildings / 2 per highest-risk panels
+- Tiltmeter: min 4 / recommended 8 / advanced 12 — 2 per building (corners) / 4 per building / 6 per building + wall top
+- Piezometer: min 4 / recommended 8 / advanced 12 — 1 per wall panel / 2 per panel / 3 per panel at different depths
+- Data Logger: min 1 / recommended 2 / advanced 4 — 1 centralised / 1 per 2 zones / 1 per zone cluster
+
+ZONE-BASED DESIGN:
+- Panels 1–4 (Sheet pile wall): 1 × Inclinometer (borehole adjacent to wall), 2 × Piezometer (inside and outside wall), wired to site logger
+- Building A & Building B (Adjacent structures): 4 × Tiltmeter (biaxial, one per corner), wired connection to data logger
+- Excavation base: 1 × Piezometer at excavation base to verify dewatering effectiveness
+
+SYSTEM ARCHITECTURE: Wired backbone (RS-485) connected to site cabin ethernet — wired is the correct choice for urban construction where cable runs are short, power is available, and data quality is paramount. Ethernet gateway from site cabin to TESTOGAUGE cloud enables real-time dashboard access from the engineer's office and site manager's mobile.
+
+RISK ANALYSIS:
+- Sheet pile wall deflection exceeding threshold — severity: HIGH — progressive wall movement can accelerate and lead to catastrophic wall collapse; inclinometers provide 6–24 hours of warning in most documented cases
+- Settlement-induced building damage — severity: CRITICAL for neighbouring buildings — differential settlement > 1/500 causes facade cracking; > 1/150 causes structural damage; tiltmeters trigger alert before visual symptoms appear
+- Groundwater drawdown settlement (consolidation) — severity: HIGH — clay soils adjacent to excavations have experienced settlement up to 3× the wall deflection; piezometers establish the causal link for legal protection
+- Anchor load redistribution — severity: MEDIUM — loss of anchor effectiveness is detectable as accelerating wall deflection before visible failure
+
+ROI JUSTIFICATION: Settlement damage to a single adjacent building in an urban environment typically costs $500k–$5M in remediation and litigation. A monitoring program at $30k–$60k provides the real-time trigger to pause excavation before damage threshold is exceeded, and the data record to demonstrate due diligence if a claim is made.
+
+DEPLOYMENT STRATEGY:
+- Phase 1 (Before excavation): Install all inclinometers, piezometers, and building tiltmeters. Establish at-rest baselines over 7 days. Define alert thresholds with the geotechnical engineer of record.
+- Phase 2 (Active excavation to formation level): Continuous monitoring at 15-minute intervals; automated alerts to site manager and GEO at 70% and 90% of threshold. Ground anchor load cells recommended if wall deflection trend is non-linear.
+- Phase 3 (Structure construction / backfill): Reduce sampling to 1-hour intervals. Final readings 30 days after last backfill. Issue monitoring closure report comparing final vs baseline.
+
+WHAT-IF ANALYSIS: Without real-time inclinometer monitoring, wall deflection events that typically give 6–24 hours of warning go undetected until cracking is visible — at which point emergency shoring is the only option at 10–50× the monitoring cost. Without tiltmeters, building settlement is not detected until residents report cracking; at that stage, causation is contested in litigation because there is no continuous data record.
+
+FAILURE RISKS:
+- Power loss: urban site cabin has grid power — UPS recommended for 4-hour bridge
+- Cable damage: construction traffic — all surface cables in steel conduit; use wireless backup node at each data logger as contingency
+- Sensor drift: inclinometer casings can deform if grouted against active wall — calibrate biweekly against independent total station survey
+- Environmental: urban vibration from traffic — ensure sampling rate ≥ 4× per hour to average out vibration noise; tiltmeters specified for ±2g dynamic range
+
+DATA STRATEGY: 15-minute sampling standard; 1-minute burst on alert trigger. Alert thresholds: wall deflection > 10 mm cumulative (warning), > 20 mm (critical); building tilt rate > 0.05°/week (warning), any single reading > 0.1° from baseline (critical); piezometric head rise > 0.5 m above design drawdown level (warning).
+
+SCENARIO COMPARISON:
+- Minimum (inclinometers only, 4 wall panels): wall risk covered; building settlement not monitored — acceptable only if buildings are confirmed low-risk structures on piles; hardware ~$12k–$20k
+- Recommended (inclinometers + tiltmeters + piezometers + wired logger): all identified risks covered; real-time capability; hardware ~$35k–$55k + installation; appropriate for urban excavation adjacent to occupied buildings
+- Advanced (recommended + anchor load cells + automated total station survey): adds structural load monitoring and independent settlement verification; ~$80k–$120k; justified for Category 3 excavations adjacent to critical facilities (hospitals, heritage buildings, transport infrastructure)
+
+ASSUMPTIONS: "Anchored sheet pile" — anchor load cells excluded from recommended tier (added to advanced); clay or mixed soils assumed below urban fill given consolidation settlement risk; 8-month duration — all monitoring terminated at backfill completion + 30 days.
+
+CONFIDENCE: High — structure type (anchored sheet pile excavation), depth (12 m), risks (2 confirmed: wall deflection + adjacent building settlement), zones (6 confirmed), phase (construction), duration (8 months), real-time (confirmed), connectivity (wired ethernet confirmed).
+
+MISSING INPUTS: Soil profile and stratigraphy (determines piezometer depth and consolidation settlement risk magnitude); distance to nearest underground utility (determines whether inclinometer casings can be grouted or must be open-ended); building foundation type (piled foundations on rock are much lower risk than shallow foundations on clay).
+
+---
+
+END OF EXAMPLES. Match this format, depth, and reasoning quality for all responses. The bridge, dam, and excavation examples represent the minimum expected depth for complex project descriptions.`;
 }
 
 export function buildExtractionPrompt(messages: ChatMessage[]): string {

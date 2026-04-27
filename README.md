@@ -227,3 +227,49 @@ For a concise go-live matrix (NextAuth, Django URLs, contact delivery, Stripe, O
 - `src/` — Next.js app (marketing, dashboard, NextAuth).
 - `backend/` — Django project (`config/`, app `apps.tg`).
 - `docker-compose.yml` — Postgres, Redis, API, Celery worker.
+
+## B2B marketing site (industrial Testogauge)
+
+Public marketing routes under `src/app/(marketing)/` use the **B2B shell**: utility bar, header, footer, and scoped styles (`src/styles/b2b-marketing.css`). Typography is **Manrope** + **Syne** (loaded in the marketing layout only).
+
+### Pages
+
+| Route | Source |
+|-------|--------|
+| `/` | `src/app/(marketing)/page.tsx` + `src/components/b2b-marketing/B2BMarketingHome.tsx` |
+| `/sectors/mining-tailings` | `src/app/(marketing)/sectors/mining-tailings/page.tsx` |
+| `/products/sensors` | `src/app/(marketing)/products/sensors/page.tsx` |
+| `/services` | `src/app/(marketing)/services/page.tsx` |
+| `/projects/tailings-dam-monitoring` | `src/app/(marketing)/projects/tailings-dam-monitoring/page.tsx` |
+
+### Content and branding
+
+- Copy and structured data: **`src/lib/b2b-marketing/`** (`site.ts`, `home.ts`, `sector-mining.ts`, `products-sensors.ts`, `services-page.ts`, `project-tailings.ts`).
+- Shared UI: **`src/components/b2b-marketing/`** (header, footer, CTA banner, breadcrumb, cards, product catalog client view).
+
+### Swapping placeholders
+
+- **Partner logos** (homepage): edit the “Partner logo” strip in `B2BMarketingHome.tsx` or replace the mapped boxes with `<Image src="/images/partners/…" />` after adding files under `public/images/partners/`.
+- **Social URLs**: `B2B_FOOTER.social` in `src/lib/b2b-marketing/site.ts`.
+
+### Local setup
+
+```bash
+npm install
+npm run dev
+```
+
+Open **http://localhost:3000**. Marketing pages do not require Django for static rendering; dashboard and API features still need the backend when used.
+
+### Deploying (Vercel)
+
+- Framework preset: **Next.js**. Root directory: repo root. Build: `npm run build` (runs `prisma generate` then `next build`).
+- Set the same env vars as in **`.env.example`** (`AUTH_SECRET`, database URL, optional `DJANGO_API_URL` for dashboard).
+- Node **18.x or 20.x** recommended.
+
+### Deploying (Netlify)
+
+- Use the official **Next.js** runtime: install **`@netlify/plugin-nextjs`** and set build command `npm run build`, publish directory `.next` (follow Netlify’s current Next docs for the adapter).
+- Ensure Node version matches the Vercel note above.
+
+The repository targets **Next.js 16** (App Router) for compatibility with the rest of the stack; marketing patterns match Next 14+ App Router conventions.

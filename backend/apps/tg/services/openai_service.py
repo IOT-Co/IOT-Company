@@ -76,6 +76,7 @@ def chat_text(
     *,
     model: str | None = None,
     max_tokens: int | None = None,
+    temperature: float | None = None,
     feature: str = "unknown",
     user_id: int | None = None,
     project_id: int | None = None,
@@ -86,6 +87,8 @@ def chat_text(
 
     m = model or settings.OPENAI_MODEL_DEFAULT
     mt = max_tokens if max_tokens is not None else int(settings.OPENAI_MAX_OUTPUT_TOKENS)
+    # Default temperature 0.2 for deterministic engineering outputs; callers may override.
+    temp = temperature if temperature is not None else 0.2
     t0 = time.monotonic()
     try:
         resp = client.chat.completions.create(
@@ -95,6 +98,7 @@ def chat_text(
                 {"role": "user", "content": user},
             ],
             max_tokens=mt,
+            temperature=temp,
         )
     except Exception as e:
         elapsed = time.monotonic() - t0
@@ -165,6 +169,21 @@ def chat_text(
     return ChatOutcome(ok=True, kind="success", text=text, usage=usage)
 
 
+def _merge_usage(
+    a: dict[str, int] | None,
+    b: dict[str, int] | None,
+) -> dict[str, int] | None:
+    """Sum token counts from two API calls (e.g. first attempt + repair attempt)."""
+    if a is None and b is None:
+        return None
+    merged: dict[str, int] = {}
+    for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+        va = (a or {}).get(key, 0) or 0
+        vb = (b or {}).get(key, 0) or 0
+        merged[key] = va + vb
+    return merged or None
+
+
 def _parse_json_loose(raw: str) -> dict[str, Any] | None:
     raw = raw.strip()
     if not raw:
@@ -182,12 +201,127 @@ def _parse_json_loose(raw: str) -> dict[str, Any] | None:
     return None
 
 
+def chat_text_validated(
+    system: str,
+    user: str,
+    *,
+    model: str | None = None,
+    max_tokens: int | None = None,
+    temperature: float | None = None,
+    feature: str = "unknown",
+    user_id: int | None = None,
+    project_id: int | None = None,
+    validator=None,
+    validator_kwargs: dict | None = None,
+) -> ChatOutcome:
+    """
+    chat_text with an optional validation + single self-correction round.
+
+    validator: callable(text, **kwargs) → ValidationResult
+    When validation fails, the model is called once more with the correction_prompt.
+    """
+    out = chat_text(
+        system, user,
+        model=model, max_tokens=max_tokens, temperature=temperature,
+        feature=feature, user_id=user_id, project_id=project_id,
+    )
+    if not out.ok or not out.text or validator is None:
+        return out
+
+    result = validator(out.text, **(validator_kwargs or {}))
+    if result.ok:
+        return out
+
+    logger.info(
+        "openai validation_failed feature=%s score=%.2f issues=%d — attempting correction",
+        feature, result.score, len(result.issues),
+    )
+    out2 = chat_text(
+        system, result.correction_prompt,
+        model=model, max_tokens=max_tokens, temperature=temperature,
+        feature=feature + "_correction",
+        user_id=user_id, project_id=project_id,
+    )
+    if not out2.ok or not out2.text:
+        logger.warning("openai correction_failed feature=%s — returning original", feature)
+        return out
+    result2 = validator(out2.text, **(validator_kwargs or {}))
+    if result2.ok or result2.score >= result.score:
+        return ChatOutcome(
+            ok=True,
+            kind="success",
+            text=out2.text,
+            usage=_merge_usage(out.usage, out2.usage),
+        )
+    return out
+
+
+def chat_json_validated(
+    system: str,
+    user: str,
+    *,
+    model: str | None = None,
+    max_tokens: int | None = None,
+    temperature: float | None = None,
+    schema_description: str,
+    feature: str = "unknown",
+    user_id: int | None = None,
+    project_id: int | None = None,
+    validator=None,
+    validator_kwargs: dict | None = None,
+) -> ChatOutcome:
+    """
+    chat_json with an optional semantic validation + single self-correction round.
+
+    validator: callable(data, **kwargs) → ValidationResult
+    When validation fails after JSON parse, the model is called once more
+    with the targeted correction_prompt.
+    """
+    out = chat_json(
+        system, user,
+        model=model, max_tokens=max_tokens, temperature=temperature,
+        schema_description=schema_description,
+        feature=feature, user_id=user_id, project_id=project_id,
+    )
+    if not out.ok or not out.data or validator is None:
+        return out
+
+    result = validator(out.data, **(validator_kwargs or {}))
+    if result.ok:
+        return out
+
+    logger.info(
+        "openai semantic_validation_failed feature=%s score=%.2f issues=%d — correcting",
+        feature, result.score, len(result.issues),
+    )
+    out2 = chat_json(
+        system, result.correction_prompt,
+        model=model, max_tokens=max_tokens, temperature=temperature,
+        schema_description=schema_description,
+        feature=feature + "_correction",
+        user_id=user_id, project_id=project_id,
+    )
+    if not out2.ok or not out2.data:
+        logger.warning("openai semantic_correction_failed feature=%s — returning original", feature)
+        return out
+    result2 = validator(out2.data, **(validator_kwargs or {}))
+    if result2.score >= result.score:
+        return ChatOutcome(
+            ok=True,
+            kind="success",
+            data=out2.data,
+            usage=_merge_usage(out.usage, out2.usage),
+        )
+    return out
+
+
 def chat_json(
     system: str,
     user: str,
     *,
     model: str | None = None,
     max_tokens: int | None = None,
+    temperature: float | None = None,
     schema_description: str,
     feature: str = "unknown",
     user_id: int | None = None,
@@ -206,6 +340,7 @@ def chat_json(
         u1,
         model=model,
         max_tokens=max_tokens,
+        temperature=temperature,
         feature=feature,
         user_id=user_id,
         project_id=project_id,
@@ -229,6 +364,7 @@ def chat_json(
         repair,
         model=model,
         max_tokens=max_tokens,
+        temperature=temperature,
         feature=feature + "_repair",
         user_id=user_id,
         project_id=project_id,
@@ -238,14 +374,15 @@ def chat_json(
             ok=False,
             kind="bad_json",
             error_message="AI returned malformed JSON.",
-            usage=out.usage,
+            usage=_merge_usage(out.usage, out2.usage if out2.ok else None),
         )
     data2 = _parse_json_loose(out2.text)
+    combined_usage = _merge_usage(out.usage, out2.usage)
     if data2 is None:
         return ChatOutcome(
             ok=False,
             kind="bad_json",
             error_message="AI returned malformed JSON after retry.",
-            usage=out2.usage,
+            usage=combined_usage,
         )
-    return ChatOutcome(ok=True, kind="success", data=data2, usage=out2.usage)
+    return ChatOutcome(ok=True, kind="success", data=data2, usage=combined_usage)

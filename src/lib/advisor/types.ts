@@ -88,7 +88,7 @@ export type AnalyticsResult = {
 export type NecessityScoreBreakdown = {
   criticalInfrastructure: number;    // max +30
   longTermMonitoring: number;        // max +20
-  structuralRisks: number;           // max +20
+  structuralRisks: number;           // max +25 (+7 per risk, capped)
   realTimeRequired: number;          // max +10
   harshEnvironment: number;          // max +10
   multipleCriticalZones: number;     // max +10

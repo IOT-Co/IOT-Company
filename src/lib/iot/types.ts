@@ -152,6 +152,8 @@ export interface StructuredAnalysisStatistic {
   metric: string;
   mean: number;
   std_dev: number;
+  min?: number;
+  max?: number;
   normal_range: string;
 }
 
@@ -160,15 +162,18 @@ export interface StructuredAnalysisAnomaly {
   metric: string;
   value: number;
   expected_range: string;
+  confidence: "low" | "medium" | "high";
+  correlation: "isolated" | "multi-metric";
   reason: string;
 }
 
 export interface StructuredAnalysisAlert {
   timestamp: string;
-  metric: string;
-  value: number;
+  metrics: string[];
   level: "warning" | "critical";
+  type: "single-metric" | "multi-metric";
   message: string;
+  explanation: string;
 }
 
 export interface StructuredAnalysisTrend {
@@ -180,11 +185,19 @@ export interface StructuredAnalysisTrend {
 export interface StructuredAnalysisResult {
   summary: string;
   data_quality: { status: "good" | "limited" | "poor"; notes: string };
+  risk_level?: "low" | "medium" | "high" | "critical";
+  risk_score?: number;
+  detected_sensors?: string[];
+  key_findings?: string[];
+  engineering_interpretation?: string;
+  missing_information?: string[];
+  follow_up_questions?: string[];
   statistics: StructuredAnalysisStatistic[];
   anomalies: StructuredAnalysisAnomaly[];
   alerts: StructuredAnalysisAlert[];
   trends: StructuredAnalysisTrend[];
   recommendations: string[];
+  limitations?: string[];
   model: string;
   readings_used: number;
   error: string | null;
