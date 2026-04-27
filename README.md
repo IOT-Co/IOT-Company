@@ -1,275 +1,495 @@
-# TESTOGAUGE — Industrial IoT monitoring platform
+# Testogauge — IoT Monitoring Platform
 
-Full-stack application: **Next.js** marketing + dashboard (TypeScript), **Django** REST API + real-time telemetry, **PostgreSQL**, **Redis**, **Celery**, **Django Channels** (WebSockets).
+A full-stack IoT monitoring platform for collecting, visualizing, and analyzing sensor telemetry. Devices push readings via HTTP or WebSocket; an AI layer (OpenAI GPT-4o) produces summaries, alert explanations, anomaly reports, and report drafts — all with pre-computed deterministic statistics to eliminate AI hallucinations.
 
-## Architecture
+---
+
+## Table of Contents
+
+1. [Architecture Overview](#architecture-overview)
+2. [Tech Stack](#tech-stack)
+3. [AI Accuracy Pipeline](#ai-accuracy-pipeline)
+4. [Data Flow](#data-flow)
+5. [API Reference](#api-reference)
+6. [Project Structure](#project-structure)
+7. [Setup & Running Locally](#setup--running-locally)
+8. [CI/CD Pipeline](#cicd-pipeline)
+9. [Environment Variables](#environment-variables)
+
+---
+
+## Architecture Overview
+
+```mermaid
+graph TD
+    subgraph Devices
+        IoT[IoT Device / Logger]
+    end
+
+    subgraph Frontend["Frontend (Next.js 16)"]
+        Auth[Auth Pages]
+        Dashboard[Dashboard]
+        AI_UI[AI Panels]
+        WS_Client[WebSocket Client]
+    end
+
+    subgraph Backend["Backend (Django 5)"]
+        REST[REST API]
+        WS_Server[WebSocket / Channels]
+        Ingest[Telemetry Ingest Pipeline]
+        AlertEngine[Alert & Threshold Engine]
+        AIPipeline[AI Accuracy Pipeline]
+        Celery[Celery Workers]
+    end
+
+    subgraph Storage
+        Postgres[(PostgreSQL)]
+        Redis[(Redis / Cache)]
+        Prisma[(SQLite via Prisma\nfor Next-Auth sessions)]
+    end
+
+    subgraph External
+        OpenAI[OpenAI GPT-4o]
+        Stripe[Stripe Billing]
+        Sentry[Sentry]
+    end
+
+    IoT -->|POST /api/ingest/| REST
+    IoT -->|WebSocket push| WS_Server
+    REST --> Ingest
+    Ingest --> Postgres
+    Ingest --> AlertEngine
+    Ingest -->|async| Celery
+    Celery --> AIPipeline
+    AIPipeline --> OpenAI
+    AIPipeline --> Postgres
+    WS_Server -->|broadcast| WS_Client
+    Dashboard -->|fetch| REST
+    AI_UI -->|POST /api/ai/*| REST
+    REST --> Postgres
+    REST --> Redis
+    Auth -->|next-auth| Prisma
+    REST -->|webhooks| Stripe
+    Backend -->|errors| Sentry
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Version |
+|---|---|---|
+| Frontend framework | Next.js | 16.2.1 |
+| UI runtime | React | 19.2.4 |
+| Styling | Tailwind CSS | v4 |
+| Animations | Framer Motion | 12 |
+| Charts | Recharts | 2 |
+| 3D visuals | React Three Fiber | 9 |
+| Auth (session) | NextAuth v5 beta | 5.0.0-beta.30 |
+| Session DB | Prisma + SQLite | 6.19.2 |
+| Backend framework | Django | 5.x |
+| REST API | Django REST Framework | 3.x |
+| Real-time | Django Channels + Redis | 4.x |
+| Task queue | Celery | 5.x |
+| Primary DB | PostgreSQL | 16 |
+| Cache / broker | Redis | 7 |
+| AI provider | OpenAI | ≥1.59 |
+| Error tracking | Sentry SDK | ≥2.0 |
+| CSV parsing | PapaParse | 5 |
+| Drag & drop | dnd-kit | 6/10 |
+
+---
+
+## AI Accuracy Pipeline
+
+The platform uses a four-layer pipeline to ensure AI output quality without relying on the LLM for arithmetic.
 
 ```mermaid
 flowchart LR
-  subgraph clients [Clients]
-    Web[Next.js app]
-    Devices[Devices and gateways]
-  end
-  subgraph backend [Django API]
-    REST[DRF REST]
-    WS[Channels WS]
-    Cel[Celery workers]
-  end
-  Web --> REST
-  Web --> WS
-  Devices -->|HTTPS JSON ingest| REST
-  REST --> PG[(PostgreSQL)]
-  REST --> Redis[(Redis)]
-  Cel --> PG
-  Cel --> Redis
+    A[Raw Telemetry\nReadings] --> B[1. Pre-computation\ntelemetry_stats.py]
+    B --> C{Stats Block\ninjected into prompt}
+    C --> D[2. OpenAI Call\nchat_text / chat_json]
+    D --> E[3. Semantic Validation\nai_output_validator.py]
+    E -->|score ≥ threshold| G[Return Best Response]
+    E -->|score < threshold| F[4. Self-Correction\nRepair prompt sent]
+    F --> D
+    F --> G
 ```
 
-### Ingest flow (HTTP)
+### Layer 1 — Deterministic Pre-computation (`telemetry_stats.py`)
 
-1. Device presents `X-Device-Key` (plaintext key shown once at device registration; stored hashed as `api_key_hash`).
-2. `POST /api/iot/ingest/` with `device_serial`, ISO `timestamp`, `measurements` map, optional `battery`, `signal_strength`, `status`. Alias: top-level `serial` is accepted as `device_serial`.
-3. Optional **vendor mapping**: `measurement_schema.ingest_mapping` or `Device.metadata.ingest_mapping` with `vendor_preset` (e.g. `shelly_ht`) and/or `vendor_keys` to fold top-level fields into `measurements` before validation (see `backend/apps/tg/docs/device_type_schema.md`).
-4. Server validates, writes `TelemetryReading`, updates `Device.last_seen`, evaluates `ThresholdRule` rows, may create `Alert` rows.
-5. Events are pushed to Channels groups `project_{id}`, `device_{id}`, and `alerts_company_{id}` for live dashboards.
+Python computes all statistics before the prompt is sent. The LLM receives authoritative numbers, not raw data to calculate.
 
-**Ingest JSON error `code` values (reference):** `missing_device_serial`, `unknown_device` (404), `rate_limited` (429), `missing_device_key_header`, `no_credentials_issued`, `invalid_api_key` (401), `device_retired`, `device_draft` (403), plus DRF validation errors (400) and schema failures from the pipeline.
+| Anomaly Type | Detection Rule |
+|---|---|
+| Z-score spike | `\|value - mean\| / std ≥ 3.0` |
+| Step jump | value change `≥ 4× median_step` |
+| Sustained drift | 3+ consecutive readings outside `mean ± 2σ` |
 
-### Reports and exports
+### Layer 2 — OpenAI Call (`openai_service.py`)
 
-- **Sync CSV:** `GET /api/readings/export/?project=&device=&date_from=&date_to=` (JWT).
-- **Async jobs:** `POST /api/export-jobs/` with `export_type` `csv` or `xlsx` and filter fields; Celery task `process_export_job` builds multi-sheet Excel (Summary, Readings, Alerts) or CSV.
-- **Reports:** `POST /api/reports/` with `project`, optional `parameters`, `note_body`; Celery `generate_report_task` produces a PDF summary (ReportLab).
+`chat_text` / `chat_json` wrap the OpenAI client with:
+- Timeout enforcement (`OPENAI_TIMEOUT_SECONDS`)
+- JSON repair loop (2 attempts with targeted fix prompt)
+- Token usage aggregation across repair calls
 
-## Quick start (Docker)
+### Layer 3 — Semantic Validation (`ai_output_validator.py`)
 
-```bash
-docker compose up --build
+Each AI feature has a validator that checks:
+
+| Feature | Checks |
+|---|---|
+| Structured analysis | Anomalies reference flagged z-scores; trend is a valid enum |
+| Alert explanation | Four-part structure; measurement key referenced; no generic phrases |
+| Monitoring summary | Contains structure keywords, numbers, alert mention |
+| Report draft | All required sections present; minimum length |
+
+### Layer 4 — Self-Correction
+
+`chat_text_validated` / `chat_json_validated` wrap any service call:
+
+```mermaid
+sequenceDiagram
+    participant S as Service
+    participant V as Validator
+    participant O as OpenAI
+    S->>O: Primary prompt
+    O-->>S: Response A
+    S->>V: validate(Response A)
+    V-->>S: score=0.4, issues=[...]
+    S->>O: Correction prompt (targeted fix)
+    O-->>S: Response B
+    S->>V: validate(Response B)
+    V-->>S: score=0.9
+    S-->>S: Return max(A, B) by score
 ```
 
-- API: `http://localhost:8000`
-- Postgres and Redis started automatically.
-- Migrations run on API container start; `seed_demo` runs once (skipped if demo company already exists).
+### Fine-tuning Support
 
-**Demo logins** (dashboard / API JWT, after `seed_demo`): `owner@testogauge.local` / `demo12345`, `engineer@testogauge.local` / `demo12345`. The demo **owner** is also a **Django superuser** (demo tenant only) and can sign into **`/admin/`** with the same email and password.
+```
+manage.py finetune prepare   # export JSONL training pairs from AssistantQueryLog
+manage.py finetune upload    # upload file to OpenAI Files API
+manage.py finetune start     # create fine-tuning job
+manage.py finetune status    # poll job status
+manage.py finetune activate  # write model ID to OPENAI_FT_MODEL_* env
+```
 
-**Django admin** (`http://localhost:8000/admin/`): After `seed_demo`, use **`owner@testogauge.local` / `demo12345`**. Docker Compose also sets `SEED_DEV_SUPERUSER=1`, which ensures **`admin@testogauge.local` / `demo12345`**. Locally you can run `SEED_DEV_SUPERUSER=1 python manage.py seed_dev_superuser` or `python manage.py createsuperuser`. If admin login fails, run **`python manage.py seed_demo` again** (it upgrades the demo owner) or repair `admin@` with `SEED_DEV_SUPERUSER=1 python manage.py seed_dev_superuser`. To force-reset the dev admin password: **`SEED_DEV_SUPERUSER_RESET_PASSWORD=1`** with `SEED_DEV_SUPERUSER=1`.
+Feature-specific fine-tuned models are selected at call time:
 
-**Note:** The API container runs **Daphne** (ASGI). Without static-file middleware, `/admin/` would load without styles; the app uses **WhiteNoise** so admin CSS/JS work the same as with `runserver`.
+```
+OPENAI_FT_MODEL_ALERT_EXPLAIN → ai_alert_service
+OPENAI_FT_MODEL_SUMMARY       → ai_summary_service
+OPENAI_FT_MODEL_ANALYSIS      → ai_telemetry_structured
+OPENAI_FT_MODEL_REPORT        → ai_report_service
+```
 
-## Quick start (local, SQLite + no Redis)
+---
 
-Backend:
+## Data Flow
+
+### Telemetry Ingest
+
+```mermaid
+sequenceDiagram
+    participant D as Device
+    participant API as Django REST
+    participant P as Ingest Pipeline
+    participant DB as PostgreSQL
+    participant C as Celery
+    participant WS as WebSocket
+
+    D->>API: POST /api/ingest/ {device_serial, measurements, timestamp}
+    API->>API: Authenticate (X-Device-Key header)
+    API->>P: ingest_telemetry_reading()
+    P->>DB: Save TelemetryReading
+    P->>DB: Update Device.last_seen, last_measurements
+    P->>P: Run threshold checks
+    P->>DB: Create Alert (if threshold breached)
+    P->>WS: broadcast_telemetry(project_id, payload)
+    P->>C: analyze_telemetry_ai_task.delay() [async]
+    API-->>D: 201 Created
+```
+
+### AI Summary Request
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant FE as Next.js
+    participant BE as Django AI View
+    participant Stats as telemetry_stats.py
+    participant Val as ai_output_validator.py
+    participant OAI as OpenAI
+
+    U->>FE: Request summary
+    FE->>BE: POST /api/ai/summaries/generate/
+    BE->>Stats: Compute mean/std/anomalies for period
+    Stats-->>BE: PrecomputedStats block (authoritative text)
+    BE->>OAI: Prompt with stats injected
+    OAI-->>BE: Summary text
+    BE->>Val: validate_monitoring_summary(text, stats)
+    Val-->>BE: score=0.85 OK
+    BE->>DB: AssistantQueryLog.create()
+    BE-->>FE: {summary, model, error: null}
+    FE-->>U: Rendered summary card
+```
+
+---
+
+## API Reference
+
+### Authentication
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/auth/signup/` | Create account |
+| POST | `/api/auth/login/` | JWT login (access + refresh) |
+| POST | `/api/auth/refresh/` | Refresh access token |
+| GET | `/api/auth/me/` | Current user profile |
+| POST | `/api/auth/change-password/` | Change password |
+| POST | `/api/auth/invite/` | Invite team member |
+| POST | `/api/auth/accept-invite/` | Accept invitation |
+| POST | `/api/auth/password-reset/request/` | Request reset link |
+| POST | `/api/auth/password-reset/confirm/` | Confirm reset with token |
+
+### Telemetry Ingest
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| POST | `/api/ingest/` | X-Device-Key | Universal ingest (flat or nested body) |
+| POST | `/api/iot/ingest/` | X-Device-Key | Legacy IoT ingest |
+| POST | `/api/iot/ingest/{vendor}/` | X-Device-Key | Vendor-specific ingest adapter |
+| GET | `/api/iot/commands/poll/` | X-Device-Key | Poll pending commands |
+| POST | `/api/iot/commands/result/` | X-Device-Key | Report command result |
+
+### Core Resources
+
+| Method | Path | Description |
+|---|---|---|
+| GET/POST | `/api/projects/` | List / create projects |
+| GET/PATCH/DELETE | `/api/projects/{id}/` | Project detail |
+| GET/POST | `/api/devices/` | List / create devices |
+| GET | `/api/devices/{id}/latest/` | Latest reading for device |
+| GET/POST | `/api/alerts/` | List / create alerts |
+| PATCH | `/api/alerts/{id}/` | Acknowledge / resolve alert |
+| GET/POST | `/api/assets/` | List / create assets |
+| GET/POST | `/api/thresholds/` | List / create threshold rules |
+| GET | `/api/readings/export/` | Export readings as CSV |
+| GET | `/api/readings/aggregate/` | Aggregate readings by time bucket |
+
+### AI Endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/ai/assistant/query/` | Natural language Q&A over project data |
+| POST | `/api/ai/summaries/generate/` | Generate monitoring period summary |
+| POST | `/api/ai/alerts/{id}/explain/` | Explain why an alert was triggered |
+| POST | `/api/ai/reports/draft/` | Generate structured report draft |
+| POST | `/api/ai/analyze/` | Narrative anomaly analysis for a device |
+| POST | `/api/ai/analyze-structured/` | Structured JSON analysis (stats + anomalies) |
+
+### Health
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/health/` | Liveness probe (always 200) |
+| GET | `/api/ready/` | Readiness probe (checks DB + cache) |
+
+---
+
+## Project Structure
+
+```
+.
+├── backend/
+│   ├── apps/tg/
+│   │   ├── models.py              # All Django models
+│   │   ├── views.py               # Core REST views
+│   │   ├── views_ai.py            # AI endpoint views
+│   │   ├── views_health.py        # Health probes
+│   │   ├── serializers.py
+│   │   ├── serializers_ai.py
+│   │   ├── tasks.py               # Celery tasks (export, report, AI)
+│   │   ├── consumers.py           # WebSocket consumers
+│   │   ├── services/
+│   │   │   ├── openai_service.py          # chat_text / chat_json / validated variants
+│   │   │   ├── telemetry_stats.py         # Deterministic pre-computation layer
+│   │   │   ├── ai_output_validator.py     # Semantic validation + scoring
+│   │   │   ├── ai_alert_service.py        # Alert explanation
+│   │   │   ├── ai_assistant_service.py    # Q&A assistant
+│   │   │   ├── ai_summary_service.py      # Monitoring summaries
+│   │   │   ├── ai_report_service.py       # Report drafts
+│   │   │   ├── ai_readings_analyze.py     # Narrative anomaly analysis
+│   │   │   ├── ai_telemetry_structured.py # Structured JSON analysis
+│   │   │   ├── finetune_service.py        # Fine-tune dataset + job management
+│   │   │   ├── telemetry_ingest_pipeline.py
+│   │   │   ├── threshold_engine.py
+│   │   │   ├── anomaly_detection.py
+│   │   │   └── device_health.py
+│   │   └── tests/                 # 280+ Django unit tests
+│   └── config/
+│       └── settings.py
+├── src/
+│   ├── app/
+│   │   ├── (auth)/                # Sign-in, sign-up, invite, reset
+│   │   ├── (marketing)/           # Landing, pricing, solutions, technology
+│   │   ├── dashboard/             # All dashboard pages
+│   │   │   ├── advisor/           # AI advisor chat panel
+│   │   │   ├── alerts/
+│   │   │   ├── devices/
+│   │   │   ├── reports/
+│   │   │   └── data/csv-analysis/ # CSV upload + AI analysis
+│   │   └── api/                   # Next.js API routes
+│   ├── components/
+│   │   ├── dashboard/ai/          # DeviceReadingsAiPanel, AiAssistantDock
+│   │   └── dashboard/             # Charts, tables, cards, live socket
+│   └── lib/advisor/               # Rule engine + analytics for advisor
+├── prisma/
+│   └── schema.prisma              # NextAuth session tables
+├── tests/e2e/                     # Playwright E2E specs
+└── .github/workflows/ci.yml       # CI pipeline (6 jobs)
+```
+
+---
+
+## Setup & Running Locally
+
+### Prerequisites
+
+- Python 3.12+
+- Node.js 22+
+- PostgreSQL 16 (or use `USE_SQLITE=1` for development)
+- Redis 7
+
+### Backend
 
 ```bash
 cd backend
-python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-export USE_SQLITE=1 CHANNEL_LAYER_IN_MEMORY=1 CELERY_TASK_ALWAYS_EAGER=1
+
+# SQLite dev mode (no Postgres required)
+export USE_SQLITE=1
+export DJANGO_SECRET_KEY=dev-secret
+export DJANGO_DEBUG=1
+export DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+
 python manage.py migrate
-python manage.py seed_demo
-# Optional second admin account + repair: SEED_DEV_SUPERUSER=1 python manage.py seed_dev_superuser
-python manage.py runserver 8000
-```
-
-Frontend (project root):
-
-```bash
-cp .env.example .env.local
-# Set AUTH_SECRET, then:
-echo 'NEXT_PUBLIC_DJANGO_API_URL=http://127.0.0.1:8000' >> .env.local
-npm install
-npm run dev
-```
-
-Open `http://localhost:3000`. Sign in with the demo owner email; the app uses Django JWT when `NEXT_PUBLIC_DJANGO_API_URL` is set (falls back to Prisma credentials if the API is unreachable).
-
-### Quality gate (automated)
-
-From the **repo root** (frontend):
-
-| Check | Command |
-| --- | --- |
-| Production build | `npm run build` |
-| ESLint | `npm run lint` |
-| TypeScript | `npx tsc --noEmit` |
-| Unit tests (Vitest) | `npm test` |
-| JWT expiry helper (`node:test`) | `npx tsx --test src/lib/jwt-access-expiry.test.ts` |
-
-From **`backend/`** with SQLite (no Postgres required for tests):
-
-| Check | Command |
-| --- | --- |
-| System check | `USE_SQLITE=1 python manage.py check` |
-| App tests | `USE_SQLITE=1 python manage.py test apps.tg` |
-
-For parity with local quick start you can also set `CHANNEL_LAYER_IN_MEMORY=1` and `CELERY_TASK_ALWAYS_EAGER=1` when running Django during development; the test runner uses its own isolated database.
-
-### Manual smoke checklist (release candidate)
-
-Run these once before tagging a release (Django + Next.js up, demo or real tenant seeded):
-
-- Sign in as a dashboard user and confirm the session holds (no “no Django API token” if the API is reachable).
-- Open **Projects** (or the main project list) and confirm rows load without errors.
-- Trigger one **AI** action that calls Django (e.g. monitoring summary or assistant) and confirm a success or expected error message—not a silent failure.
-- Queue or open **Reports** (or exports) and confirm at least one job or list response returns.
-
-### Django JWT and dashboard API calls
-
-- **Start Django before signing in** so NextAuth can reach `POST /api/auth/login/` and store access/refresh tokens in the session.
-- Set **`DJANGO_API_URL`** (and/or `NEXT_PUBLIC_DJANGO_API_URL`) in `.env.local` to the same base URL the Next.js **server** can use (e.g. `http://127.0.0.1:8000`). The server uses this for login and for **automatic refresh** of the access token (`POST /api/auth/refresh/`) before it expires (`JWT_ACCESS_MINUTES` on Django, default 60). Restart `npm run dev` after changing env.
-- If the dashboard shows “no Django API token” while signed in, you used **Prisma-only** sign-in (Django was unreachable or not configured). Sign out and sign in again with Django running.
-- After deploying or rotating secrets, sign in once; subsequent session updates refresh the access token without another full login (until the refresh token expires).
-
-## Testing devices (real hardware or curl)
-
-1. Run the API and web app (see **Quick start** above). For **Dashboard → Internal → Device provisioning**, sign in as a Django **staff** user (`is_staff` in Django admin, or a superuser).
-2. Use **Add device** to create a device and capture the **plaintext API key** (shown once), or open **Connect** for an existing device and use **Generate key** / **Rotate key** to issue a new key.
-3. On **Connect** (`/dashboard/admin/devices/<id>/connect`), copy the **curl** example, replace `X-Device-Key` with your key, and run it from any host that can reach `POST /api/iot/ingest/` (same JSON shape as production devices).
-4. Or click **Send test telemetry** to run the same ingestion pipeline without curl (`ingest_source=test_tool`). This requires **`DJANGO_DEBUG=1`** or **`ALLOW_DEVICE_TEST_TELEMETRY=1`** on the server (disabled by default in production).
-5. Confirm data on **Recent readings** on the Connect page, **Last seen** in the admin device registry, charts on **Device detail**, and optional **Django admin → Devices** (recent readings inline).
-
-## Internal provisioning (summary)
-
-1. Django admin or **Dashboard → Internal → Add device**: company → project → asset → device type → serial → generate API key.
-2. After saving the key, use **acknowledge credentials** (wizard button “I saved the key”) so onboarding moves toward **`awaiting_first_data`** before first ingest.
-3. First valid authenticated ingest sets the device **`active`** (see `Device.onboarding_state` help text and `telemetry_ingest_pipeline`).
-
-## Threshold → alert (smoke test)
-
-1. Create a `ThresholdRule` for your company scoped to the device (or project / device type) with a `measurement_key` that exists in the device type schema.
-2. `POST /api/iot/ingest/` with a value that breaches the operator (e.g. `gt` / `pressure` above threshold).
-3. Open **Dashboard → Alerts**; threshold breaches create alerts with `SmartAlertMetadata.source_type` = `threshold`.
-
-## API overview
-
-Authoritative routing lives in [`backend/apps/tg/urls.py`](backend/apps/tg/urls.py). Common groups:
-
-| Area | Endpoints |
-|------|-----------|
-| **Health (no auth)** | `GET /api/health/` — liveness; `GET /api/ready/` — readiness (default DB `SELECT 1`, **503** if DB unreachable). For Kubernetes/load balancers. |
-| **Auth** | `POST /api/auth/signup/`, `POST /api/auth/login/`, `POST /api/auth/refresh/`, `GET /api/auth/me/`, `POST /api/auth/change-password/` |
-| **Invites & account** | `POST /api/auth/invite/`, `POST /api/auth/accept-invite/`, `POST /api/auth/password-reset/request/`, `POST /api/auth/password-reset/confirm/`, `POST /api/auth/verify-email/` |
-| **Company directory** | `GET /api/company/users/` (tenant user list; used e.g. for alert assignment) |
-| **IoT ingest** | `POST /api/iot/ingest/` (device API key), plus `.../iot/ingest/<vendor>/`, `.../iot/ingest/push/`, `.../iot/ingest/bridge/`, `.../iot/ingest/preview-normalize/`; `POST /api/ingest/` universal ingest |
-| **CRUD (DRF router)** | `/api/companies/`, `/api/projects/`, `/api/assets/`, `/api/devices/`, `/api/device-types/`, `/api/readings/`, `/api/thresholds/`, `/api/alerts/`, `/api/notes/`, `/api/reports/`, `/api/export-jobs/` |
-| **AI monitoring lists** | `/api/anomalies/` (GET/PATCH; `PATCH .../{id}/acknowledge/`, `.../dismiss/`); `/api/predictions/` (GET); `/api/summaries/` (GET) + `POST /api/summaries/generate/` (deterministic text, not the OpenAI route) |
-| **Audit & scheduling** | `GET /api/audit-logs/`; `/api/scheduled-reports/` (list/create/update/delete) |
-| **Outgoing webhooks** | `/api/webhooks/` CRUD; `GET /api/webhooks/{id}/deliveries/` delivery log |
-| **Alert actions** | `PATCH /api/alerts/{id}/acknowledge/`, `PATCH .../resolve/`, `PATCH .../assign/` |
-| **Device actions** | `GET .../devices/{id}/latest/`, `.../readings/`, `.../connection-instructions/`, `.../provisioning-history/`; `POST .../rotate-key/`, `.../generate-key/`, `.../acknowledge-credentials/`, `.../retire/`, `.../send-test-telemetry/`; `GET /api/devices/attention-summary/` |
-| **Exports** | `GET /api/readings/export/`, `POST /api/export-jobs/`, `GET /api/export/csv/`, `GET /api/export/report/` |
-| **Reports** | `POST /api/reports/` (queues Celery PDF); list/detail/download via `/api/reports/` |
-| **AI (OpenAI, backend only)** | `POST /api/ai/summaries/generate/`, `POST /api/ai/alerts/<id>/explain/`, `POST /api/ai/reports/draft/`, `POST /api/ai/assistant/query/`, `POST /api/ai/analyze/`; legacy `POST /api/assistant/query/`. Set `OPENAI_API_KEY` in `backend/.env`; never in Next.js public env. |
-| **Billing** | `GET /api/billing/plan/`; `POST /api/billing/stripe-webhook/` (`STRIPE_WEBHOOK_SECRET`; subscription `metadata.company_id` = Django company pk); `POST /api/billing/portal-session/` (Stripe Customer Portal) |
-| **Onboarding & insights** | `GET /api/onboarding/status/`, `POST /api/onboarding/seed-sample/`, `GET /api/dashboard/insights/` |
-
-For RBAC, async jobs (Celery), and Stripe smoke steps, use the manual checklist **[`docs/backend-verification-checklist.md`](docs/backend-verification-checklist.md)**.
-
-### OpenAI intelligence layer
-
-- **Architecture:** The browser and Next.js app call **only Django** (`/api/ai/…` with JWT). Django gathers scoped aggregates from Postgres, calls OpenAI with the official Python SDK, and returns prose or structured JSON. Thresholds, ingest validation, and telemetry processing stay **deterministic**; the model is used for summaries, explanations, report narrative drafts, and the dashboard assistant.
-- **Env (Django):** `OPENAI_API_KEY` in `backend/.env` or the Django process (required for live LLM; root `.env.local` is **not** read by Django). If unset, summaries return a safe error body and the assistant falls back to rule-based answers—**OpenAI usage stays at zero**. Optional: `OPENAI_MODEL_DEFAULT` (default `gpt-4o-mini`), `OPENAI_MODEL_PREMIUM` (default `gpt-4o`, report draft), `OPENAI_TIMEOUT_SECONDS`, `OPENAI_MAX_OUTPUT_TOKENS`. Run `python manage.py verify_openai` to confirm the key is visible; `OPENAI_LIVE_TEST=1 python manage.py verify_openai --live` for one real completion.
-- **PDF reports:** Optional `parameters.ai_draft` on `POST /api/reports/` merges AI draft sections into the Celery-built PDF (see `generate_report_task`). The backend still renders the file; OpenAI only supplies text.
-- **Security:** If an API key is ever exposed (e.g. in chat or a commit), **rotate it immediately** in the OpenAI dashboard.
-
-### WebSockets
-
-Connect with JWT query param: `ws://localhost:8000/ws/project/<id>/?token=<access_jwt>` (same for `/ws/device/<id>/`, `/ws/alerts/`).
-
-## Django admin
-
-- **URL:** same host as the API, path **`/admin/`** (e.g. `http://127.0.0.1:8000/admin/`).
-- **Demo (after `seed_demo`):** **`owner@testogauge.local` / `demo12345`** — superuser for the demo company only.
-- **Dedicated dev admin:** **`admin@testogauge.local` / `demo12345`** when `SEED_DEV_SUPERUSER=1` runs (Docker `api` service, or run the command locally).
-- **Manual:** `python manage.py createsuperuser` (email + password).
-- **Troubleshooting:** “Please enter the correct email and password for a staff account” usually means the user is not staff/superuser or the password is wrong. Run **`python manage.py seed_demo`** again to promote the demo owner, or **`SEED_DEV_SUPERUSER=1 python manage.py seed_dev_superuser`** to create/repair `admin@`. Use **`SEED_DEV_SUPERUSER_RESET_PASSWORD=1`** with `SEED_DEV_SUPERUSER=1` to reset `admin@` to `demo12345`.
-
-```bash
-cd backend && source .venv/bin/activate
-export USE_SQLITE=1  # or use Postgres env
-python manage.py seed_demo
-# Optional: SEED_DEV_SUPERUSER=1 python manage.py seed_dev_superuser
+python manage.py seed_demo          # seed demo user + project
+python manage.py seed_pier_demo     # seed second demo workspace
 python manage.py runserver
 ```
 
-Open `/admin/`.
-
-## Frontend-only / Prisma fallback
-
-If `NEXT_PUBLIC_DJANGO_API_URL` is **not** set, sign-in uses the existing Prisma user store (`DATABASE_URL`, `npx prisma db push`). Dashboard projects list falls back to built-in mock IoT data.
-
-## Deployment targets
-
-| Mode | Django API | Billing page | Auth |
-|------|------------|--------------|------|
-| **Demo / pilot** | On (recommended) | Owners get real project/device/seat counts; plan labels from env or `Company.billing_meta`; optional Stripe webhook | Django JWT via NextAuth |
-| **Frontend-only** | Off | Static demo KPIs on `/dashboard/billing` for layout reference | Prisma credentials |
-| **Production SaaS** | On with TLS, Redis, Celery | Set `STRIPE_WEBHOOK_SECRET` and Stripe endpoint URL; tune `BILLING_MAX_*` limits; use subscription metadata `company_id` | Harden JWT, add email flows as needed |
-
-Django-only env vars for billing (see `.env.example`): `STRIPE_WEBHOOK_SECRET`, optional `STRIPE_SECRET_KEY`, `BILLING_PLAN_SLUG`, `BILLING_PLAN_DISPLAY_NAME`, `BILLING_MAX_PROJECTS`, `BILLING_MAX_DEVICES`, `BILLING_MAX_SEATS`, and subscription display strings `BILLING_MONTHLY_LABEL`, `BILLING_SETUP_LABEL`, `BILLING_NEXT_INVOICE_LABEL`.
-
-## Production notes
-
-- Set strong `DJANGO_SECRET_KEY`, real `POSTGRES_*`, `REDIS_*`, `CORS_ALLOWED_ORIGINS`, and `JWT_*` lifetimes.
-- Set `NEXT_PUBLIC_DJANGO_API_URL` / server-side `DJANGO_API_URL` and `AUTH_SECRET` for NextAuth.
-- Optional: `IOT_INGEST_RATE_LIMIT_PER_MINUTE` (e.g. `120`) to limit `POST /api/iot/ingest/` per IP and device; `0` disables.
-- Keep `ALLOW_DEVICE_TEST_TELEMETRY=0` unless staff need the Connect page test button on a non-debug deployment.
-- Use TLS (`wss://`) for WebSockets; avoid long-lived tokens in query strings in untrusted networks (prefer short-lived tickets in production).
-- Run Gunicorn for WSGI-only workloads or Daphne/Uvicorn for ASGI (Channels).
-- Serve `MEDIA_ROOT` via object storage or a reverse proxy in production.
-
-See **`.env.example`** at the repo root for variable names.
-
-For a concise go-live matrix (NextAuth, Django URLs, contact delivery, Stripe, OpenAI), see **[`docs/production-checklist.md`](docs/production-checklist.md)** and run **`scripts/check-production-env.sh`** (optionally with `--strict` to fail if `AUTH_SECRET` is missing).
-
-## Repo layout
-
-- `src/` — Next.js app (marketing, dashboard, NextAuth).
-- `backend/` — Django project (`config/`, app `apps.tg`).
-- `docker-compose.yml` — Postgres, Redis, API, Celery worker.
-
-## B2B marketing site (industrial Testogauge)
-
-Public marketing routes under `src/app/(marketing)/` use the **B2B shell**: utility bar, header, footer, and scoped styles (`src/styles/b2b-marketing.css`). Typography is **Manrope** + **Syne** (loaded in the marketing layout only).
-
-### Pages
-
-| Route | Source |
-|-------|--------|
-| `/` | `src/app/(marketing)/page.tsx` + `src/components/b2b-marketing/B2BMarketingHome.tsx` |
-| `/sectors/mining-tailings` | `src/app/(marketing)/sectors/mining-tailings/page.tsx` |
-| `/products/sensors` | `src/app/(marketing)/products/sensors/page.tsx` |
-| `/services` | `src/app/(marketing)/services/page.tsx` |
-| `/projects/tailings-dam-monitoring` | `src/app/(marketing)/projects/tailings-dam-monitoring/page.tsx` |
-
-### Content and branding
-
-- Copy and structured data: **`src/lib/b2b-marketing/`** (`site.ts`, `home.ts`, `sector-mining.ts`, `products-sensors.ts`, `services-page.ts`, `project-tailings.ts`).
-- Shared UI: **`src/components/b2b-marketing/`** (header, footer, CTA banner, breadcrumb, cards, product catalog client view).
-
-### Swapping placeholders
-
-- **Partner logos** (homepage): edit the “Partner logo” strip in `B2BMarketingHome.tsx` or replace the mapped boxes with `<Image src="/images/partners/…" />` after adding files under `public/images/partners/`.
-- **Social URLs**: `B2B_FOOTER.social` in `src/lib/b2b-marketing/site.ts`.
-
-### Local setup
+### Frontend
 
 ```bash
-npm install
+npm ci
+npx prisma db push     # create NextAuth session tables
+
+# create .env.local
+DATABASE_URL=file:./prisma/dev.db
+AUTH_SECRET=dev-auth-secret-32chars-minimum
+NEXT_PUBLIC_DJANGO_API_URL=http://127.0.0.1:8000
+NEXTAUTH_URL=http://localhost:3000
+
 npm run dev
 ```
 
-Open **http://localhost:3000**. Marketing pages do not require Django for static rendering; dashboard and API features still need the backend when used.
+### Running Tests
 
-### Deploying (Vercel)
+```bash
+# Backend (all 280+ tests)
+cd backend
+python manage.py test apps.tg.tests --verbosity=2
 
-- Framework preset: **Next.js**. Root directory: repo root. Build: `npm run build` (runs `prisma generate` then `next build`).
-- Set the same env vars as in **`.env.example`** (`AUTH_SECRET`, database URL, optional `DJANGO_API_URL` for dashboard).
-- Node **18.x or 20.x** recommended.
+# Frontend unit tests (Vitest)
+npm test
 
-### Deploying (Netlify)
+# Frontend type check + lint
+npm run typecheck
+npm run lint
 
-- Use the official **Next.js** runtime: install **`@netlify/plugin-nextjs`** and set build command `npm run build`, publish directory `.next` (follow Netlify’s current Next docs for the adapter).
-- Ensure Node version matches the Vercel note above.
+# Playwright E2E (Prisma-only, no Django required)
+npx playwright test tests/e2e/signup-flow.spec.ts tests/e2e/marketing-and-guards.spec.ts
+```
 
-The repository targets **Next.js 16** (App Router) for compatibility with the rest of the stack; marketing patterns match Next 14+ App Router conventions.
+---
+
+## CI/CD Pipeline
+
+Six jobs run in parallel or with explicit dependencies:
+
+```mermaid
+graph LR
+    FU[frontend-unit\nVitest]
+    FQ[frontend-quality\nlint + tsc + build]
+    BU[backend-unit\nDjango tests]
+    BL[backend-lint\nruff]
+    PP[playwright-prisma\nPrisma-only E2E]
+    PD[playwright-django\nFull-stack E2E\nmain branch only]
+
+    FU --> PP
+    FQ --> PP
+    FU --> PD
+    FQ --> PD
+    BU --> PD
+    BL --> PD
+```
+
+| Job | Timeout | Triggers |
+|---|---|---|
+| `frontend-unit` | 15 min | all branches |
+| `frontend-quality` | 20 min | all branches |
+| `backend-unit` | 20 min | all branches |
+| `backend-lint` | 5 min | all branches |
+| `playwright-prisma` | 20 min | all branches (after frontend jobs) |
+| `playwright-django` | 30 min | `main` / PRs targeting `main` only |
+
+The full-stack E2E job spins up PostgreSQL 16 and Redis 7 as service containers, runs Django migrations, seeds demo data, starts the Django dev server, and runs Playwright against the complete stack.
+
+---
+
+## Environment Variables
+
+### Backend (Django)
+
+| Variable | Default | Description |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | — | Required. Django secret key |
+| `DJANGO_DEBUG` | `0` | Enable debug mode |
+| `DJANGO_ALLOWED_HOSTS` | `localhost` | Comma-separated allowed hosts |
+| `USE_SQLITE` | `0` | Use SQLite instead of PostgreSQL |
+| `POSTGRES_HOST` | `localhost` | PostgreSQL host |
+| `POSTGRES_DB` | `testogauge` | Database name |
+| `POSTGRES_USER` | `testogauge` | Database user |
+| `POSTGRES_PASSWORD` | — | Database password |
+| `REDIS_HOST` | `localhost` | Redis host |
+| `REDIS_PORT` | `6379` | Redis port |
+| `OPENAI_API_KEY` | — | OpenAI API key (AI features disabled if blank) |
+| `OPENAI_MODEL_DEFAULT` | `gpt-4o-mini` | Default model for AI features |
+| `OPENAI_MODEL_PREMIUM` | `gpt-4o` | Premium model for report drafts |
+| `OPENAI_TIMEOUT_SECONDS` | `60` | OpenAI call timeout |
+| `OPENAI_FT_MODEL_ALERT_EXPLAIN` | — | Fine-tuned model for alert explanations |
+| `OPENAI_FT_MODEL_SUMMARY` | — | Fine-tuned model for summaries |
+| `OPENAI_FT_MODEL_ANALYSIS` | — | Fine-tuned model for telemetry analysis |
+| `OPENAI_FT_MODEL_REPORT` | — | Fine-tuned model for report drafts |
+| `STRIPE_SECRET_KEY` | — | Stripe secret key |
+| `STRIPE_WEBHOOK_SECRET` | — | Stripe webhook signing secret |
+| `SENTRY_DSN` | — | Sentry DSN (disabled if blank) |
+| `CORS_ALLOWED_ORIGINS` | — | Comma-separated allowed CORS origins |
+| `IOT_INGEST_RATE_LIMIT_PER_MINUTE` | `60` | Ingest rate limit per device per minute |
+| `AUTH_RATE_LIMIT_PER_MINUTE` | `10` | Auth endpoint rate limit |
+| `FEATURE_AI_ASSISTANT` | `1` | Enable/disable AI assistant |
+| `FEATURE_AI_SUMMARIES` | `1` | Enable/disable AI summaries |
+| `FEATURE_AI_ALERT_EXPLAIN` | `1` | Enable/disable alert explanations |
+| `FEATURE_AI_REPORT_DRAFT` | `1` | Enable/disable AI report drafts |
+| `FEATURE_AI_ANALYZE` | `1` | Enable/disable telemetry analysis |
+
+### Frontend (Next.js)
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | Prisma SQLite path for NextAuth sessions |
+| `AUTH_SECRET` | NextAuth secret (32+ chars) |
+| `NEXTAUTH_URL` | Canonical frontend URL |
+| `NEXT_PUBLIC_DJANGO_API_URL` | Django API base URL (exposed to browser) |
+| `DJANGO_API_URL` | Django API base URL (server-side only) |
