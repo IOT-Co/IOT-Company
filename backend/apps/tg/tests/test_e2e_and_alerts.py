@@ -113,7 +113,7 @@ class AiEndpointTest(TestCase):
         self.client = APIClient()
         self.client.force_authenticate(self.user)
 
-    @patch("apps.tg.services.ai_summary_service.chat_text")
+    @patch("apps.tg.services.ai_summary_service.chat_text_validated")
     def test_summaries_generate_mocked(self, mock_chat_text):
         chat_outcome = MagicMock()
         chat_outcome.ok = True
@@ -126,7 +126,6 @@ class AiEndpointTest(TestCase):
             "start_date": (timezone.now() - timezone.timedelta(days=1)).strftime("%Y-%m-%d"),
             "end_date": timezone.now().strftime("%Y-%m-%d")
         }, format="json")
-        print("DEBUG SUMMARY:", res.data)
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.data["summary"], "This is a mocked AI summary.")
 

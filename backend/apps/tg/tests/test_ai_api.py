@@ -5,7 +5,9 @@ from django.test import TestCase, override_settings
 from rest_framework.response import Response
 from rest_framework.test import APIClient
 
-from apps.tg.models import Alert, Company, Device, DeviceType, Project, User
+from django.utils import timezone as tz
+
+from apps.tg.models import Alert, Company, Device, DeviceType, Project, TelemetryReading, User
 from apps.tg.services.openai_service import reset_client_for_tests
 
 
@@ -89,6 +91,11 @@ class AiApiTests(TestCase):
 
     @override_settings(OPENAI_API_KEY="")
     def test_ai_analyze_returns_error_without_openai_key(self):
+        TelemetryReading.objects.create(
+            device=self.device,
+            timestamp=tz.now(),
+            measurements={"pressure": 100.0},
+        )
         self.client.force_authenticate(self.user)
         r = self._post_json("/api/ai/analyze/", {"device_id": self.device.pk})
         self.assertEqual(r.status_code, 200)

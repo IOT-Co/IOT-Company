@@ -10,7 +10,9 @@ from unittest.mock import patch
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
-from apps.tg.models import Alert, AssistantQueryLog, Company, Device, DeviceType, Project, User
+from django.utils import timezone as tz
+
+from apps.tg.models import Alert, AssistantQueryLog, Company, Device, DeviceType, Project, TelemetryReading, User
 from apps.tg.services.openai_service import ChatOutcome, chat_text, get_client, reset_client_for_tests
 
 
@@ -66,13 +68,18 @@ class OpenAiApiMockedIntegrationTests(TestCase):
             actual_value=12.5,
             threshold_value=10.0,
         )
+        TelemetryReading.objects.create(
+            device=self.device,
+            timestamp=tz.now(),
+            measurements={"pressure": 10.5},
+        )
         self.client = APIClient()
 
     def tearDown(self):
         reset_client_for_tests()
 
     @patch(
-        "apps.tg.services.ai_summary_service.chat_text",
+        "apps.tg.services.ai_summary_service.chat_text_validated",
         return_value=ChatOutcome(
             ok=True,
             kind="success",
@@ -104,7 +111,7 @@ class OpenAiApiMockedIntegrationTests(TestCase):
         )
 
     @patch(
-        "apps.tg.services.ai_alert_service.chat_text",
+        "apps.tg.services.ai_alert_service.chat_text_validated",
         return_value=ChatOutcome(
             ok=True,
             kind="success",
@@ -125,7 +132,7 @@ class OpenAiApiMockedIntegrationTests(TestCase):
         self.assertIn("threshold", r.data["explanation"].lower())
 
     @patch(
-        "apps.tg.services.ai_report_service.chat_json",
+        "apps.tg.services.ai_report_service.chat_json_validated",
         return_value=ChatOutcome(
             ok=True,
             kind="success",
@@ -185,7 +192,7 @@ class OpenAiApiMockedIntegrationTests(TestCase):
         self.assertEqual(r.data.get("context_scope"), "project")
 
     @patch(
-        "apps.tg.services.ai_summary_service.chat_text",
+        "apps.tg.services.ai_summary_service.chat_text_validated",
         return_value=ChatOutcome(
             ok=False,
             kind="api_error",
@@ -219,11 +226,17 @@ class OpenAiApiMockedIntegrationTests(TestCase):
         self.assertEqual(r.status_code, 403)
 
     @patch(
-        "apps.tg.services.ai_readings_analyze.chat_text",
+        "apps.tg.services.ai_readings_analyze.chat_json",
         return_value=ChatOutcome(
             ok=True,
             kind="success",
-            text="1) anomalies: none.\n2) summary: Stable readings.\n3) recommendations: continue monitoring.",
+            data={
+                "summary": "Stable readings. No anomalies detected.",
+                "anomalies": [],
+                "recommendations": ["Continue monitoring."],
+                "battery_ok": True,
+                "signal_ok": True,
+            },
             usage={"prompt_tokens": 120, "completion_tokens": 60},
         ),
     )
@@ -237,8 +250,8 @@ class OpenAiApiMockedIntegrationTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIsNone(r.data.get("error"))
         self.assertIsNotNone(r.data.get("analysis"))
-        self.assertIn("Stable readings", r.data["analysis"])
-        self.assertEqual(r.data.get("readings_used"), 0)
+        self.assertIn("Stable readings", r.data["analysis"]["summary"])
+        self.assertGreaterEqual(r.data.get("readings_used", 0), 1)
         self.assertTrue(
             AssistantQueryLog.objects.filter(
                 user=self.user, feature="analyze", had_error=False
@@ -246,7 +259,7 @@ class OpenAiApiMockedIntegrationTests(TestCase):
         )
 
     @patch(
-        "apps.tg.services.ai_readings_analyze.chat_text",
+        "apps.tg.services.ai_readings_analyze.chat_json",
         return_value=ChatOutcome(
             ok=False,
             kind="api_error",
@@ -268,3 +281,75 @@ class OpenAiApiMockedIntegrationTests(TestCase):
                 user=self.user, feature="analyze", had_error=True
             ).exists()
         )
+
+
+class ChatJsonTokenAggregationTests(TestCase):
+    """chat_json repair path must aggregate both calls' tokens."""
+
+    @override_settings(OPENAI_API_KEY="sk-test-dummy")
+    def test_repair_path_sums_tokens(self):
+        """When first parse fails and repair succeeds, usage = sum of both calls."""
+        from apps.tg.services.openai_service import chat_json, reset_client_for_tests
+
+        reset_client_for_tests()
+
+        call_count = 0
+
+        def fake_chat_text(system, user, **kwargs):
+            nonlocal call_count
+            call_count += 1
+            if call_count == 1:
+                # First call: valid text but not JSON
+                return ChatOutcome(
+                    ok=True,
+                    kind="success",
+                    text="not json at all",
+                    usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+                )
+            # Repair call: valid JSON
+            return ChatOutcome(
+                ok=True,
+                kind="success",
+                text='{"key": "value"}',
+                usage={"prompt_tokens": 20, "completion_tokens": 8, "total_tokens": 28},
+            )
+
+        with patch("apps.tg.services.openai_service.chat_text", side_effect=fake_chat_text):
+            out = chat_json("sys", "user", schema_description='{"key": "string"}', feature="test")
+
+        self.assertTrue(out.ok)
+        self.assertEqual(out.kind, "success")
+        self.assertEqual(out.data, {"key": "value"})
+        self.assertEqual(call_count, 2)
+        # Tokens must be the sum of both calls
+        self.assertEqual(out.usage["prompt_tokens"], 30)
+        self.assertEqual(out.usage["completion_tokens"], 13)
+        self.assertEqual(out.usage["total_tokens"], 43)
+
+    @override_settings(OPENAI_API_KEY="sk-test-dummy")
+    def test_repair_path_bad_json_sums_tokens(self):
+        """When both calls return non-JSON, bad_json outcome still aggregates tokens."""
+        from apps.tg.services.openai_service import chat_json, reset_client_for_tests
+
+        reset_client_for_tests()
+
+        call_count = 0
+
+        def fake_chat_text(system, user, **kwargs):
+            nonlocal call_count
+            call_count += 1
+            return ChatOutcome(
+                ok=True,
+                kind="success",
+                text="still not json",
+                usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            )
+
+        with patch("apps.tg.services.openai_service.chat_text", side_effect=fake_chat_text):
+            out = chat_json("sys", "user", schema_description='{"key": "string"}', feature="test")
+
+        self.assertFalse(out.ok)
+        self.assertEqual(out.kind, "bad_json")
+        self.assertEqual(call_count, 2)
+        self.assertEqual(out.usage["prompt_tokens"], 20)
+        self.assertEqual(out.usage["total_tokens"], 30)

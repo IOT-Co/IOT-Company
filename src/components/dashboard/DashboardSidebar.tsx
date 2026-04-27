@@ -224,7 +224,7 @@ export function DashboardSidebar() {
         </button>
       </div>
 
-      <SidebarContent />
+      {SidebarContent()}
 
       {open ? (
         <button

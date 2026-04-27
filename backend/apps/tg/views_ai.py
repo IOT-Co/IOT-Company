@@ -3,6 +3,9 @@ OpenAI-backed HTTP endpoints under /api/ai/ — keys and upstream calls stay on 
 """
 from __future__ import annotations
 
+import json
+
+from django.conf import settings
 from rest_framework import status
 from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
@@ -19,6 +22,18 @@ from apps.tg.services.ai_readings_analyze import analyze_recent_readings
 from apps.tg.services.ai_telemetry_structured import analyze_telemetry_structured
 from apps.tg.services.ai_report_service import generate_report_draft
 from apps.tg.services.ai_summary_service import generate_monitoring_summary, parse_period_dates
+
+
+def _feature_enabled(name: str) -> bool:
+    """Return True if the feature flag is on (default True when not set)."""
+    return getattr(settings, "FEATURES", {}).get(name, True)
+
+
+def _feature_disabled_response(name: str) -> Response:
+    return Response(
+        {"detail": f"The '{name}' feature is not enabled on this deployment."},
+        status=status.HTTP_503_SERVICE_UNAVAILABLE,
+    )
 
 
 def _scoped_project(user, project: Project) -> None:
@@ -59,6 +74,8 @@ def _log_ai(
 
 def process_assistant_query(request) -> Response:
     """Shared handler for POST /api/assistant/query/ and POST /api/ai/assistant/query/."""
+    if not _feature_enabled("ai_assistant"):
+        return _feature_disabled_response("ai_assistant")
     ser = AssistantQuerySerializer(data=request.data)
     ser.is_valid(raise_exception=True)
     project = ser.validated_data.get("project")
@@ -107,6 +124,8 @@ class AiSummaryGenerateView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        if not _feature_enabled("ai_summaries"):
+            return _feature_disabled_response("ai_summaries")
         ser = AiSummaryGenerateSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         data = ser.validated_data
@@ -178,6 +197,8 @@ class AiAlertExplainView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, pk: int):
+        if not _feature_enabled("ai_alert_explain"):
+            return _feature_disabled_response("ai_alert_explain")
         try:
             alert = Alert.objects.select_related(
                 "project",
@@ -227,6 +248,8 @@ class AiReportDraftView(APIView):
     permission_classes = [IsAuthenticated, IsCompanyViewerReadOnly]
 
     def post(self, request):
+        if not _feature_enabled("ai_report_draft"):
+            return _feature_disabled_response("ai_report_draft")
         if getattr(request.user, "role", None) == "viewer":
             raise PermissionDenied()
         ser = AiReportDraftSerializer(data=request.data)
@@ -282,6 +305,8 @@ class AiAnalyzeReadingsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        if not _feature_enabled("ai_analyze"):
+            return _feature_disabled_response("ai_analyze")
         raw_id = request.data.get("device_id")
         try:
             did = int(raw_id)
@@ -304,11 +329,15 @@ class AiAnalyzeReadingsView(APIView):
             lim_int = 50
         out = analyze_recent_readings(device=device, user=request.user, limit=lim_int)
         qdesc = f"[ai_analyze] device_id={did} limit={lim_int}"
+        analysis_val = out.get("analysis") or out.get("error") or ""
+        if not isinstance(analysis_val, str):
+            import json as _json
+            analysis_val = _json.dumps(analysis_val, default=str)
         _log_ai(
             user=request.user,
             project=device.project,
             question=qdesc,
-            answer=(out.get("analysis") or out.get("error") or "")[:16000],
+            answer=analysis_val[:16000],
             feature="analyze",
             llm_model=out.get("model") or "",
             had_error=bool(out.get("error")),
@@ -326,6 +355,8 @@ class AiAnalyzeStructuredView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        if not _feature_enabled("ai_analyze"):
+            return _feature_disabled_response("ai_analyze")
         raw_id = request.data.get("device_id")
         try:
             did = int(raw_id)
@@ -348,6 +379,11 @@ class AiAnalyzeStructuredView(APIView):
         except (TypeError, ValueError):
             lim_int = 100
         measurement_key = request.data.get("measurement_key") or None
+        if measurement_key and len(measurement_key) > 64:
+            return Response(
+                {"detail": "measurement_key must be 64 characters or fewer."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         out = analyze_telemetry_structured(
             device=device,
@@ -357,8 +393,7 @@ class AiAnalyzeStructuredView(APIView):
         )
 
         qdesc = f"[ai_analyze_structured] device_id={did} limit={lim_int} key={measurement_key}"
-        import json as _json
-        answer_blob = _json.dumps(
+        answer_blob = json.dumps(
             {k: out[k] for k in ("summary", "anomalies", "alerts") if k in out},
             default=str,
         )

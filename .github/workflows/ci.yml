@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
 
+# Cancel in-progress runs for the same branch/PR to avoid wasting runners
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # ───────────────────────────────────────────────────────────────────────────
   # Job 1: Frontend unit tests (Vitest)
@@ -13,11 +18,14 @@ jobs:
   frontend-unit:
     name: Frontend Unit Tests (Vitest)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
@@ -26,22 +34,25 @@ jobs:
         run: npm ci
 
       - name: Run Vitest
-        run: npm test
+        run: npm test -- --reporter=verbose
         env:
           DATABASE_URL: file:./prisma/dev.db
           AUTH_SECRET: ci-test-secret
 
   # ───────────────────────────────────────────────────────────────────────────
-  # Job 2: Frontend quality gate — lint, type-check, production build
+  # Job 2: Frontend quality gate — ESLint + tsc + production build
   # ───────────────────────────────────────────────────────────────────────────
   frontend-quality:
     name: Frontend Quality (lint + tsc + build)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
@@ -49,10 +60,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint
+      - name: ESLint
         run: npm run lint
 
-      - name: Type-check
+      - name: TypeScript type-check
         run: npm run typecheck
 
       - name: Production build
@@ -60,9 +71,16 @@ jobs:
         env:
           DATABASE_URL: file:./prisma/dev.db
           AUTH_SECRET: ci-test-secret
-          # Provide placeholder values so Next.js does not error on missing NEXT_PUBLIC vars
           NEXT_PUBLIC_DJANGO_API_URL: ""
           NEXTAUTH_URL: "http://localhost:3000"
+
+      - name: Upload build artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-build-logs
+          path: .next/
+          retention-days: 3
 
   # ───────────────────────────────────────────────────────────────────────────
   # Job 3: Backend unit tests (Django / SQLite)
@@ -70,14 +88,17 @@ jobs:
   backend-unit:
     name: Backend Unit Tests (Django)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: backend
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: "pip"
@@ -86,13 +107,34 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Django tests
-        run: python manage.py test apps.tg.tests
+      - name: Django system check
+        run: python manage.py check
         env:
           USE_SQLITE: "1"
           DJANGO_DEBUG: "1"
           DJANGO_SECRET_KEY: ci-test-secret
           DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+
+      - name: Run Django unit tests
+        run: |
+          python manage.py test apps.tg.tests \
+            --verbosity=2 \
+            --failfast \
+            2>&1 | tee test-output.txt
+          exit ${PIPESTATUS[0]}
+        env:
+          USE_SQLITE: "1"
+          DJANGO_DEBUG: "1"
+          DJANGO_SECRET_KEY: ci-test-secret
+          DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+
+      - name: Upload test output on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: django-test-output
+          path: backend/test-output.txt
+          retention-days: 7
 
   # ───────────────────────────────────────────────────────────────────────────
   # Job 4: Backend lint (ruff)
@@ -100,11 +142,14 @@ jobs:
   backend-lint:
     name: Backend Lint (ruff)
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: "pip"
@@ -113,8 +158,8 @@ jobs:
       - name: Install ruff
         run: pip install "ruff>=0.4"
 
-      - name: Run ruff
-        run: ruff check backend/ --select E,W,F --ignore E501
+      - name: Run ruff (full violation output)
+        run: ruff check backend/ --select E,W,F --ignore E501 --output-format=full
 
   # ───────────────────────────────────────────────────────────────────────────
   # Job 5: Playwright E2E — Prisma-only (no Django required)
@@ -122,12 +167,15 @@ jobs:
   playwright-prisma:
     name: Playwright E2E (Prisma-only)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [frontend-unit, frontend-quality]
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
@@ -173,6 +221,7 @@ jobs:
   playwright-django:
     name: Playwright E2E (Full-stack Django)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
     needs: [frontend-unit, frontend-quality, backend-unit, backend-lint]
 
@@ -202,14 +251,17 @@ jobs:
           - 6379:6379
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: "pip"
@@ -284,6 +336,7 @@ jobs:
             sleep 2
           done
           echo "ERROR: Django did not become ready in time"
+          curl -v http://127.0.0.1:8000/api/health/ || true
           exit 1
 
       - name: Push Prisma schema to SQLite

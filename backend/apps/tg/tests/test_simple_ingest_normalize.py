@@ -122,8 +122,10 @@ class DeviceLatestReadingTests(TestCase):
         self.assertEqual(r.data["measurements"], {"x": 3.14})
         self.assertEqual(r.data["device_id"], self.device.id)
 
-    def test_latest_404_when_empty(self):
+    def test_latest_no_readings_returns_200_with_flag(self):
         TelemetryReading.objects.all().delete()
         self.client.force_authenticate(self.user)
         r = self.client.get(f"/api/devices/{self.device.id}/latest/")
-        self.assertEqual(r.status_code, 404)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data.get("code"), "no_readings")
+        self.assertFalse(r.data.get("has_readings"))
