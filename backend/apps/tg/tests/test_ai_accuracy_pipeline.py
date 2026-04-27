@@ -7,16 +7,8 @@ by mocking OpenAI responses at the ChatOutcome level — no network calls.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
-from typing import Any
-from unittest.mock import MagicMock, patch, call
-
-import pytest
-import django
-import os
-
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
-django.setup()
+import unittest
+from unittest.mock import patch
 
 from apps.tg.services.ai_output_validator import (
     ValidationResult,
@@ -86,7 +78,7 @@ def _good_then_fail(calls=[]):
 # chat_text_validated — self-correction flow
 # ---------------------------------------------------------------------------
 
-class TestChatTextValidatedPipeline:
+class TestChatTextValidatedPipeline(unittest.TestCase):
     """Tests for the text-based self-correction pipeline."""
 
     BASE_KWARGS = dict(
@@ -131,7 +123,7 @@ class TestChatTextValidatedPipeline:
             return bad if len(calls) == 1 else good
 
         with patch("apps.tg.services.openai_service.chat_text", side_effect=mock_chat_text):
-            out = chat_text_validated(
+            chat_text_validated(
                 "sys", "usr",
                 validator=_always_fail_validator,
                 **self.BASE_KWARGS,
@@ -214,7 +206,7 @@ class TestChatTextValidatedPipeline:
 # chat_json_validated — self-correction flow
 # ---------------------------------------------------------------------------
 
-class TestChatJsonValidatedPipeline:
+class TestChatJsonValidatedPipeline(unittest.TestCase):
     """Tests for the JSON-based self-correction pipeline."""
 
     BASE_KWARGS = dict(
@@ -342,7 +334,7 @@ class TestChatJsonValidatedPipeline:
 # End-to-end validator integration
 # ---------------------------------------------------------------------------
 
-class TestValidatorCorrectionPromptIntegration:
+class TestValidatorCorrectionPromptIntegration(unittest.TestCase):
     """
     Verify that validator correction prompts are actionable enough to fix the issue
     when re-used as part of the second-call user message.
@@ -396,7 +388,7 @@ class TestValidatorCorrectionPromptIntegration:
 # Score-based response selection
 # ---------------------------------------------------------------------------
 
-class TestScoreBasedSelection:
+class TestScoreBasedSelection(unittest.TestCase):
     """
     Verify that the pipeline returns whichever response scored higher
     (original vs corrected), even when the corrected one also fails validation.

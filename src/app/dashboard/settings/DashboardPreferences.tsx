@@ -1,6 +1,5 @@
 "use client";
 
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
   DASHBOARD_WIDGET_IDS,
   DASHBOARD_WIDGET_LABELS,
@@ -281,6 +280,12 @@ export function DashboardPreferences() {
                       body: JSON.stringify({
                         notification_preferences: { [t.id]: next[t.id] },
                       }),
+                    }).then((res) => {
+                      if (!res.ok) {
+                        console.warn("[preferences] Failed to sync notification preference to API:", res.status);
+                      }
+                    }).catch((err) => {
+                      console.warn("[preferences] Network error syncing notification preference:", err);
                     });
                   }
                   return next;
@@ -301,14 +306,6 @@ export function DashboardPreferences() {
           </li>
         ))}
       </ul>
-      <div className="mt-8 border-t border-border pt-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          Appearance
-        </p>
-        <div className="mt-4">
-          <ThemeToggle variant="row" />
-        </div>
-      </div>
       <div className="mt-8 border-t border-border pt-6">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           Dashboard layout
@@ -384,7 +381,7 @@ export function DashboardPreferences() {
           <p className="mt-2 text-xs text-emerald-500/90">Layout saved.</p>
         ) : null}
         {saveMsg === "err" ? (
-          <p className="mt-2 text-xs text-amber-500/90">
+          <p className="mt-2 text-xs text-amber-900/90">
             Could not sync to the server; layout kept in this browser only.
           </p>
         ) : null}

@@ -7,8 +7,6 @@ from __future__ import annotations
 
 import statistics
 from dataclasses import dataclass, field
-from datetime import datetime
-from typing import Sequence
 
 
 @dataclass(frozen=True)
@@ -352,7 +350,7 @@ def stats_as_prompt_block(report: TelemetryStatReport) -> str:
     """
     lines: list[str] = []
 
-    lines.append(f"## PRE-COMPUTED STATISTICS (authoritative — do not recompute)\n")
+    lines.append("## PRE-COMPUTED STATISTICS (authoritative — do not recompute)\n")
     lines.append(f"Rows: {report.row_count} | Time span: {report.time_span_hours:.1f}h\n")
 
     lines.append("### Per-metric baselines:")
@@ -364,7 +362,7 @@ def stats_as_prompt_block(report: TelemetryStatReport) -> str:
         )
 
     if report.anomalies:
-        lines.append(f"\n### Pre-detected anomalies (z ≥ 3.0 or step/sustained criterion):")
+        lines.append("\n### Pre-detected anomalies (z ≥ 3.0 or step/sustained criterion):")
         for a in report.anomalies:
             lines.append(
                 f"- [{a.trigger.upper()}] {a.timestamp} | {a.metric}={a.value} "

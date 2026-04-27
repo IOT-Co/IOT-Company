@@ -155,7 +155,6 @@ def analyze_telemetry_structured(
     time_span = ""
     if len(rows) >= 2:
         try:
-            from datetime import timezone as _tz
             t0 = rows[0]["timestamp"]
             t1 = rows[-1]["timestamp"]
             if hasattr(t0, "timestamp") and hasattr(t1, "timestamp"):

@@ -4,9 +4,8 @@ All tests are offline — no OpenAI calls, no DB required.
 """
 from __future__ import annotations
 
+import unittest
 from datetime import datetime, timedelta, timezone
-
-import pytest
 
 from apps.tg.services.ai_output_validator import (
     validate_alert_explanation,
@@ -49,7 +48,7 @@ def _rows(vals: list[float], metric: str = "pressure") -> list[dict]:
 # telemetry_stats — MetricStats
 # ===========================================================================
 
-class TestComputeMetricStats:
+class TestComputeMetricStats(unittest.TestCase):
     def test_basic_stats(self):
         ms = compute_metric_stats("pressure", [10.0, 20.0, 30.0])
         assert ms is not None
@@ -81,7 +80,7 @@ class TestComputeMetricStats:
 # telemetry_stats — anomaly detection
 # ===========================================================================
 
-class TestDetectAnomaliesPrecomputed:
+class TestDetectAnomaliesPrecomputed(unittest.TestCase):
     def _stats(self, vals):
         return compute_metric_stats("p", vals)
 
@@ -153,7 +152,7 @@ class TestDetectAnomaliesPrecomputed:
 # telemetry_stats — precompute_telemetry
 # ===========================================================================
 
-class TestPrecomputeTelemetry:
+class TestPrecomputeTelemetry(unittest.TestCase):
     def test_empty_rows_returns_empty_report(self):
         r = precompute_telemetry([])
         assert r.row_count == 0
@@ -212,7 +211,7 @@ class TestPrecomputeTelemetry:
 # precompute_csv_text
 # ===========================================================================
 
-class TestPrecomputeCsvText:
+class TestPrecomputeCsvText(unittest.TestCase):
     def _csv(self, vals: list[float]) -> str:
         lines = ["timestamp,pressure"]
         for i, v in enumerate(vals):
@@ -239,7 +238,7 @@ class TestPrecomputeCsvText:
 # validate_structured_analysis
 # ===========================================================================
 
-class TestValidateStructuredAnalysis:
+class TestValidateStructuredAnalysis(unittest.TestCase):
     def _good(self, **overrides):
         d = {
             "summary": "All metrics are within normal operating range for the observation period.",
@@ -367,7 +366,7 @@ class TestValidateStructuredAnalysis:
 # validate_alert_explanation
 # ===========================================================================
 
-class TestValidateAlertExplanation:
+class TestValidateAlertExplanation(unittest.TestCase):
     GOOD = (
         "Trigger: Piezometer P-04 recorded a pore water pressure of 285 kPa at 14:32 UTC, "
         "exceeding the threshold of 250 kPa. "
@@ -434,7 +433,7 @@ class TestValidateAlertExplanation:
 # validate_monitoring_summary
 # ===========================================================================
 
-class TestValidateMonitoringSummary:
+class TestValidateMonitoringSummary(unittest.TestCase):
     GOOD = (
         "Overall status: Monitoring period was nominal across all 12 active devices. "
         "Alerts & anomalies: 0 critical alerts, 2 warning alerts resolved within the period. "
@@ -481,7 +480,7 @@ class TestValidateMonitoringSummary:
 # validate_report_draft
 # ===========================================================================
 
-class TestValidateReportDraft:
+class TestValidateReportDraft(unittest.TestCase):
     def _good(self):
         return {
             "executive_summary": (

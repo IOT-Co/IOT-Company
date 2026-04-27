@@ -20,8 +20,6 @@ Examples:
 from __future__ import annotations
 
 import os
-import sys
-import json
 
 from django.core.management.base import BaseCommand, CommandError
 

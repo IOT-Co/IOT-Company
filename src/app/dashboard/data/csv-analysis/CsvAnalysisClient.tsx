@@ -23,7 +23,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const DQ_STYLES: Record<string, string> = {
   good: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-  limited: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  limited: "bg-amber-500/15 text-amber-900 border-amber-500/30",
   poor: "bg-red-500/15 text-red-300 border-red-500/30",
 };
 
@@ -35,40 +35,71 @@ const TREND_ICONS: Record<string, string> = {
 };
 
 const TREND_COLOURS: Record<string, string> = {
-  increasing: "text-amber-300",
+  increasing: "text-amber-900",
   decreasing: "text-blue-300",
   unstable: "text-red-300",
   stable: "text-emerald-300",
+};
+
+const CONFIDENCE_STYLES: Record<string, string> = {
+  high: "bg-red-500/15 text-red-300 border-red-500/30",
+  medium: "bg-amber-500/15 text-amber-900 border-amber-500/30",
+  low: "bg-surface text-muted-foreground border-border",
 };
 
 function AlertBadge({ a }: { a: StructuredAnalysisAlert }) {
   const cls =
     a.level === "critical"
       ? "border-red-500/40 bg-red-500/10 text-red-300"
-      : "border-amber-500/40 bg-amber-500/10 text-amber-300";
+      : "border-amber-500/40 bg-amber-500/10 text-amber-900";
+  const metrics = Array.isArray(a.metrics) ? a.metrics : [];
   return (
     <div className={`rounded-lg border px-4 py-3 ${cls}`}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full border border-current px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
           {a.level}
         </span>
-        <span className="font-mono text-xs">{a.metric}</span>
-        <span className="text-xs opacity-70">{a.timestamp}</span>
+        {a.type === "multi-metric" && (
+          <span className="rounded-full border border-current/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider opacity-70">
+            multi-metric
+          </span>
+        )}
+        {metrics.map((m) => (
+          <span key={m} className="font-mono text-xs opacity-90">{m}</span>
+        ))}
+        <span className="text-xs opacity-60">{a.timestamp}</span>
       </div>
-      <p className="mt-1 text-sm">{a.message}</p>
-      <p className="mt-0.5 text-xs opacity-70">Value: {a.value}</p>
+      <p className="mt-1.5 text-sm font-medium">{a.message}</p>
+      {a.explanation ? (
+        <p className="mt-1 text-xs opacity-70">{a.explanation}</p>
+      ) : null}
     </div>
   );
 }
 
 function AnomalyRow({ a }: { a: StructuredAnalysisAnomaly }) {
+  const confCls = CONFIDENCE_STYLES[a.confidence] ?? CONFIDENCE_STYLES.low;
   return (
     <tr className="border-b border-border/50 text-sm">
       <td className="py-2 pr-4 font-mono text-xs text-muted-foreground">{a.timestamp}</td>
       <td className="py-2 pr-4 font-mono text-xs text-foreground">{a.metric}</td>
       <td className="py-2 pr-4 text-foreground">{a.value}</td>
       <td className="py-2 pr-4 text-muted-foreground">{a.expected_range}</td>
-      <td className="py-2 text-muted">{a.reason}</td>
+      <td className="py-2 pr-3">
+        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${confCls}`}>
+          {a.confidence ?? "—"}
+        </span>
+      </td>
+      <td className="py-2 pr-3">
+        {a.correlation === "multi-metric" ? (
+          <span className="rounded-full border border-violet-500/40 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-300">
+            correlated
+          </span>
+        ) : (
+          <span className="text-xs text-muted-foreground">isolated</span>
+        )}
+      </td>
+      <td className="py-2 text-xs text-muted">{a.reason}</td>
     </tr>
   );
 }
@@ -109,7 +140,7 @@ function AnalysisReport({ result }: { result: StructuredAnalysisResult }) {
           </span>
         )}
         {warnCount > 0 && (
-          <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-amber-300">
+          <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-amber-900">
             {warnCount} warning
           </span>
         )}
@@ -163,6 +194,8 @@ function AnalysisReport({ result }: { result: StructuredAnalysisResult }) {
                   <th className="pb-2 pr-4 font-medium">Metric</th>
                   <th className="pb-2 pr-4 font-medium">Value</th>
                   <th className="pb-2 pr-4 font-medium">Expected</th>
+                  <th className="pb-2 pr-3 font-medium">Confidence</th>
+                  <th className="pb-2 pr-3 font-medium">Type</th>
                   <th className="pb-2 font-medium">Reason</th>
                 </tr>
               </thead>
@@ -200,8 +233,8 @@ function AnalysisReport({ result }: { result: StructuredAnalysisResult }) {
                     <td className="py-2 pr-4 font-mono text-xs text-foreground">{s.metric}</td>
                     <td className="py-2 pr-4 text-muted">{s.mean}</td>
                     <td className="py-2 pr-4 text-muted">{s.std_dev}</td>
-                    <td className="py-2 pr-4 text-muted">{"min" in s ? (s as Record<string, unknown>).min as number : "—"}</td>
-                    <td className="py-2 pr-4 text-muted">{"max" in s ? (s as Record<string, unknown>).max as number : "—"}</td>
+                    <td className="py-2 pr-4 text-muted">{s.min != null ? s.min : "—"}</td>
+                    <td className="py-2 pr-4 text-muted">{s.max != null ? s.max : "—"}</td>
                     <td className="py-2 text-muted">{s.normal_range}</td>
                   </tr>
                 ))}
@@ -243,13 +276,13 @@ function AnalysisReport({ result }: { result: StructuredAnalysisResult }) {
       )}
 
       {/* Limitations */}
-      {"limitations" in result && Array.isArray((result as Record<string, unknown>).limitations) && ((result as Record<string, unknown>).limitations as string[]).length > 0 && (
+      {result.limitations && result.limitations.length > 0 && (
         <div className="tg-card p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Limitations
           </p>
           <ul className="mt-4 space-y-2">
-            {((result as Record<string, unknown>).limitations as string[]).map((l, i) => (
+            {result.limitations.map((l, i) => (
               <li key={i} className="flex gap-2 text-sm text-muted">
                 <span className="mt-0.5 text-muted-foreground">·</span>
                 <span>{l}</span>
@@ -424,7 +457,7 @@ export function CsvAnalysisClient() {
   }
 
   const analysisResult =
-    current?.analysis_status === "ready" && current.analysis && !("error" in current.analysis)
+    current?.analysis_status === "ready" && current.analysis && !(current.analysis as { error?: string | null }).error
       ? (current.analysis as StructuredAnalysisResult)
       : null;
 
@@ -505,7 +538,7 @@ export function CsvAnalysisClient() {
         />
 
         {uploadErr ? (
-          <p className="mt-4 text-sm text-red-400/90">{uploadErr}</p>
+          <p className="mt-4 text-sm text-red-700">{uploadErr}</p>
         ) : null}
 
         <div className="mt-6 flex gap-3">
@@ -542,7 +575,7 @@ export function CsvAnalysisClient() {
                 {` · ${new Date(current.created_at).toLocaleString()}`}
               </p>
               {current.parse_notes ? (
-                <p className="mt-1 text-xs text-amber-300/80">{current.parse_notes}</p>
+                <p className="mt-1 text-xs text-amber-900/85">{current.parse_notes}</p>
               ) : null}
             </div>
             <button
@@ -562,7 +595,7 @@ export function CsvAnalysisClient() {
           ) : null}
 
           {analysisError ? (
-            <p className="mt-4 text-sm text-red-400/90">{analysisError}</p>
+            <p className="mt-4 text-sm text-red-700">{analysisError}</p>
           ) : null}
 
           {analysisResult ? <AnalysisReport result={analysisResult} /> : null}
