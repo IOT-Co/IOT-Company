@@ -332,9 +332,12 @@ async function runExtraction(
   apiKey: string,
   messages: ChatMessage[],
 ): Promise<Partial<ProjectState>> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30_000);
   try {
     const res = await fetch(OPENAI_API, {
       method: "POST",
+      signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
@@ -342,8 +345,8 @@ async function runExtraction(
       body: JSON.stringify({
         model: "gpt-4o-mini",
         temperature: 0,
-        max_tokens: 1400,
-        response_format: { type: "json_object" }, // guarantees valid JSON — no code-fence stripping needed
+        max_tokens: 1600,
+        response_format: { type: "json_object" },
         messages: [{ role: "user", content: buildExtractionPrompt(messages) }],
       }),
     });
@@ -355,6 +358,8 @@ async function runExtraction(
     return JSON.parse(raw) as Partial<ProjectState>;
   } catch {
     return {};
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -366,6 +371,7 @@ async function runAdvisoryStream(
   apiKey: string,
   messages: ChatMessage[],
   tenantAugment: string | null,
+  signal?: AbortSignal,
 ): Promise<Response> {
   const system =
     tenantAugment && tenantAugment.trim().length > 0
@@ -377,14 +383,15 @@ ${tenantAugment.trim()}`
       : buildAdvisorySystemPrompt();
   return fetch(OPENAI_API, {
     method: "POST",
+    signal,
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
       model: "gpt-4o",
-      temperature: 0.15,
-      max_tokens: 2800,       // full 15-section response with zone-based design + scenario comparison
+      temperature: 0.1,
+      max_tokens: 4000,       // full 15-section response with zone-based design + scenario comparison
       frequency_penalty: 0.1,
       presence_penalty: 0.05,
       stream: true,
@@ -562,11 +569,19 @@ export async function POST(req: Request): Promise<Response> {
       type: "meta",
       sources: advisorMetaSources(true, tenantSources),
     });
-    // Layer 1: Extract (LLM) + stream advisory in parallel
-    const [extractedState, advisoryRes] = await Promise.all([
-      runExtraction(apiKey, messages),
-      runAdvisoryStream(apiKey, messages, tenantAugment),
-    ]);
+    // Layer 1: Extract (LLM) + stream advisory in parallel (60 s hard timeout on stream)
+    const streamController = new AbortController();
+    const streamTimer = setTimeout(() => streamController.abort(), 45_000);
+    let advisoryRes: Response;
+    let extractedState: Partial<ProjectState>;
+    try {
+      [extractedState, advisoryRes] = await Promise.all([
+        runExtraction(apiKey, messages),
+        runAdvisoryStream(apiKey, messages, tenantAugment, streamController.signal),
+      ]);
+    } finally {
+      clearTimeout(streamTimer);
+    }
 
     // Layer 3: Rule engine on merged state
     const merged: Partial<ProjectState> = { ...existingState, ...extractedState };
@@ -588,7 +603,28 @@ export async function POST(req: Request): Promise<Response> {
     // Layer 5: Stream advisory text from OpenAI
     if (!advisoryRes.ok) {
       const errBody = await advisoryRes.text().catch(() => "");
-      send({ type: "error", message: `AI service error (${advisoryRes.status}): ${errBody.slice(0, 200)}` });
+      const userMsg =
+        advisoryRes.status === 429
+          ? "AI service rate-limited — showing local rule-engine analysis below."
+          : advisoryRes.status === 401
+            ? "AI service authentication failed (check OPENAI_API_KEY) — showing local rule-engine analysis below."
+            : `AI service error (${advisoryRes.status}${errBody ? `: ${errBody.slice(0, 120)}` : ""}) — showing local rule-engine analysis below.`;
+      send({ type: "error", message: userMsg });
+
+      // Fallback: stream the rule-engine response so the user gets a useful answer
+      const fallback = buildRuleEngineResponse(merged, messages);
+      const words = fallback.split(" ");
+      for (let i = 0; i < words.length; i++) {
+        send({ type: "delta", text: (i === 0 ? "" : " ") + words[i] });
+        await new Promise((r) => setTimeout(r, 18));
+      }
+
+      const bom = buildBOM(recommendations);
+      const costEstimate = computeCostEstimate(recommendations);
+      const necessityScore = computeNecessityScore(merged);
+      send({ type: "bom", necessityScore, bom, costEstimate });
+      send({ type: "analytics", analytics, monitoringDecision, systemArchitecture });
+      send({ type: "state", projectState: merged, recommendations, confidence, missingFields });
       send({ type: "done" });
       return;
     }

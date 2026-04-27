@@ -1,31 +1,34 @@
+import { AuthFormShell } from "@/components/auth/AuthFormShell";
 import { SignUpForm } from "@/components/auth/SignUpForm";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Sign up",
+  title: "Create account — Testogauge",
   description: "Create a TESTOGAUGE account to access the client dashboard.",
 };
 
 export default function SignUpPage() {
   return (
-    <div className="tg-card p-6 backdrop-blur-sm sm:p-8">
-      <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-        Create account
-      </h1>
-      <p className="mt-1.5 text-sm leading-snug text-muted">
-        Dashboard access for engineers and owners.
-      </p>
+    <AuthFormShell
+      variant="sign-up"
+      eyebrow="Get started"
+      title="Create account"
+      subtitle="Role-based access, strong passwords, and the same monitoring workspace your engineers use every day."
+    >
       <SignUpForm />
-      <p className="mt-6 text-center text-sm text-muted">
-        Already registered?{" "}
-        <Link
-          href="/sign-in"
-          className="font-medium text-accent underline-offset-4 hover:text-foreground hover:underline"
-        >
-          Sign in
-        </Link>
-      </p>
-    </div>
+
+      <div className="mt-8 border-t border-[#04342c]/[0.07] pt-7">
+        <p className="text-center text-sm text-[#04342c]/55">
+          Already registered?{" "}
+          <Link
+            href="/sign-in"
+            className="font-semibold text-[#0f6e56] underline-offset-[3px] transition-colors hover:text-[#04342c] hover:underline"
+          >
+            Sign in
+          </Link>
+        </p>
+      </div>
+    </AuthFormShell>
   );
 }

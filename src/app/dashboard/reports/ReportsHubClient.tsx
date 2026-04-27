@@ -768,7 +768,7 @@ export function ReportsHubClient() {
                       ? ` · next ${new Date(s.next_run_at).toLocaleString()}`
                       : ""}
                     {scheduleLooksStale(s.is_active, s.next_run_at) ? (
-                      <span className="mt-1 block text-xs text-amber-600/90 dark:text-amber-400/90">
+                      <span className="mt-1 block text-xs text-amber-900/90">
                         Next run is overdue — check that celery worker and beat are running.
                       </span>
                     ) : null}
@@ -860,7 +860,7 @@ export function ReportsHubClient() {
                         <Button
                           type="button"
                           variant="outline"
-                          className="h-8 px-2 text-xs text-red-400/90 hover:text-red-300"
+                          className="h-8 px-2 text-xs text-red-700 hover:text-red-600"
                           disabled={busy || scheduleBusyId === s.id}
                           onClick={async () => {
                             if (!confirm("Delete this recurring schedule?"))

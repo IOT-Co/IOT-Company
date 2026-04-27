@@ -44,7 +44,7 @@ const SCENARIOS = [
     icon: Mountain,
     label: "Slope & Landslide",
     desc: "Lateral displacement · inclinometers",
-    color: "text-amber-400 bg-amber-500/8 border-amber-500/20 group-hover:border-amber-500/40",
+    color: "text-amber-900 bg-amber-500/10 border-amber-500/25 group-hover:border-amber-500/45",
     message:
       "I'm working on a slope stability monitoring program for a highway cut slope. Main risk is lateral displacement and potential landslide. We need inclinometers and piezometers for groundwater tracking.",
   },
@@ -60,7 +60,7 @@ const SCENARIOS = [
     icon: Ship,
     label: "Marine & Offshore",
     desc: "Tilt · scour · submerged sensors",
-    color: "text-emerald-400 bg-emerald-500/8 border-emerald-500/20 group-hover:border-emerald-500/40",
+    color: "text-emerald-900 bg-emerald-500/10 border-emerald-500/25 group-hover:border-emerald-500/45",
     message:
       "Offshore platform monitoring. We need tiltmeters on the jacket structure, piezometers for scour monitoring, and a wireless telemetry system. The site has no wired connectivity.",
   },
@@ -366,7 +366,7 @@ export function AdvisorChatPanel({
             type="button"
             aria-label="Clear conversation"
             onClick={onClear}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-muted-foreground font-medium transition-all duration-200 hover:bg-red-500/10 hover:text-red-400 active:scale-95"
+            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-all duration-200 hover:bg-red-500/10 hover:text-red-700 active:scale-95"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden />
             Clear
@@ -431,7 +431,7 @@ export function AdvisorChatPanel({
 
             {/* Error */}
             {error ? (
-              <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-5 py-3.5 text-sm text-red-400 font-medium shadow-sm">
+              <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-5 py-3.5 text-sm font-medium text-red-800 shadow-sm">
                 ⚠️ {error}
               </div>
             ) : null}

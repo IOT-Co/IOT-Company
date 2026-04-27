@@ -59,6 +59,7 @@ export function WebhooksClient() {
   const [eventTypes, setEventTypes] = useState<string[]>(["alert.created"]);
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deliveryLogFor, setDeliveryLogFor] = useState<number | null>(null);
   const [deliveryRows, setDeliveryRows] = useState<WebhookDeliveryRow[] | null>(
     null,
@@ -70,7 +71,7 @@ export function WebhooksClient() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`${base}/api/webhooks/`, {
+        const res = await fetch(`${base}/api/webhooks/?page_size=200`, {
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
         });
@@ -119,15 +120,22 @@ export function WebhooksClient() {
   }
 
   async function deleteHook(id: number) {
+    if (!base || !token) return;
     if (!confirm("Delete this webhook?")) return;
+    setDeleteError(null);
     try {
-      await fetch(`${base}/api/webhooks/${id}/`, {
+      const res = await fetch(`${base}/api/webhooks/${id}/`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token ?? ""}` },
+        headers: { Authorization: `Bearer ${token}` },
       });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setDeleteError(formatApiError(data));
+        return;
+      }
       refetch();
     } catch {
-      // Network error — list will be stale; user can refresh manually.
+      setDeleteError("Network error. Could not delete webhook.");
     }
   }
 
@@ -203,7 +211,7 @@ export function WebhooksClient() {
                   ))}
                 </div>
               </div>
-              {formError ? <p className="text-sm text-red-400/90">{formError}</p> : null}
+              {formError ? <p className="text-sm text-red-700">{formError}</p> : null}
               <div className="flex justify-end gap-2 pt-2">
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
                 <Button type="submit" variant="primary" disabled={pending}>{pending ? "Saving…" : "Add"}</Button>
@@ -213,6 +221,7 @@ export function WebhooksClient() {
         </div>
       ) : null}
 
+      {deleteError ? <p className="mt-4 text-sm text-red-700">{deleteError}</p> : null}
       {failed || hooks === null ? (
         <p className="mt-6 text-sm text-muted">{failed ? "Could not load webhooks." : "Loading…"}</p>
       ) : hooks.length === 0 ? (
@@ -255,7 +264,7 @@ export function WebhooksClient() {
                         </button>
                         <button
                           type="button"
-                          className="text-xs font-medium text-red-400/90 hover:text-red-300"
+                          className="text-xs font-medium text-red-700 hover:text-red-600"
                           onClick={() => deleteHook(h.id)}
                         >
                           Delete
@@ -287,7 +296,7 @@ export function WebhooksClient() {
               </button>
             </div>
             {deliveryError ? (
-              <p className="mt-2 text-xs text-red-400/90">{deliveryError}</p>
+              <p className="mt-2 text-xs text-red-700">{deliveryError}</p>
             ) : deliveryRows === null ? (
               <p className="mt-2 text-xs text-muted">Loading…</p>
             ) : deliveryRows.length === 0 ? (

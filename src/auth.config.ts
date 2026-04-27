@@ -79,6 +79,9 @@ export default {
           const nextExp = decodeJwtAccessExpiresMs(out.access);
           if (nextExp != null) token.djangoAccessExpires = nextExp;
         } else {
+          console.warn(
+            "[auth] Django JWT refresh failed — clearing tokens. User will need to sign in again.",
+          );
           delete token.djangoAccess;
           delete token.djangoRefresh;
           delete token.djangoAccessExpires;

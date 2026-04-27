@@ -86,25 +86,35 @@ function scorePiezometer(
   let score = 0;
   const reasons: string[] = [];
 
-  if (has(c, "water", "groundwater", "seepage", "pore pressure", "uplift", "liquefaction", "piping", "seepage failure", "flood risk")) {
+  // Primary triggers — any one of these makes piezometers essential
+  if (has(c, "pore pressure", "pore water pressure", "phreatic", "seepage", "piping", "internal erosion", "uplift", "liquefaction")) {
+    score += 5;
+    reasons.push("pore pressure / seepage monitoring explicitly required");
+  } else if (has(c, "groundwater", "water table", "dewatering", "artesian", "consolidation", "flood risk", "impoundment", "reservoir")) {
     score += 4;
-    reasons.push("groundwater / pore pressure monitoring required");
+    reasons.push("groundwater level / impoundment / consolidation monitoring required");
   }
-  if (has(state.sector ?? "", "dam", "embankment", "tunnel", "landfill", "marine")) {
+
+  // Structure type strongly implies piezometers
+  if (has(state.structure_type ?? "", "dam", "embankment", "tailings")) {
     score += 3;
-    reasons.push("sector is piezometer-critical");
-  }
-  if (has(state.structure_type ?? "", "dam", "embankment", "tunnel", "retaining wall", "deep excavation", "tailings")) {
+    reasons.push("dam/embankment structure — piezometers are mandatory safety instruments");
+  } else if (has(state.structure_type ?? "", "tunnel", "deep excavation", "retaining wall", "levee")) {
     score += 2;
     reasons.push("structure type requires groundwater control monitoring");
   }
-  if (has(state.project_phase ?? "", "construction", "excavation")) {
+
+  if (has(state.sector ?? "", "dam", "embankment", "tunnel", "landfill", "marine")) {
     score += 2;
-    reasons.push("active construction / excavation phase");
+    reasons.push("sector is piezometer-critical");
   }
-  if (has(c, "saturated", "coastal", "flood", "tidal", "dewatering")) {
+  if (has(state.project_phase ?? "", "construction", "excavation", "impoundment")) {
     score += 2;
-    reasons.push("saturated / flood-prone / tidal environment");
+    reasons.push("active construction / excavation / impoundment phase");
+  }
+  if (has(c, "saturated", "coastal", "tidal", "submerged", "waterlogged")) {
+    score += 1;
+    reasons.push("saturated / tidal environment");
   }
 
   return {
@@ -120,25 +130,35 @@ function scoreInclinometer(
   let score = 0;
   const reasons: string[] = [];
 
-  if (has(c, "lateral movement", "lateral displacement", "slope", "displacement", "deflection", "foundation movement", "foundation settlement", "pile deflection")) {
+  // Primary triggers
+  if (has(c, "lateral movement", "lateral displacement", "wall deflection", "pile deflection", "slope movement", "landslide")) {
+    score += 5;
+    reasons.push("lateral movement / displacement monitoring explicitly required");
+  } else if (has(c, "displacement", "deflection", "foundation movement", "slope stability", "slope failure", "heave")) {
     score += 4;
-    reasons.push("lateral movement / foundation movement monitoring required");
+    reasons.push("displacement / foundation movement monitoring required");
   }
-  if (has(state.structure_type ?? "", "retaining wall", "deep foundation", "slope", "sheet pile", "micropile", "anchor wall", "excavation", "deep excavation")) {
+
+  // Structure type
+  if (has(state.structure_type ?? "", "retaining wall", "sheet pile", "deep excavation", "excavation", "micropile", "anchor wall")) {
     score += 3;
-    reasons.push("structure type requires lateral displacement tracking");
+    reasons.push("retaining/excavation structure — inclinometers are primary safety instrument");
+  } else if (has(state.structure_type ?? "", "slope", "embankment", "dam")) {
+    score += 2;
+    reasons.push("embankment / slope structure requires displacement tracking");
   }
+
   if (has(state.foundation_type ?? "", "pile", "caisson", "micropile", "bored pile", "driven pile")) {
-    score += 3;
-    reasons.push("pile / caisson foundation requires lateral movement monitoring");
+    score += 2;
+    reasons.push("pile/caisson foundation — lateral movement monitoring required");
   }
-  if (has(state.sector ?? "", "mining", "geotechnical", "excavation")) {
-    score += 3;
+  if (has(state.sector ?? "", "mining", "geotechnical")) {
+    score += 2;
     reasons.push("sector is inclinometer-critical");
   }
-  if (has(c, "slope failure", "landslide", "lateral", "heave", "subsidence")) {
+  if (has(c, "adjacent building", "adjacent structure", "settlement influence", "third party")) {
     score += 2;
-    reasons.push("slope failure / landslide / heave risk identified");
+    reasons.push("adjacent sensitive structures require wall/soil deflection monitoring");
   }
 
   return {
@@ -192,7 +212,7 @@ function scoreStrainGauge(
   let score = 0;
   const reasons: string[] = [];
 
-  if (has(c, "strain", "stress", "load", "deformation", "fatigue", "bending", "compression", "tension")) {
+  if (has(c, "strain", "stress", "load", "deformation", "fatigue", "bending", "compression", "tension", "anchor load", "load cell", "tendon", "strut load")) {
     score += 4;
     reasons.push("strain / stress / load monitoring required");
   }
@@ -236,7 +256,7 @@ function scoreDataLogger(
   const reasons: string[] = [];
 
   // Remote or explicitly multi-sensor
-  if (has(c, "remote site", "multi-sensor", "multi-zone", "multiple sensor", "multiple zone")) {
+  if (has(c, "remote", "multi-sensor", "multi-zone", "multiple sensor", "multiple zone")) {
     score += 3;
     reasons.push("remote / multi-sensor / multi-zone program");
   }
@@ -303,6 +323,10 @@ function scoreWirelessNode(
   if (has(state.corrosion_risk ?? "", "high") || has(c, "marine", "offshore", "coastal salt")) {
     score += 1;
     reasons.push("high corrosion environment — wireless preferred to avoid cable degradation");
+  }
+  if (has(c, "blast", "blasting", "vibration monitoring", "open pit", "quarry")) {
+    score += 2;
+    reasons.push("blast / vibration environment — wired infrastructure unreliable near blasting operations");
   }
 
   return {
@@ -453,6 +477,11 @@ export function computeSystemArchitecture(state: Partial<ProjectState>): string 
   }
   // Grid power and wired connectivity both confirmed — wired is most reliable
   if (power === true && connectivity === true) {
+    // When real-time alerts are required, add a wireless backup node per logger for
+    // failover telemetry — a single point of network failure must not silence alerts.
+    if (state.real_time_required === true) {
+      return "wired backbone (RS-485 / SDI-12) with cellular wireless backup per data logger — wired ensures data integrity and avoids RF interference; wireless node per logger delivers real-time alerts and maintains telemetry during any LAN outage";
+    }
     return "wired backbone (RS-485 / SDI-12) with centralised data logger — recommended for permanent, high-reliability installations";
   }
   // Mixed or unknown → hybrid is the safe default

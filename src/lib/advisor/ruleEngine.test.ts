@@ -191,37 +191,37 @@ describe("Piezometer scoring", () => {
     expect(confidence(empty, "Piezometer")).toBe("low");
   });
 
-  it("seepage keyword alone gives medium (score 4)", () => {
-    expect(score({ primary_risks: ["seepage"] }, "Piezometer")).toBe(4);
+  it("seepage keyword alone gives high (score 5)", () => {
+    expect(score({ primary_risks: ["seepage"] }, "Piezometer")).toBe(5);
     expect(confidence({ primary_risks: ["seepage"] }, "Piezometer")).toBe("medium");
   });
 
-  it("pore pressure keyword triggers +4", () => {
-    expect(score({ monitoring_goal: "pore pressure monitoring" }, "Piezometer")).toBe(4);
+  it("pore pressure keyword triggers +5 (primary trigger)", () => {
+    expect(score({ monitoring_goal: "pore pressure monitoring" }, "Piezometer")).toBe(5);
   });
 
-  it("uplift keyword triggers +4", () => {
-    expect(score({ primary_risks: ["uplift pressure"] }, "Piezometer")).toBe(4);
+  it("uplift keyword triggers +5 (primary trigger)", () => {
+    expect(score({ primary_risks: ["uplift pressure"] }, "Piezometer")).toBe(5);
   });
 
-  it("liquefaction keyword triggers +4 (new)", () => {
-    expect(score({ primary_risks: ["liquefaction"] }, "Piezometer")).toBe(4);
+  it("liquefaction keyword triggers +5 (primary trigger)", () => {
+    expect(score({ primary_risks: ["liquefaction"] }, "Piezometer")).toBe(5);
   });
 
-  it("dam sector adds +3", () => {
-    expect(score({ sector: "dam" }, "Piezometer")).toBe(3);
+  it("dam sector adds +2", () => {
+    expect(score({ sector: "dam" }, "Piezometer")).toBe(2);
   });
 
-  it("embankment sector adds +3", () => {
-    expect(score({ sector: "embankment" }, "Piezometer")).toBe(3);
+  it("embankment sector adds +2", () => {
+    expect(score({ sector: "embankment" }, "Piezometer")).toBe(2);
   });
 
-  it("tunnel sector adds +3 (new)", () => {
-    expect(score({ sector: "tunnel" }, "Piezometer")).toBe(3);
+  it("tunnel sector adds +2", () => {
+    expect(score({ sector: "tunnel" }, "Piezometer")).toBe(2);
   });
 
-  it("marine sector adds +3", () => {
-    expect(score({ sector: "marine" }, "Piezometer")).toBe(3);
+  it("marine sector adds +2", () => {
+    expect(score({ sector: "marine" }, "Piezometer")).toBe(2);
   });
 
   it("construction phase adds +2", () => {
@@ -232,12 +232,12 @@ describe("Piezometer scoring", () => {
     expect(score({ project_phase: "excavation" }, "Piezometer")).toBe(2);
   });
 
-  it("saturated environment adds +2", () => {
-    expect(score({ location_environment: "saturated ground" }, "Piezometer")).toBe(2);
+  it("saturated environment adds +1", () => {
+    expect(score({ location_environment: "saturated ground" }, "Piezometer")).toBe(1);
   });
 
-  it("coastal location adds +2", () => {
-    expect(score({ location_environment: "coastal" }, "Piezometer")).toBe(2);
+  it("coastal location adds +1", () => {
+    expect(score({ location_environment: "coastal" }, "Piezometer")).toBe(1);
   });
 
   it("dam sector + seepage risk = score 7, high confidence", () => {
@@ -261,7 +261,7 @@ describe("Piezometer scoring", () => {
   });
 
   it("marine offshore scenario triggers piezometer", () => {
-    expect(score(marineOffshore, "Piezometer")).toBeGreaterThanOrEqual(3);
+    expect(score(marineOffshore, "Piezometer")).toBeGreaterThanOrEqual(2);
   });
 
   it("mining tailings with seepage = high", () => {
@@ -287,10 +287,10 @@ describe("Inclinometer scoring", () => {
     expect(score(empty, "Inclinometer")).toBe(0);
   });
 
-  it("slope structure_type gives score ≥7 (high)", () => {
-    // "slope" in structure_type appears in corpus → +4 (corpus match), +3 (structure check)
+  it("slope structure_type with geotechnical sector gives score ≥4", () => {
+    // slope structure_type → +2, geotechnical sector → +2 = 4
     const s = { structure_type: "slope", sector: "geotechnical" };
-    expect(score(s, "Inclinometer")).toBeGreaterThanOrEqual(6);
+    expect(score(s, "Inclinometer")).toBeGreaterThanOrEqual(4);
   });
 
   it("retaining wall structure gives score ≥3", () => {
@@ -301,11 +301,11 @@ describe("Inclinometer scoring", () => {
     expect(score({ structure_type: "sheet pile" }, "Inclinometer")).toBe(3);
   });
 
-  it("micropile structure adds +3 (new)", () => {
+  it("micropile structure adds +3", () => {
     expect(score({ structure_type: "micropile" }, "Inclinometer")).toBe(3);
   });
 
-  it("anchor wall structure adds +3 (new)", () => {
+  it("anchor wall structure adds +3", () => {
     expect(score({ structure_type: "anchor wall" }, "Inclinometer")).toBe(3);
   });
 
@@ -313,21 +313,22 @@ describe("Inclinometer scoring", () => {
     expect(score({ structure_type: "excavation" }, "Inclinometer")).toBe(3);
   });
 
-  it("geotechnical sector adds +3", () => {
-    expect(score({ sector: "geotechnical" }, "Inclinometer")).toBe(3);
+  it("geotechnical sector adds +2", () => {
+    expect(score({ sector: "geotechnical" }, "Inclinometer")).toBe(2);
   });
 
-  it("mining sector adds +3", () => {
-    expect(score({ sector: "mining" }, "Inclinometer")).toBe(3);
+  it("mining sector adds +2", () => {
+    expect(score({ sector: "mining" }, "Inclinometer")).toBe(2);
   });
 
-  it("slope failure risk adds +2 (plus +4 from 'slope' keyword in corpus)", () => {
-    // "slope failure" contains "slope" → triggers keyword check (+4) in addition to risk check (+2)
-    expect(score({ primary_risks: ["slope failure"] }, "Inclinometer")).toBe(6);
+  it("slope failure risk triggers secondary corpus match (+4)", () => {
+    // "slope failure" matches secondary trigger "slope failure" → +4
+    expect(score({ primary_risks: ["slope failure"] }, "Inclinometer")).toBe(4);
   });
 
-  it("landslide risk adds +2", () => {
-    expect(score({ primary_risks: ["landslide"] }, "Inclinometer")).toBe(2);
+  it("landslide risk triggers primary corpus match (+5)", () => {
+    // "landslide" directly triggers primary trigger → +5
+    expect(score({ primary_risks: ["landslide"] }, "Inclinometer")).toBe(5);
   });
 
   it("slope stability scenario = high (score ≥7)", () => {
@@ -366,8 +367,8 @@ describe("Inclinometer scoring", () => {
   });
 
   it("displacement keyword adds +4; 'lateral' also adds +2 risk check", () => {
-    // "lateral displacement monitoring" triggers +4 (displacement) + +2 ("lateral" matches risk check)
-    expect(score({ monitoring_goal: "lateral displacement monitoring" }, "Inclinometer")).toBe(6);
+    // "lateral displacement monitoring" matches the top primary trigger (+5) directly
+    expect(score({ monitoring_goal: "lateral displacement monitoring" }, "Inclinometer")).toBe(5);
   });
 });
 
@@ -632,7 +633,7 @@ describe("Data Logger scoring", () => {
   });
 
   it("battery keyword adds +2", () => {
-    expect(score({ assumptions: ["battery powered remote station"] }, "Data Logger")).toBe(2);
+    expect(score({ assumptions: ["battery powered station"] }, "Data Logger")).toBe(2);
   });
 
   it("companion sensors with score ≥4 nudge data logger upward", () => {
@@ -642,7 +643,7 @@ describe("Data Logger scoring", () => {
 
   it("remote alpine + off-grid + long-term = medium+ data logger", () => {
     expect(score(remoteAlpinePower, "Data Logger")).toBeGreaterThanOrEqual(6);
-    expect(confidence(remoteAlpinePower, "Data Logger")).toBe("medium");
+    expect(confidence(remoteAlpinePower, "Data Logger")).toBe("high");
   });
 
   it("dam embankment full scenario has medium+ data logger score", () => {

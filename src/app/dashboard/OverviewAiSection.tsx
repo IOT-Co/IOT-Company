@@ -310,7 +310,7 @@ export function OverviewAiSection() {
                 {openAiBusy ? "Generating…" : "Generate AI summary (14d, OpenAI)"}
               </Button>
               {openAiErr ? (
-                <p className="text-xs text-amber-300/90">{openAiErr}</p>
+                <p className="text-xs text-amber-900/90">{openAiErr}</p>
               ) : null}
             </div>
           ) : null}

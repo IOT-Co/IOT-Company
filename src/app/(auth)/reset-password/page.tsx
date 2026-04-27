@@ -114,7 +114,7 @@ function ResetPasswordForm() {
             className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
           />
         </div>
-        {error ? <p className="text-sm text-red-400/90">{error}</p> : null}
+        {error ? <p className="text-sm text-red-700">{error}</p> : null}
         <div className="pt-2">
           <Button type="submit" variant="primary" disabled={pending}>
             {pending ? "Resetting…" : "Reset password"}

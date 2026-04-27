@@ -124,7 +124,7 @@ export function AssetDetailClient({ assetId }: { assetId: number }) {
             <ProjectStatusBadge status={health} />
           </div>
           {openAnomalies > 0 ? (
-            <p className="mt-3 text-sm text-amber-300/90">
+            <p className="mt-3 text-sm text-amber-900/90">
               {openAnomalies} open anomaly event
               {openAnomalies === 1 ? "" : "s"} linked to this asset.
             </p>

@@ -1,17 +1,15 @@
-const authRingTransition =
-  "rounded-sm border border-border bg-background text-sm text-foreground transition-[border-color,box-shadow] duration-200 focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent/35 focus:ring-offset-0 focus-visible:border-accent/50";
+const base =
+  "w-full rounded-xl border border-[#04342c]/11 bg-[#fcfdfd] text-sm text-[#04342c] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] placeholder:text-[#04342c]/38 " +
+  "transition-[border-color,box-shadow,background-color] duration-200 " +
+  "hover:border-[#04342c]/16 " +
+  "focus:border-[#0f6e56]/45 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5dcaa5]/22";
 
-/** Core input surface (no vertical margin — spacing comes from label gap). */
-export const authControlClass = `w-full ${authRingTransition}`;
-
-/** Standard single-line fields with top margin after label. */
-export const authFieldClass = `${authControlClass} mt-2 px-4 py-3`;
-
-/** Denser fields (e.g. compact sign-up). */
-export const authFieldDenseClass = `${authControlClass} mt-1.5 px-3 py-2.5`;
+export const authControlClass = base;
+export const authFieldClass = `${base} mt-2 px-4 py-3`;
+export const authFieldDenseClass = `${base} mt-1.5 px-3 py-2.5`;
 
 export const authLabelClass =
-  "block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground";
+  "block text-[11px] font-bold uppercase tracking-[0.18em] text-[#04342c]/48";
 
 export const authLabelDenseClass =
-  "block text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground";
+  "block text-[11px] font-bold uppercase tracking-[0.16em] text-[#04342c]/48";

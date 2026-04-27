@@ -248,11 +248,16 @@ def process_export_job(self, job_id: int):
         job.status = "ready"
         job.save(update_fields=["status", "output_file"])
     except Exception as exc:
-        logger.error("process_export_job failed job_id=%s: %s", job_id, exc)
+        logger.error("process_export_job failed job_id=%s attempt=%s: %s", job_id, self.request.retries, exc)
         try:
             raise self.retry(exc=exc) from exc
         except MaxRetriesExceededError:
-            # All retries exhausted — mark permanently failed.
+            logger.error(
+                "process_export_job permanently failed job_id=%s user_id=%s: %s",
+                job_id,
+                getattr(job, "user_id", None),
+                exc,
+            )
             job.status = "failed"
             job.error_message = str(exc)[:2000]
             job.save(update_fields=["status", "error_message"])
@@ -549,9 +554,19 @@ def generate_report_task(self, report_id: int):
         report.status = "ready"
         report.save(update_fields=["status", "file"])
     except Exception as exc:
-        report.status = "failed"
-        report.error_message = str(exc)[:2000]
-        report.save(update_fields=["status", "error_message"])
+        logger.error("generate_report_task failed report_id=%s attempt=%s: %s", report_id, self.request.retries, exc)
+        try:
+            raise self.retry(exc=exc) from exc
+        except MaxRetriesExceededError:
+            logger.error(
+                "generate_report_task permanently failed report_id=%s project_id=%s: %s",
+                report_id,
+                getattr(report, "project_id", None),
+                exc,
+            )
+            report.status = "failed"
+            report.error_message = str(exc)[:2000]
+            report.save(update_fields=["status", "error_message"])
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=30)

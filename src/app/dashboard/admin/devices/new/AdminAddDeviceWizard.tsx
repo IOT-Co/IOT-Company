@@ -203,7 +203,7 @@ export function AdminAddDeviceWizard() {
         ))}
       </div>
 
-      {err ? <p className="text-sm text-red-400/90">{err}</p> : null}
+      {err ? <p className="text-sm text-red-700">{err}</p> : null}
 
       {step === 0 ? (
         <div className="space-y-4">

@@ -91,7 +91,7 @@ export default function ForgotPasswordPage() {
             placeholder="you@company.com"
           />
         </div>
-        {error ? <p className="text-sm text-red-400/90">{error}</p> : null}
+        {error ? <p className="text-sm text-red-700">{error}</p> : null}
         <div className="flex flex-wrap gap-3 pt-2">
           <Button type="submit" variant="primary" disabled={pending}>
             {pending ? "Sending…" : "Send reset link"}

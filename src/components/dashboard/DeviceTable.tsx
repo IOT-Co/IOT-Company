@@ -97,13 +97,13 @@ export function DeviceTable({
   const statusColor = (s: IoTDevice["status"]) => {
     switch (s) {
       case "online":
-        return "text-emerald-400/90";
+        return "text-emerald-700";
       case "offline":
         return "text-muted-foreground";
       case "warning":
-        return "text-amber-300/90";
+        return "text-amber-900/90";
       case "critical":
-        return "text-red-400/90";
+        return "text-red-700";
       default:
         return "text-foreground";
     }
@@ -214,7 +214,7 @@ export function DeviceTable({
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">
                     {retired ? (
-                      <span className="font-medium text-rose-400/90">Retired</span>
+                      <span className="font-medium text-rose-700">Retired</span>
                     ) : d.onboardingState ? (
                       d.onboardingState.replace(/_/g, " ")
                     ) : (
@@ -254,7 +254,7 @@ export function DeviceTable({
                   {anomalyOpenByDeviceId ? (
                     <td className="px-4 py-3 text-xs text-muted">
                       {atRiskByDeviceId?.[d.id] ? (
-                        <span className="font-semibold text-amber-300/90">
+                        <span className="font-semibold text-amber-900/90">
                           At-risk outlook
                         </span>
                       ) : null}

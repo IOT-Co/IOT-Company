@@ -1,20 +1,25 @@
+import { auth } from "@/auth";
+import { DashboardPageIntro } from "@/components/marketing/DashboardPageIntro";
+import { IOT_IMAGES } from "@/lib/marketing-iot-images";
 import { OverviewClient } from "./OverviewClient";
 import { OverviewProgramProvider } from "./OverviewProgramContext";
 
-export default function DashboardOverviewPage() {
+export default async function DashboardOverviewPage() {
+  const session = await auth();
+  const name = session?.user?.name?.split(" ")[0] ?? "there";
+
   return (
-    <div className="mx-auto max-w-[1600px]">
-      <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-        Monitoring overview
-      </h1>
-      <p className="mt-2 max-w-3xl text-sm text-muted">
-        Unified command center for every TESTOGAUGE device class. Layout is
-        modular—widgets and charts resolve from device-type configuration.
-      </p>
+    <div className="mx-auto w-full max-w-6xl space-y-6">
+      <DashboardPageIntro
+        imageSrc={IOT_IMAGES.siteEngineeringThumb}
+        imageAlt="Field engineer with monitoring equipment"
+        title={`Good day, ${name}`}
+        description="Here's your monitoring overview."
+      />
+
+      {/* Live monitoring */}
       <OverviewProgramProvider>
-        <div className="mt-10">
-          <OverviewClient />
-        </div>
+        <OverviewClient />
       </OverviewProgramProvider>
     </div>
   );

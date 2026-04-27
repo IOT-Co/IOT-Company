@@ -46,14 +46,14 @@ export function RolePicker({
           return (
             <label
               key={opt.id}
-              className={`flex items-center rounded-sm border transition-[border-color,background-color,box-shadow] duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/35 ${chipClass} ${
+              className={`flex items-center rounded-xl border transition-[border-color,background-color,box-shadow] duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#5dcaa5]/35 ${chipClass} ${
                 disabled
                   ? "cursor-not-allowed opacity-50"
                   : "cursor-pointer"
               } ${
                 selected
-                  ? "border-accent/45 bg-accent/10 text-foreground shadow-[0_0_0_1px_rgba(59,130,246,0.2)]"
-                  : "border-border bg-background text-muted hover:border-border-strong hover:bg-surface-hover"
+                  ? "border-[#0f6e56]/40 bg-[#e1f5ee] text-[#04342c] shadow-[0_0_0_1px_rgba(15,110,86,0.15)]"
+                  : "border-[#04342c]/12 bg-white text-[#04342c]/60 hover:border-[#04342c]/20 hover:bg-[#f7faf9]"
               }`}
             >
               <input
@@ -65,7 +65,7 @@ export function RolePicker({
                 onChange={() => onChange(opt.id)}
                 className="sr-only"
               />
-              <span className="w-full font-medium text-foreground">{text}</span>
+              <span className="w-full font-medium text-inherit">{text}</span>
             </label>
           );
         })}

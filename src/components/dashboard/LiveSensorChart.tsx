@@ -147,7 +147,7 @@ function LiveChartTooltipBody({
         {formatStatValue(point.v)}
       </p>
       {point.anomaly ? (
-        <p className="mt-1 text-[11px] font-medium text-rose-400/95">
+        <p className="mt-1 text-[11px] font-medium text-rose-700">
           Near anomaly window
         </p>
       ) : null}
@@ -416,7 +416,7 @@ export function LiveSensorChart({
         ) : null}
       </div>
       {truncationNote ? (
-        <p className="text-[9px] leading-snug text-amber-300/90">
+        <p className="text-[9px] leading-snug text-amber-900/90">
           {truncationNote}
         </p>
       ) : null}
@@ -428,13 +428,15 @@ export function LiveSensorChart({
           >
             <defs>
               <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={stroke} stopOpacity={0.35} />
-                <stop offset="100%" stopColor={stroke} stopOpacity={0} />
+                <stop offset="0%" stopColor={stroke} stopOpacity={0.45} />
+                <stop offset="60%" stopColor={stroke} stopOpacity={0.12} />
+                <stop offset="100%" stopColor={stroke} stopOpacity={0.02} />
               </linearGradient>
             </defs>
             <CartesianGrid
-              strokeDasharray="3 3"
+              strokeDasharray="4 4"
               stroke="var(--chart-grid)"
+              strokeOpacity={0.8}
             />
             <XAxis
               dataKey="ts"
@@ -443,23 +445,23 @@ export function LiveSensorChart({
               tickFormatter={(ms) =>
                 formatChartAxisTick(ms as number, activeRange)
               }
-              tick={{ fill: "var(--chart-tick)", fontSize: 10 }}
-              axisLine={false}
+              tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
+              axisLine={{ stroke: "var(--border)", strokeWidth: 1 }}
               tickLine={false}
               interval="preserveStartEnd"
-              minTickGap={28}
+              minTickGap={32}
             />
             <YAxis
-              tick={{ fill: "var(--chart-tick)", fontSize: 10 }}
+              tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
-              width={36}
+              width={42}
               label={{
                 value: yAxisLabel,
                 angle: -90,
                 position: "insideLeft",
                 fill: "var(--chart-tick-muted)",
-                fontSize: 10,
+                fontSize: 11,
               }}
             />
             <Tooltip
@@ -486,7 +488,7 @@ export function LiveSensorChart({
               dataKey="v"
               stroke={stroke}
               fill={`url(#${gradId})`}
-              strokeWidth={1.5}
+              strokeWidth={2.5}
               isAnimationActive={false}
             />
             {chartData.map((pt, i) =>
@@ -509,7 +511,7 @@ export function LiveSensorChart({
         </ResponsiveContainer>
       </div>
       {stats ? (
-        <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-border/60 pt-2 text-[10px] text-muted-foreground sm:grid-cols-3">
+        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-border/60 pt-2.5 text-xs text-muted-foreground sm:grid-cols-3">
           <div>
             <dt className="uppercase tracking-wide text-muted-foreground/80">
               Last

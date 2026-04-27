@@ -12,27 +12,90 @@ import { Button } from "@/components/ui/Button";
 import { useDashboardLayout } from "@/lib/dashboard/useDashboardLayout";
 import { useOverviewLiveData } from "@/lib/dashboard/useOverviewLiveData";
 import type { DashboardWidgetId } from "@/lib/dashboard/layoutStorage";
+import { AlertTriangle, Bell, Cpu, Database, FolderKanban } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useMemo } from "react";
 
 type OverviewData = ReturnType<typeof useOverviewLiveData>;
 
+const QUICK_LINKS = [
+  { href: "/dashboard/projects", label: "Projects", icon: FolderKanban },
+  { href: "/dashboard/devices", label: "Devices", icon: Cpu },
+  { href: "/dashboard/alerts", label: "Alerts", icon: Bell },
+  { href: "/dashboard/data", label: "Data Explorer", icon: Database },
+  { href: "/dashboard/advisor", label: "AI Advisor", icon: AlertTriangle },
+] as const;
+
+function OverviewIntroQuickLinks() {
+  return (
+    <section
+      className="relative overflow-hidden rounded-2xl px-6 py-6 sm:px-8"
+      style={{
+        background: "linear-gradient(135deg, #04342c 0%, #0f6e56 60%, #1a9070 100%)",
+      }}
+    >
+      {/* Decorative circles */}
+      <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/5" />
+      <div className="pointer-events-none absolute -bottom-8 right-24 h-32 w-32 rounded-full bg-white/4" />
+
+      <div className="relative">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">
+              TestoGauge Platform
+            </p>
+            <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-white">
+              Monitoring Dashboard
+            </h1>
+            <p className="mt-1.5 text-sm text-white/65 max-w-lg">
+              Real-time health across your programs, devices, sensors, and alerts.
+            </p>
+          </div>
+          <Link
+            href="/dashboard/welcome"
+            className="shrink-0 rounded-xl bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/25"
+          >
+            Setup guide →
+          </Link>
+        </div>
+
+        <ul className="mt-5 flex flex-wrap gap-2" aria-label="Quick links">
+          {QUICK_LINKS.map(({ href, label, icon: Icon }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="flex items-center gap-2 rounded-xl bg-white/12 px-3.5 py-2 text-sm font-medium text-white ring-1 ring-white/15 transition-all hover:bg-white/20"
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0 text-white/70" aria-hidden />
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 function OverviewAlertsActivity({ data }: { data: OverviewData }) {
   if (data.overviewLoading) {
     return (
-      <div className="tg-card px-6 py-10 text-center text-sm text-muted">
+      <div className="tg-card px-6 py-12 text-center text-sm text-muted-foreground">
         Loading alerts and activity…
       </div>
     );
   }
   if (data.overviewFailed) {
     return (
-      <div className="tg-card px-6 py-10 text-center">
-        <p className="text-sm text-foreground">
-          Could not load alerts or activity. Check the API and your session.
+      <div className="tg-card px-6 py-12 text-center">
+        <p className="text-base font-medium text-foreground">
+          Could not load alerts or activity
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Check the API and your session, then try again.
         </p>
         {data.overviewFailureHint ? (
-          <p className="mt-3 text-left text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-4 text-left text-xs leading-relaxed text-muted-foreground">
             {data.overviewFailureHint}
           </p>
         ) : null}
@@ -50,44 +113,64 @@ function OverviewAlertsActivity({ data }: { data: OverviewData }) {
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <section>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-lg font-semibold text-foreground">
-            Recent alerts
-          </h2>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3">
+            <div className="h-6 w-1 rounded-full bg-red-500" />
+            <h2 className="font-display text-lg font-extrabold text-foreground">Recent alerts</h2>
+          </div>
           <Link
             href="/dashboard/alerts"
-            className="text-sm font-medium text-accent hover:text-foreground"
+            className="rounded-xl border border-accent/30 bg-accent/8 px-4 py-2 text-sm font-semibold text-accent transition-colors hover:bg-accent/15"
           >
             View all →
           </Link>
         </div>
         <ul className="mt-4 space-y-2">
           {data.openAlerts.length === 0 ? (
-            <li className="tg-card px-4 py-6 text-sm text-muted">
-              No open alerts.
+            <li className="tg-card px-5 py-8 text-center text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">All clear</span>
+              <span className="mt-1 block text-xs">No open alerts right now.</span>
             </li>
           ) : (
-            data.openAlerts.map((a) => (
-              <li key={a.id} className="tg-card px-4 py-3 text-sm">
-                <span className="text-xs font-semibold uppercase text-muted-foreground">
-                  {a.severity}
-                </span>
-                <p className="mt-1 text-foreground">{a.title}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {a.createdAtLabel} · {a.workflowStatus}
-                </p>
-              </li>
-            ))
+            data.openAlerts.map((a) => {
+              const isCritical = a.severity === "critical";
+              const isWarning = a.severity === "warning";
+              const cardCls = isCritical
+                ? "border-l-4 border-l-red-500 bg-red-50/60"
+                : isWarning
+                  ? "border-l-4 border-l-amber-400 bg-amber-50/50"
+                  : "";
+              const badgeCls = isCritical
+                ? "bg-red-100 text-red-700 ring-1 ring-red-300/60"
+                : isWarning
+                  ? "bg-amber-100 text-amber-800 ring-1 ring-amber-300/60"
+                  : "bg-surface-muted text-muted-foreground";
+              return (
+                <li key={a.id} className={`tg-card px-4 py-3 text-sm ${cardCls}`}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${badgeCls}`}>
+                      {a.severity}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">{a.createdAtLabel}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium bg-surface-muted text-muted-foreground`}>
+                      {a.workflowStatus}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 font-medium text-foreground">{a.title}</p>
+                </li>
+              );
+            })
           )}
         </ul>
       </section>
       <section>
-        <h2 className="font-display text-lg font-semibold text-foreground">
-          Activity
-        </h2>
+        <div className="flex items-center gap-3 mb-4">
+          <div className="h-6 w-1 rounded-full bg-blue-500" />
+          <h2 className="font-display text-lg font-extrabold text-foreground">Activity</h2>
+        </div>
         <div className="mt-4">
           {data.activityForFeed.length === 0 ? (
-            <p className="text-sm text-muted">
+            <p className="rounded-xl border border-dashed border-border/80 bg-surface/50 px-4 py-6 text-center text-sm text-muted-foreground">
               No recent activity from open alerts. Audit events appear on each
               program page.
             </p>
@@ -126,7 +209,14 @@ function renderSection(id: DashboardWidgetId, data: OverviewData) {
       return <OverviewAiSection />;
     case "kpi_strip":
       return (
-        <div className="space-y-4">
+        <div className="space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="h-6 w-1 rounded-full bg-[#0f6e56]" />
+            <div>
+              <h2 className="font-display text-lg font-extrabold text-foreground">At a glance</h2>
+              <p className="text-xs text-muted">Key metrics across your monitoring program.</p>
+            </div>
+          </div>
           {isDemo ? (
             <div className="tg-card flex flex-wrap items-center gap-3 border-accent/20 bg-accent/[0.04] px-4 py-3 text-sm">
               <span className="rounded-full border border-accent/30 bg-accent/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-accent">
@@ -174,6 +264,8 @@ function renderSection(id: DashboardWidgetId, data: OverviewData) {
               label="Active projects"
               value={kpiLoading ? dash : String(kpis.activeProjects)}
               sublabel="Programs online"
+              accent="success"
+              icon={FolderKanban}
             />
             <StatCard
               label="Online devices"
@@ -184,11 +276,14 @@ function renderSection(id: DashboardWidgetId, data: OverviewData) {
               }
               sublabel="Field connectivity"
               trend={{ text: "Rolling health check", positive: true }}
+              accent="default"
+              icon={Cpu}
             />
             <StatCard
               label="Critical alerts"
               value={kpiLoading ? dash : String(kpis.criticalAlerts)}
               sublabel="Unresolved critical"
+              accent={kpiLoading || kpiFailed ? "default" : kpis.criticalAlerts > 0 ? "danger" : "success"}
               trend={
                 kpiLoading || kpiFailed
                   ? { text: "—", positive: true }
@@ -196,11 +291,14 @@ function renderSection(id: DashboardWidgetId, data: OverviewData) {
                     ? { text: "Review alert desk", positive: false }
                     : { text: "Within policy", positive: true }
               }
+              icon={Bell}
             />
             <StatCard
               label="Data points captured"
               value={kpiLoading ? dash : kpis.dataPointsCaptured}
               sublabel={pointsSublabel}
+              accent="default"
+              icon={Database}
             />
           </div>
         </div>
@@ -208,23 +306,23 @@ function renderSection(id: DashboardWidgetId, data: OverviewData) {
     case "sensor_charts":
       return (
         <section>
-          <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="font-display text-lg font-semibold text-foreground">
-                Live sensor modules
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                By device type — reorder in Settings.
-                {data.live
-                  ? " Charts use your program's devices when connected."
-                  : " Sample charts when not signed in or without chart slots."}
-              </p>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="h-6 w-1 rounded-full bg-accent" />
+              <div>
+                <h2 className="font-display text-lg font-extrabold text-foreground">
+                  Live sensor modules
+                </h2>
+                <p className="text-xs text-muted">
+                  {data.live ? "Live readings from your program's devices." : "Sample charts — connect your API for live data."}
+                </p>
+              </div>
             </div>
             <Link
               href="/dashboard/data"
-              className="text-sm font-medium text-accent hover:text-foreground"
+              className="rounded-xl border border-accent/30 bg-accent/8 px-4 py-2 text-sm font-semibold text-accent transition-colors hover:bg-accent/15"
             >
-              Open data explorer →
+              Data explorer →
             </Link>
           </div>
           <WidgetGrid>
@@ -291,9 +389,12 @@ export function OverviewClient() {
 
   return (
     <div className="space-y-8">
+      <OverviewIntroQuickLinks />
       <OverviewDevicesAttention />
       {orderedVisible.map((id) => (
-        <Fragment key={id}>{renderSection(id, data)}</Fragment>
+        <Fragment key={id}>
+          {renderSection(id, data)}
+        </Fragment>
       ))}
     </div>
   );

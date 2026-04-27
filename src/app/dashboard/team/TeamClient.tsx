@@ -159,7 +159,7 @@ export function TeamClient() {
                 ))}
               </select>
             </div>
-            {inviteError ? <p className="text-sm text-red-400/90">{inviteError}</p> : null}
+            {inviteError ? <p className="text-sm text-red-700">{inviteError}</p> : null}
             <div className="flex gap-2">
               <Button type="submit" variant="primary" disabled={invitePending}>
                 {invitePending ? "Sending…" : "Send invite"}

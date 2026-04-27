@@ -706,8 +706,8 @@ class DeviceViewSet(CompanyScopedViewSet):
         )
         if not row:
             return Response(
-                {"detail": "No readings for this device yet.", "code": "no_readings"},
-                status=status.HTTP_404_NOT_FOUND,
+                {"detail": "No readings for this device yet.", "code": "no_readings", "has_readings": False},
+                status=status.HTTP_200_OK,
             )
         return Response(
             {
@@ -913,7 +913,11 @@ class DeviceViewSet(CompanyScopedViewSet):
         cap = int(getattr(dj_settings, "DASHBOARD_INSIGHTS_DEVICE_CAP", 300))
         summary = {"healthy": 0, "warning": 0, "critical": 0, "offline": 0}
         for d in qs[:cap]:
-            st = compute_device_health(d)["state"]
+            try:
+                st = compute_device_health(d)["state"]
+            except Exception:
+                logger.exception("attention_summary: compute_device_health failed device_id=%s", d.pk)
+                continue
             if st in summary:
                 summary[st] += 1
         summary["needs_attention"] = (
@@ -993,7 +997,10 @@ class ScheduledReportViewSet(CompanyScopedViewSet):
             nxt = now + timedelta(days=1)
         elif freq == "monthly":
             nxt = now + timedelta(days=30)
+        elif freq == "weekly":
+            nxt = now + timedelta(weeks=1)
         else:
+            logger.warning("ScheduledReportViewSet.perform_create: unrecognized frequency %r, defaulting to weekly", freq)
             nxt = now + timedelta(weeks=1)
         serializer.save(
             created_by=self.request.user,
@@ -1526,7 +1533,7 @@ def _iot_ingest_impl(request, *, vendor=None, ingest_source="http"):
         .filter(serial_number=serial)
         .first()
     )
-    rate_id = str(device.pk) if device else "unknown"
+    rate_id = str(device.pk) if device else f"s:{serial[:64]}"
     if _iot_ingest_rate_exceeded(request, rate_id):
         iot_ingest_logger.warning("ingest_rate_limited serial=%s rate_id=%s", serial, rate_id)
         return Response(
@@ -1856,8 +1863,9 @@ def stripe_billing_webhook(request):
     try:
         apply_stripe_event(event_obj.to_dict())
     except Exception:
-        logger.exception("stripe_billing_webhook: handler failed")
-        return HttpResponse(status=500)
+        logger.exception("stripe_billing_webhook: handler failed for event %s", event_id)
+        # Return 200 so Stripe does not retry indefinitely; the error is logged for manual review.
+        return HttpResponse(status=200)
     return HttpResponse(status=200)
 
 

@@ -41,7 +41,7 @@ export function OverviewDevicesAttention() {
     <section className="tg-card border-amber-500/20 bg-amber-500/[0.04] p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-200/80">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-900/85">
             Devices needing attention
           </p>
           <p className="mt-2 text-sm text-muted">

@@ -222,6 +222,15 @@ OPENAI_MODEL_PREMIUM = os.environ.get("OPENAI_MODEL_PREMIUM", "gpt-4o").strip()
 OPENAI_TIMEOUT_SECONDS = float(os.environ.get("OPENAI_TIMEOUT_SECONDS", "60"))
 OPENAI_MAX_OUTPUT_TOKENS = int(os.environ.get("OPENAI_MAX_OUTPUT_TOKENS", "2048"))
 
+# Fine-tuned model IDs — set after `manage.py finetune activate`.
+# When set, these override OPENAI_MODEL_DEFAULT for the matching feature.
+OPENAI_FT_MODEL_ALERT_EXPLAIN = os.environ.get("OPENAI_FT_MODEL_ALERT_EXPLAIN", "").strip()
+OPENAI_FT_MODEL_SUMMARY = os.environ.get("OPENAI_FT_MODEL_SUMMARY", "").strip()
+OPENAI_FT_MODEL_ANALYSIS = os.environ.get("OPENAI_FT_MODEL_ANALYSIS", "").strip()
+OPENAI_FT_MODEL_REPORT = os.environ.get("OPENAI_FT_MODEL_REPORT", "").strip()
+# Base model for fine-tuning jobs (must be a fine-tunable snapshot, e.g. gpt-4o-mini-2024-07-18)
+OPENAI_FINE_TUNE_BASE_MODEL = os.environ.get("OPENAI_FINE_TUNE_BASE_MODEL", "gpt-4o-mini-2024-07-18").strip()
+
 # Public IoT ingest: max POSTs per IP+serial per minute (0 = disabled)
 IOT_INGEST_RATE_LIMIT_PER_MINUTE = int(
     os.environ.get("IOT_INGEST_RATE_LIMIT_PER_MINUTE", "60")
@@ -295,4 +304,47 @@ LOGGING = {
         "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
         "apps.tg": {"handlers": ["console"], "level": "DEBUG" if DEBUG else "INFO"},
     },
+}
+
+# ---------------------------------------------------------------------------
+# Sentry error tracking (optional — only active when SENTRY_DSN is set)
+# ---------------------------------------------------------------------------
+SENTRY_DSN = os.environ.get("SENTRY_DSN", "").strip()
+if SENTRY_DSN:
+    import sentry_sdk
+    from sentry_sdk.integrations.django import DjangoIntegration
+    from sentry_sdk.integrations.celery import CeleryIntegration
+    from sentry_sdk.integrations.redis import RedisIntegration
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[DjangoIntegration(), CeleryIntegration(), RedisIntegration()],
+        traces_sample_rate=float(os.environ.get("SENTRY_TRACES_SAMPLE_RATE", "0.1")),
+        profiles_sample_rate=float(os.environ.get("SENTRY_PROFILES_SAMPLE_RATE", "0.0")),
+        environment=os.environ.get("SENTRY_ENVIRONMENT", "production" if not DEBUG else "development"),
+        send_default_pii=False,
+    )
+
+# ---------------------------------------------------------------------------
+# Feature flags (env-var-driven; all on by default)
+# Set FEATURE_<NAME>=0 in the environment to disable a feature.
+# ---------------------------------------------------------------------------
+def _flag(name: str, default: bool = True) -> bool:
+    val = os.environ.get(f"FEATURE_{name.upper()}")
+    if val is None:
+        return default
+    return val.strip() not in ("0", "false", "no", "off")
+
+
+FEATURES: dict[str, bool] = {
+    "ai_summaries": _flag("AI_SUMMARIES"),
+    "ai_assistant": _flag("AI_ASSISTANT"),
+    "ai_report_draft": _flag("AI_REPORT_DRAFT"),
+    "ai_alert_explain": _flag("AI_ALERT_EXPLAIN"),
+    "ai_analyze": _flag("AI_ANALYZE"),
+    "csv_upload_analysis": _flag("CSV_UPLOAD_ANALYSIS"),
+    "predictive_insights": _flag("PREDICTIVE_INSIGHTS"),
+    "webhooks": _flag("WEBHOOKS"),
+    "scheduled_reports": _flag("SCHEDULED_REPORTS"),
+    "advisor_chat": _flag("ADVISOR_CHAT"),
 }

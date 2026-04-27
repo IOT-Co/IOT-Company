@@ -1,5 +1,7 @@
+import { ContentImageBand } from "@/components/marketing/ContentImageBand";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { SOLUTIONS_PILLARS } from "@/lib/constants";
+import { IOT_IMAGES } from "@/lib/marketing-iot-images";
 import { FadeInView } from "@/components/ui/Motion";
 import type { Metadata } from "next";
 
@@ -13,8 +15,18 @@ export default function SolutionsPage() {
   return (
     <>
       <PageHeader
+        variant="split"
+        imageSrc={IOT_IMAGES.industrialWorkshop}
+        imageAlt="Industrial workshop with monitoring and control equipment"
         title="Solutions for critical assets"
         description="Editorial programs that connect instrumentation to the decisions engineers and owners must make—without diluting technical seriousness."
+      />
+      <ContentImageBand
+        imageSrc={IOT_IMAGES.blueprintStructure}
+        imageAlt="Structural engineering drawings and plans"
+        imageRight={false}
+        title="From drawings to defensible field data"
+        description="Programs are designed around how your team actually reviews alarms, exports evidence, and answers regulators—not around generic dashboard widgets."
       />
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-20 lg:gap-24">

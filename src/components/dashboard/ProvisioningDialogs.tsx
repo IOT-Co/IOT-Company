@@ -168,7 +168,7 @@ export function CreateProjectDialog({
         </select>
       </div>
       {error ? (
-        <p className="text-sm text-red-400/90" role="alert">
+        <p className="text-sm text-red-700" role="alert">
           {error}
         </p>
       ) : null}
@@ -337,7 +337,7 @@ export function CreateAssetDialog({
         />
       </div>
       {error ? (
-        <p className="text-sm text-red-400/90" role="alert">
+        <p className="text-sm text-red-700" role="alert">
           {error}
         </p>
       ) : null}
@@ -655,7 +655,7 @@ export function CreateDeviceDialog({
         </select>
       </div>
       {error ? (
-        <p className="text-sm text-red-400/90" role="alert">
+        <p className="text-sm text-red-700" role="alert">
           {error}
         </p>
       ) : null}

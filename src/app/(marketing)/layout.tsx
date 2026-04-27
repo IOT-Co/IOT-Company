@@ -1,21 +1,34 @@
 import { CookieBanner } from "@/components/layout/CookieBanner";
-import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
-import { auth } from "@/auth";
+import { B2BFooter } from "@/components/b2b-marketing/B2BFooter";
+import { B2BHeader } from "@/components/b2b-marketing/B2BHeader";
+import { B2BUtilityBar } from "@/components/b2b-marketing/B2BUtilityBar";
+import { Manrope, Syne } from "next/font/google";
+import "@/styles/b2b-marketing.css";
 
-export default async function MarketingLayout({
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-b2b-sans",
+  display: "swap",
+});
+
+const syne = Syne({
+  subsets: ["latin"],
+  variable: "--font-b2b-display",
+  display: "swap",
+});
+
+export default function MarketingLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
-
   return (
-    <>
-      <Navbar session={session} />
+    <div className={`${manrope.variable} ${syne.variable} b2b-marketing flex min-h-full flex-col`}>
+      <B2BUtilityBar />
+      <B2BHeader />
       <main className="relative flex-1">{children}</main>
-      <Footer />
+      <B2BFooter />
       <CookieBanner />
-    </>
+    </div>
   );
 }

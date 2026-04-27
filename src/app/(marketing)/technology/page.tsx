@@ -1,5 +1,7 @@
+import { ContentImageBand } from "@/components/marketing/ContentImageBand";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { TECH_ECOSYSTEM } from "@/lib/constants";
+import { IOT_IMAGES } from "@/lib/marketing-iot-images";
 import { FadeInView } from "@/components/ui/Motion";
 import type { Metadata } from "next";
 import {
@@ -32,8 +34,17 @@ export default function TechnologyPage() {
   return (
     <>
       <PageHeader
+        variant="split"
+        imageSrc={IOT_IMAGES.dataCenter}
+        imageAlt="Server racks and telemetry data infrastructure"
         title="The monitoring ecosystem"
         description="A linear view of how field measurements become engineering judgment—without pretending instrumentation is magic."
+      />
+      <ContentImageBand
+        imageSrc={IOT_IMAGES.circuitSensors}
+        imageAlt="Electronic sensors and circuit boards for instrumentation"
+        title="Acquisition through to operations"
+        description="Edge logging, secure transport, validation, and long-term archival—so the signal you rely on in a crisis is the same one you can explain years later."
       />
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="relative">

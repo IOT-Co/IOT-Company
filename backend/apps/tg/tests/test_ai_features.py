@@ -436,7 +436,8 @@ class AiReportDraftTests(TestCase):
         self.assertIn("error", r.data)
 
     @override_settings(OPENAI_API_KEY="sk-fake-key")
-    def test_with_mock_openai_returns_structured_report(self):
+    def test_non_json_mock_returns_error(self):
+        """When the model returns plain text (not JSON), chat_json produces a bad_json error."""
         mock_resp = _make_openai_mock("Executive summary: all systems nominal.")
         with patch("apps.tg.services.openai_service.get_client") as mock_get:
             mock_client = MagicMock()
@@ -445,16 +446,42 @@ class AiReportDraftTests(TestCase):
             r = self.client.post(
                 "/api/ai/reports/draft/",
                 {
-                    "scope": "project",
                     "project_id": self.project.pk,
-                    "start_date": "2026-01-01",
-                    "end_date": "2026-01-31",
                 },
                 format="json",
             )
         self.assertEqual(r.status_code, 200)
-        # Report draft should return structured sections
-        self.assertIn("error", r.data)
+        self.assertIsNotNone(r.data.get("error"))
+        self.assertEqual(r.data.get("executive_summary"), "")
+
+    @override_settings(OPENAI_API_KEY="sk-fake-key")
+    def test_with_valid_json_mock_returns_structured_report(self):
+        """When the model returns valid JSON, report draft surfaces all structured sections."""
+        valid_json = json.dumps({
+            "executive_summary": "All systems within normal parameters.",
+            "notable_observations": ["No critical alerts during period."],
+            "alerts_and_deviations": "One minor warning resolved.",
+            "operational_concerns": [],
+            "recommended_follow_up": ["Schedule quarterly calibration."],
+        })
+        mock_resp = _make_openai_mock(valid_json)
+        with patch("apps.tg.services.openai_service.get_client") as mock_get:
+            mock_client = MagicMock()
+            mock_client.chat.completions.create.return_value = mock_resp
+            mock_get.return_value = mock_client
+            r = self.client.post(
+                "/api/ai/reports/draft/",
+                {
+                    "project_id": self.project.pk,
+                },
+                format="json",
+            )
+        self.assertEqual(r.status_code, 200)
+        self.assertIsNone(r.data.get("error"))
+        self.assertEqual(r.data.get("executive_summary"), "All systems within normal parameters.")
+        self.assertIn("No critical alerts during period.", r.data.get("notable_observations", []))
+        self.assertEqual(r.data.get("operational_concerns"), [])
+        self.assertIn("Schedule quarterly calibration.", r.data.get("recommended_follow_up", []))
 
 
 class AiAnalyzeReadingsTests(TestCase):
@@ -551,6 +578,19 @@ class AiAnalyzeReadingsTests(TestCase):
         self.assertEqual(r.status_code, 200)
         # Should return structured keys
         self.assertIn("summary", r.data)
+        self.assertIn("anomalies", r.data)
+        self.assertIn("alerts", r.data)
+        self.assertIn("recommendations", r.data)
+        self.assertIsNone(r.data.get("error"))
+
+    def test_analyze_structured_long_measurement_key_returns_400(self):
+        r = self.client.post(
+            "/api/ai/analyze-structured/",
+            {"device_id": self.device.pk, "measurement_key": "x" * 65},
+            format="json",
+        )
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("measurement_key", str(r.data))
 
 
 class CsvUploadAiAnalysisTests(TestCase):

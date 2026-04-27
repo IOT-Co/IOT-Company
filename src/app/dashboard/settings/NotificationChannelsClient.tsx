@@ -58,6 +58,7 @@ export function NotificationChannelsClient() {
   const [webhookUrl, setWebhookUrl] = useState("");
   const [minSeverity, setMinSeverity] = useState("warning");
   const [formError, setFormError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
@@ -124,15 +125,22 @@ export function NotificationChannelsClient() {
   }
 
   async function deleteChannel(id: number) {
+    if (!base || !token) return;
     if (!confirm("Delete this notification channel?")) return;
+    setDeleteError(null);
     try {
-      await fetch(`${base}/api/notification-channels/${id}/`, {
+      const res = await fetch(`${base}/api/notification-channels/${id}/`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token ?? ""}` },
+        headers: { Authorization: `Bearer ${token}` },
       });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setDeleteError(formatApiError(data));
+        return;
+      }
       refetch();
     } catch {
-      // Network error — channel may not have been deleted; list will refresh on next load.
+      setDeleteError("Network error. Could not delete channel.");
     }
   }
 
@@ -198,7 +206,7 @@ export function NotificationChannelsClient() {
                   ))}
                 </select>
               </div>
-              {formError ? <p className="text-sm text-red-400/90">{formError}</p> : null}
+              {formError ? <p className="text-sm text-red-700">{formError}</p> : null}
               <div className="flex justify-end gap-2 pt-2">
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
                 <Button type="submit" variant="primary" disabled={pending}>{pending ? "Saving…" : "Add"}</Button>
@@ -208,6 +216,7 @@ export function NotificationChannelsClient() {
         </div>
       ) : null}
 
+      {deleteError ? <p className="mt-4 text-sm text-red-700">{deleteError}</p> : null}
       {failed || channels === null ? (
         <p className="mt-6 text-sm text-muted">{failed ? "Could not load notification channels." : "Loading…"}</p>
       ) : channels.length === 0 ? (
@@ -243,7 +252,7 @@ export function NotificationChannelsClient() {
                     <td className="px-4 py-3">
                       <button
                         type="button"
-                        className="text-xs font-medium text-red-400/90 hover:text-red-300"
+                        className="text-xs font-medium text-red-700 hover:text-red-600"
                         onClick={() => void deleteChannel(ch.id)}
                       >
                         Delete

@@ -166,8 +166,8 @@ export function PlatformAlertsClient({
   }, [filtered, groupByDedupe]);
 
   const sevColor = (s: AlertSeverity) => {
-    if (s === "critical") return "text-red-400/95";
-    if (s === "warning") return "text-amber-300/95";
+    if (s === "critical") return "text-red-700";
+    if (s === "warning") return "text-amber-900";
     return "text-sky-300/95";
   };
 
@@ -296,7 +296,7 @@ export function PlatformAlertsClient({
                 </span>
               ) : null}
               {a.escalationLevel != null && a.escalationLevel > 0 ? (
-                <span className="text-[10px] text-amber-300/90">
+                <span className="text-[10px] text-amber-900/90">
                   Escalation {a.escalationLevel}
                 </span>
               ) : null}
@@ -479,7 +479,7 @@ export function PlatformAlertsClient({
                       {explainBusy ? "Generating…" : "Generate explanation"}
                     </button>
                     {explainErr ? (
-                      <p className="mt-2 text-xs text-amber-300/90">{explainErr}</p>
+                      <p className="mt-2 text-xs text-amber-900/90">{explainErr}</p>
                     ) : null}
                     {explainText ? (
                       <p className="mt-3 text-xs leading-relaxed text-muted">{explainText}</p>

@@ -68,6 +68,17 @@ function buildRiskScenarios(
       consequence: "Differential settlement or tilt exceeding manufacturer tolerances affects structural performance and warranty compliance. Automated tiltmeter alerts enable preventive maintenance before limits are breached.",
     });
   }
+  if (
+    (has(structure, "retaining wall", "deep excavation", "sheet pile", "excavation") ||
+      has(risksText, "lateral")) &&
+    has(state.location_environment ?? "", "urban")
+  ) {
+    results.push({
+      scenario: "Settlement-induced damage to adjacent buildings",
+      severity: "high",
+      consequence: "Foundation settlement differential > 1/500 (angular distortion) causes facade cracking; > 1/150 causes structural damage. Tiltmeter monitoring provides 24–72 hours of warning before damage thresholds are reached, enabling work suspension and avoiding costly litigation.",
+    });
+  }
 
   // Environmental conditions
   const envText = (state.environmental_conditions ?? []).join(" ");
@@ -103,11 +114,29 @@ function buildRiskScenarios(
 // ---------------------------------------------------------------------------
 
 function buildROI(state: Partial<ProjectState>, recs: SensorRecommendation[]): AnalyticsResult["roi"] {
+  const structure = state.structure_type ?? "";
   const points: { point: string }[] = [
     { point: "Early detection of anomalous movement typically triggers intervention at 5–20× lower cost than emergency repair or post-failure remediation." },
     { point: "Continuous sensor data enables condition-based maintenance scheduling, replacing costly blanket inspection cycles with targeted, evidence-driven interventions." },
     { point: "Monitoring programs generate liability protection — demonstrating due diligence and providing defensible records in the event of a third-party claim or regulatory inquiry." },
   ];
+
+  // Structure-specific ROI points
+  if (has(structure, "bridge", "viaduct")) {
+    points.push({ point: "Undetected bridge deterioration leads to emergency closures and replacements costing $10M–$200M; a monitoring program at $100k–$500k provides 20–100× ROI through early structural anomaly detection alone." });
+  }
+  if (has(structure, "dam", "embankment", "tailings")) {
+    points.push({ point: "Dam failure liability in a populated watershed routinely exceeds $100M. Piezometric monitoring during first impoundment is required by regulators in most jurisdictions — non-compliance is a project risk in its own right." });
+  }
+  if (has(structure, "excavation", "retaining wall", "sheet pile") && has(state.location_environment ?? "", "urban")) {
+    points.push({ point: "Settlement-induced damage to a single adjacent urban building averages $500k–$5M in remediation and litigation. A monitoring system at $30k–$60k provides a real-time work-suspension trigger and a defensible data record that substantially reduces legal exposure." });
+  }
+  if (has(structure, "slope", "tailings")) {
+    points.push({ point: "Slope and tailings dam failures are among the highest-consequence events in the mining sector. Instrumented early-warning systems have demonstrably prevented life-safety incidents and reduced emergency remediation costs by 5–50×." });
+  }
+  if (has(structure, "wind turbine", "tower")) {
+    points.push({ point: "Foundation tilt monitoring enables condition-based maintenance for wind turbines, preventing warranty voidance from operating outside tilt tolerances and reducing unplanned downtime by up to 30%." });
+  }
 
   if (state.budget_sensitivity === "cost-sensitive" || has(state.budget_range ?? "", "limited", "low", "tight")) {
     points.push({ point: "Minimum viable instrumentation (rule-engine minimum quantities) retains core safety coverage at reduced upfront cost. Sensor counts can be scaled up in Phase 2 once ROI is validated." });

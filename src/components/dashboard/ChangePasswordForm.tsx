@@ -107,12 +107,12 @@ export function ChangePasswordForm() {
         </p>
       </div>
       {error ? (
-        <p className="text-sm text-red-400/90" role="alert">
+        <p className="text-sm text-red-700" role="alert">
           {error}
         </p>
       ) : null}
       {ok ? (
-        <p className="text-sm text-emerald-400/90">Password updated.</p>
+        <p className="text-sm text-emerald-800">Password updated.</p>
       ) : null}
       <Button type="submit" variant="primary" disabled={pending}>
         {pending ? "Updating…" : "Update password"}

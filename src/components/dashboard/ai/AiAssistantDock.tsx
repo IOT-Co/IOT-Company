@@ -267,7 +267,7 @@ export function AiAssistantDock() {
                               ) : null}
                             </div>
                           ) : turn.error ? (
-                            <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-400">
+                            <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-800">
                               {turn.error}
                             </p>
                           ) : (

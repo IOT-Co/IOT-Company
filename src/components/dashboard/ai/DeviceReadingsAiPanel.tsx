@@ -20,7 +20,7 @@ const LIMIT_OPTIONS = [40, 80, 120, 200] as const;
 
 const DQ_STYLES: Record<string, string> = {
   good: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-  limited: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  limited: "bg-amber-500/15 text-amber-900 border-amber-500/30",
   poor: "bg-red-500/15 text-red-300 border-red-500/30",
 };
 
@@ -32,7 +32,7 @@ const TREND_ICONS: Record<string, string> = {
 };
 
 const TREND_COLOURS: Record<string, string> = {
-  increasing: "text-amber-300",
+  increasing: "text-amber-900",
   decreasing: "text-blue-300",
   unstable: "text-red-300",
   stable: "text-emerald-300",
@@ -42,18 +42,23 @@ function AlertBadge({ a }: { a: StructuredAnalysisAlert }) {
   const cls =
     a.level === "critical"
       ? "border-red-500/40 bg-red-500/10 text-red-300"
-      : "border-amber-500/40 bg-amber-500/10 text-amber-300";
+      : "border-amber-500/40 bg-amber-500/10 text-amber-900";
+  const metrics = Array.isArray(a.metrics) ? a.metrics : [];
   return (
     <div className={`rounded-lg border px-4 py-3 ${cls}`}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full border border-current px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
           {a.level}
         </span>
-        <span className="font-mono text-xs">{a.metric}</span>
+        {metrics.map((m) => (
+          <span key={m} className="font-mono text-xs">{m}</span>
+        ))}
         <span className="text-xs opacity-70">{a.timestamp}</span>
       </div>
       <p className="mt-1 text-sm">{a.message}</p>
-      <p className="mt-0.5 text-xs opacity-70">Value: {a.value}</p>
+      {a.explanation ? (
+        <p className="mt-0.5 text-xs opacity-70">{a.explanation}</p>
+      ) : null}
     </div>
   );
 }
@@ -110,7 +115,7 @@ function CompactSummary({ result }: { result: StructuredAnalysisResult }) {
           </span>
         )}
         {warnCount > 0 && (
-          <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+          <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-900">
             {warnCount} warning
           </span>
         )}
@@ -327,7 +332,7 @@ export function DeviceReadingsAiPanel({ deviceId, base, token, compact }: Props)
         </div>
       </div>
 
-      {err ? <p className="mt-4 text-sm text-amber-300/90">{err}</p> : null}
+      {err ? <p className="mt-4 text-sm text-amber-900/90">{err}</p> : null}
 
       {result ? (
         <>

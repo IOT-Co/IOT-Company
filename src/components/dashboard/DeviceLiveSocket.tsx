@@ -24,7 +24,7 @@ export function DeviceLiveSocket({ deviceId }: { deviceId: number }) {
     >
       <span className="font-semibold text-foreground/80">Device {deviceId}</span>
       {viaPoll ? (
-        <span className="ml-2 rounded-sm bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-200/90">
+        <span className="ml-2 rounded-sm bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-950/90">
           Polling fallback
         </span>
       ) : djangoWsBase() ? (

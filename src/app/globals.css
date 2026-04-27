@@ -1,95 +1,60 @@
 @import "tailwindcss";
 
 /*
-  TESTOGAUGE design tokens — premium industrial dark (default).
-  Light mode: html.light (ThemeToggle).
-  Semantic washes (--surface-muted, --wash-*) replace raw white overlays so
-  tables, hovers, and gradients work in both themes.
+  TESTOGAUGE design tokens — single light theme (dashboard + app chrome).
+  Semantic washes (--surface-muted, --wash-*) for tables, hovers, and charts.
 */
 :root {
-  color-scheme: dark;
-  --background: #0b0f14;
-  --foreground: #e6edf3;
-  --muted: #9da7b3;
-  --muted-foreground: #6b7280;
-  --accent: #3b82f6;
-  --accent-dim: #2563eb;
-  --accent-hover: #60a5fa;
-  --on-accent: #e6edf3;
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-
-  --elevated: #11161c;
-  --surface: #161b22;
-  --surface-hover: #1c232d;
-  --surface-active: #202833;
-
-  --border: #1f2630;
-  --border-strong: #2a3340;
-  --ring: rgba(59, 130, 246, 0.45);
-
-  --shadow-card-value: 0 4px 20px rgba(0, 0, 0, 0.4);
-
-  --chart-grid: rgba(157, 167, 179, 0.11);
-  --chart-tick: #9da7b3;
-  --chart-tick-muted: #6b7280;
-  --chart-tooltip-bg: #161b22;
-  --chart-tooltip-border: #1f2630;
-  --chart-tooltip-label: #9da7b3;
-
-  --marketing-grid-line: rgba(230, 237, 243, 0.045);
-
-  --surface-muted: color-mix(in srgb, var(--foreground) 5%, var(--surface));
-  --surface-highlight: color-mix(in srgb, var(--foreground) 10%, var(--surface));
-  --panel: #12161c;
-  --shadow-panel: 0 24px 64px rgba(0, 0, 0, 0.55);
-  --wash-soft: color-mix(in srgb, var(--foreground) 4%, transparent);
-  --wash-mid: color-mix(in srgb, var(--foreground) 6%, transparent);
-  --progress-track: color-mix(in srgb, var(--foreground) 10%, var(--surface));
-}
-
-html.light {
   color-scheme: light;
-  --background: #eef1f6;
-  --foreground: #0c1016;
-  --muted: #4b5563;
+  --background: #f7faf9;
+  --foreground: #0f172a;
+  --muted: #4b6070;
   --muted-foreground: #64748b;
-  --accent: #2563eb;
-  --accent-dim: #1d4ed8;
-  --accent-hover: #3b82f6;
-  --on-accent: #f8fafc;
+  --accent: #e8511a;
+  --accent-dim: #c4400e;
+  --accent-hover: #ff6b35;
+  --on-accent: #ffffff;
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
 
+  /* Enterprise brand — Testogauge orange */
+  --brand: #e8511a;
+  --brand-dim: #c4400e;
+  --brand-muted: rgba(232, 81, 26, 0.12);
+  --brand-dark: #04342c;
+
   --elevated: #ffffff;
-  --surface: #f8fafc;
-  --surface-hover: #f1f5f9;
-  --surface-active: #e8edf3;
+  --surface: #ffffff;
+  --surface-hover: #f0faf6;
+  --surface-active: #e8f3ee;
 
-  --border: #d8e0ea;
-  --border-strong: #b8c4d4;
-  --ring: rgba(37, 99, 235, 0.35);
+  --border: #d5e0db;
+  --border-strong: #b8c9c0;
+  --ring: rgba(15, 110, 86, 0.35);
 
-  --shadow-card-value: 0 4px 20px rgba(15, 20, 25, 0.06);
+  --shadow-card-value: 0 4px 20px rgba(4, 52, 44, 0.07);
 
-  --chart-grid: rgba(15, 20, 25, 0.08);
-  --chart-tick: #475569;
+  /* Charts: stronger grid/ticks on white cards */
+  --chart-grid: rgba(4, 52, 44, 0.12);
+  --chart-tick: #334155;
   --chart-tick-muted: #64748b;
   --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-border: #d8e0ea;
+  --chart-tooltip-border: #c5d5ce;
   --chart-tooltip-label: #475569;
 
-  --marketing-grid-line: rgba(15, 20, 25, 0.06);
+  --marketing-grid-line: rgba(4, 52, 44, 0.06);
 
   --surface-muted: color-mix(in srgb, var(--foreground) 4%, var(--surface));
-  --surface-highlight: color-mix(in srgb, var(--foreground) 7%, var(--surface));
+  --surface-highlight: color-mix(in srgb, var(--foreground) 6%, var(--surface));
   --panel: var(--elevated);
-  --shadow-panel: 0 24px 48px rgba(15, 20, 25, 0.12);
+  --shadow-panel: 0 24px 48px rgba(4, 52, 44, 0.1);
   --wash-soft: color-mix(in srgb, var(--foreground) 5%, transparent);
   --wash-mid: color-mix(in srgb, var(--foreground) 8%, transparent);
   --progress-track: color-mix(in srgb, var(--foreground) 8%, var(--surface));
+
+  --section-y-comfort: 5rem;
+  --radius-image-card: 1rem;
 }
 
 @theme inline {
@@ -118,8 +83,12 @@ html.light {
   --color-wash-mid: var(--wash-mid);
   --color-progress-track: var(--progress-track);
   --shadow-card: var(--shadow-card-value);
-  --font-sans: var(--font-manrope);
-  --font-display: var(--font-syne);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-inter);
+  --color-brand: var(--brand);
+  --color-brand-dim: var(--brand-dim);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-dark: var(--brand-dark);
 }
 
 @layer components {
@@ -206,6 +175,29 @@ html.light {
 
   .animate-slideUp {
     animation: slideUp 0.4s ease-out forwards;
+  }
+
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+
+  @keyframes data-flow {
+    0% { stroke-dashoffset: 100; }
+    100% { stroke-dashoffset: 0; }
+  }
+
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .animate-marquee {
+    animation: marquee 30s linear infinite;
+  }
+
+  .animate-pulse-ring {
+    animation: pulse-ring 2s ease-out infinite;
   }
 }
 

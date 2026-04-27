@@ -16,7 +16,7 @@ const severityStyles: Record<AlertSeverity, { bar: string; label: string }> = {
   },
   warning: {
     bar: "bg-amber-500/80",
-    label: "text-amber-200/90",
+    label: "text-amber-900/90",
   },
   critical: {
     bar: "bg-red-500/85",

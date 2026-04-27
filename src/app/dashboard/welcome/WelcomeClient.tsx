@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardPageIntro } from "@/components/marketing/DashboardPageIntro";
 import { Button } from "@/components/ui/Button";
 import {
   fetchOnboardingStatus,
@@ -16,6 +17,7 @@ import {
   Radio,
   SlidersHorizontal,
 } from "lucide-react";
+import { IOT_IMAGES } from "@/lib/marketing-iot-images";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -81,16 +83,13 @@ export function WelcomeClient() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
       >
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
-          Welcome
-        </p>
-        <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground">
-          {isNew ? "Your workspace is ready" : "Get productive with TESTOGAUGE"}
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted">
-          Follow the steps below to connect instrumentation, validate telemetry, and configure
-          alerting. You can load sample data instantly if hardware is not on site yet.
-        </p>
+        <DashboardPageIntro
+          eyebrow="Welcome"
+          imageSrc={IOT_IMAGES.dataCenterThumb}
+          imageAlt="Data center and telemetry pipelines"
+          title={isNew ? "Your workspace is ready" : "Get productive with TESTOGAUGE"}
+          description="Follow the steps below to connect instrumentation, validate telemetry, and configure alerting. You can load sample data instantly if hardware is not on site yet."
+        />
       </motion.div>
 
       <div className="mt-10 rounded-xl border border-border/80 bg-surface/25 p-6">
@@ -128,7 +127,7 @@ export function WelcomeClient() {
                   {i + 1}. {step.label}
                 </p>
                 {done ? (
-                  <p className="text-xs text-emerald-400/90">Completed</p>
+                  <p className="text-xs text-emerald-800">Completed</p>
                 ) : (
                   <Link
                     href={step.href}

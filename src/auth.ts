@@ -29,6 +29,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const base = djangoServerBase();
         if (base) {
+          let djangoUnreachable = false;
           try {
             const res = await fetch(`${base}/api/auth/login/`, {
               method: "POST",
@@ -77,17 +78,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 snippet.slice(0, 200),
               );
             }
+            return null;
           } catch (e) {
+            djangoUnreachable = true;
             if (process.env.NODE_ENV === "development") {
-              console.error(
-                "[auth] Cannot reach Django API at",
+              console.warn(
+                "[auth] Django unreachable at",
                 base,
-                "— start the backend (see README). Error:",
-                e,
+                "— falling back to Prisma. Error:",
+                (e as Error).message,
               );
             }
           }
-          return null;
+          if (!djangoUnreachable) return null;
         }
 
         try {

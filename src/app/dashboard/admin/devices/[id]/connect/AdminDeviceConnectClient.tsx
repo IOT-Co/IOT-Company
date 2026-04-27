@@ -253,7 +253,7 @@ export function AdminDeviceConnectClient() {
         </div>
         {keyReveal ? (
           <div className="rounded-sm border border-amber-500/40 bg-amber-500/10 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-200/90">
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-900/90">
               Save this key now
             </p>
             <pre className="mt-2 break-all font-mono text-sm text-foreground">{keyReveal}</pre>

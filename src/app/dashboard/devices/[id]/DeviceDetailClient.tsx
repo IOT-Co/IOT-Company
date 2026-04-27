@@ -197,7 +197,7 @@ export function DeviceDetailClient({ deviceId }: { deviceId: number }) {
       device.onboarding_state !== "active" &&
       device.onboarding_state !== "retired" ? (
         <section className="rounded-xl border border-amber-500/25 bg-amber-500/5 px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-200/90">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-900/90">
             Provisioning
           </p>
           <p className="mt-2 text-sm text-foreground">
@@ -445,7 +445,7 @@ export function DeviceDetailClient({ deviceId }: { deviceId: number }) {
             </div>
           ) : null}
           {rotateErr ? (
-            <p className="mt-3 text-sm text-red-400/90">{rotateErr}</p>
+            <p className="mt-3 text-sm text-red-700">{rotateErr}</p>
           ) : null}
           <Button
             type="button"

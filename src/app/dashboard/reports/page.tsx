@@ -1,3 +1,5 @@
+import { DashboardPageIntro } from "@/components/marketing/DashboardPageIntro";
+import { IOT_IMAGES } from "@/lib/marketing-iot-images";
 import { ReportCatalogClient } from "./ReportCatalogClient";
 import { ReportsApiProvider } from "./ReportsApiContext";
 import { ReportsHubClient } from "./ReportsHubClient";
@@ -13,10 +15,14 @@ export const metadata: Metadata = {
 export default function DashboardReportsPage() {
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-        Reports & analysis
-      </h1>
-      <ReportsIntroClient />
+      <DashboardPageIntro
+        imageSrc={IOT_IMAGES.blueprintStructure}
+        imageAlt="Engineering documentation and structural drawings"
+        title="Reports & analysis"
+        description="Queue jobs, track delivery, and export deliverables from one hub."
+      >
+        <ReportsIntroClient />
+      </DashboardPageIntro>
       <ReportsApiProvider>
         <ReportsHubClient />
         <h2 className="mt-16 font-display text-xl font-semibold text-foreground">

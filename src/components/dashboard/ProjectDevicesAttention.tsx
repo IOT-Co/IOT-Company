@@ -38,7 +38,7 @@ export function ProjectDevicesAttention({ projectId }: { projectId: string }) {
   if (!live || needs < 1) return null;
 
   return (
-    <div className="mb-6 rounded-lg border border-amber-500/25 bg-amber-500/[0.06] px-4 py-3 text-sm text-amber-100/90">
+    <div className="mb-6 rounded-lg border border-amber-500/25 bg-amber-500/[0.06] px-4 py-3 text-sm text-amber-950/90">
       {needs} device(s) in this program need attention (connectivity or power).{" "}
       <Link
         href={`/dashboard/devices?project=${encodeURIComponent(projectId)}`}

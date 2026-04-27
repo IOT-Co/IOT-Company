@@ -15,7 +15,7 @@ const PRESET_METHODS = [
 ] as const;
 
 const STATUS_STYLES: Record<DeviceCommand["status"], string> = {
-  pending: "bg-amber-500/15 text-amber-300",
+  pending: "bg-amber-500/15 text-amber-900",
   sent: "bg-blue-500/15 text-blue-300",
   acknowledged: "bg-blue-500/20 text-blue-200",
   completed: "bg-emerald-500/15 text-emerald-300",
@@ -182,11 +182,11 @@ export function DeviceCommandPanel({ deviceId }: { deviceId: number }) {
               }}
             />
             {paramsErr ? (
-              <p className="mt-1 text-xs text-red-400/90">{paramsErr}</p>
+              <p className="mt-1 text-xs text-red-700">{paramsErr}</p>
             ) : null}
           </div>
           {sendErr ? (
-            <p className="text-xs text-red-400/90">{sendErr}</p>
+            <p className="text-xs text-red-700">{sendErr}</p>
           ) : null}
           <button
             type="button"

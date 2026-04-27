@@ -45,6 +45,7 @@ export function RetentionPolicyClient() {
   const [selectedDt, setSelectedDt] = useState<string>("");
   const [retentionDays, setRetentionDays] = useState(365);
   const [formError, setFormError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
@@ -104,15 +105,22 @@ export function RetentionPolicyClient() {
   }
 
   async function deletePolicy(id: number) {
+    if (!base || !token) return;
     if (!confirm("Delete this retention policy?")) return;
+    setDeleteError(null);
     try {
-      await fetch(`${base}/api/retention-policies/${id}/`, {
+      const res = await fetch(`${base}/api/retention-policies/${id}/`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token ?? ""}` },
+        headers: { Authorization: `Bearer ${token}` },
       });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setDeleteError(formatApiError(data));
+        return;
+      }
       refetch();
     } catch {
-      // Network error — policy may not have been deleted; list will refresh on next load.
+      setDeleteError("Network error. Could not delete policy.");
     }
   }
 
@@ -166,7 +174,7 @@ export function RetentionPolicyClient() {
                   className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
                 />
               </div>
-              {formError ? <p className="text-sm text-red-400/90">{formError}</p> : null}
+              {formError ? <p className="text-sm text-red-700">{formError}</p> : null}
               <div className="flex justify-end gap-2 pt-2">
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
                 <Button type="submit" variant="primary" disabled={pending}>{pending ? "Saving…" : "Add"}</Button>
@@ -176,6 +184,7 @@ export function RetentionPolicyClient() {
         </div>
       ) : null}
 
+      {deleteError ? <p className="mt-4 text-sm text-red-700">{deleteError}</p> : null}
       {failed || policies === null ? (
         <p className="mt-6 text-sm text-muted">{failed ? "Could not load retention policies." : "Loading…"}</p>
       ) : policies.length === 0 ? (
@@ -205,7 +214,7 @@ export function RetentionPolicyClient() {
                     <td className="px-4 py-3">
                       <button
                         type="button"
-                        className="text-xs font-medium text-red-400/90 hover:text-red-300"
+                        className="text-xs font-medium text-red-700 hover:text-red-600"
                         onClick={() => void deletePolicy(p.id)}
                       >
                         Delete

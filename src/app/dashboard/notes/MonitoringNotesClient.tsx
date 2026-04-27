@@ -271,7 +271,7 @@ export function MonitoringNotesClient() {
               />
             </div>
             {formErr ? (
-              <p className="text-sm text-amber-500/90">{formErr}</p>
+              <p className="text-sm text-amber-900/90">{formErr}</p>
             ) : null}
             <Button type="submit" variant="primary" disabled={pending}>
               {pending ? "Saving…" : "Add note"}

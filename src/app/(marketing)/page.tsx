@@ -1,25 +1,12 @@
-import { BrandStatement } from "@/components/sections/BrandStatement";
-import { CustomizabilitySection } from "@/components/sections/CustomizabilitySection";
-import { FeaturedProducts } from "@/components/sections/FeaturedProducts";
-import { FinalCta } from "@/components/sections/FinalCta";
-import { Hero } from "@/components/sections/Hero";
-import { SolutionsPreview } from "@/components/sections/SolutionsPreview";
-import { TechnologyPreview } from "@/components/sections/TechnologyPreview";
-import { TrustMetrics } from "@/components/sections/TrustMetrics";
-import { UnifiedPlatformSection } from "@/components/sections/UnifiedPlatformSection";
+import { B2BMarketingHome } from "@/components/b2b-marketing/B2BMarketingHome";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Industrial monitoring & instrumentation",
+  description:
+    "Testogauge delivers monitoring instruments, connectivity, and software for dams, tunnels, mines, energy, and transport infrastructure worldwide.",
+};
 
 export default function Home() {
-  return (
-    <>
-      <Hero />
-      <BrandStatement />
-      <FeaturedProducts />
-      <UnifiedPlatformSection />
-      <SolutionsPreview />
-      <CustomizabilitySection />
-      <TechnologyPreview />
-      <TrustMetrics />
-      <FinalCta />
-    </>
-  );
+  return <B2BMarketingHome />;
 }

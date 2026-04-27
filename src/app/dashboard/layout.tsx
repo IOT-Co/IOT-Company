@@ -21,13 +21,13 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="flex min-h-[100dvh] flex-1 flex-col bg-background md:flex-row">
+    <div className="flex min-h-[100dvh] flex-1 flex-col bg-[#e4ede8] md:flex-row">
       <DashboardSidebar />
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col" style={{ background: "#f4f8f6" }}>
         <DashboardTopBar />
         <DashboardShellClient>
-          <div className="flex-1 overflow-auto px-4 py-6 sm:px-6 lg:px-8">
-            {children}
+          <div className="flex-1 overflow-auto px-4 py-7 sm:px-6 sm:py-8 lg:px-8 lg:py-8">
+            <div className="mx-auto w-full max-w-7xl">{children}</div>
           </div>
         </DashboardShellClient>
       </div>

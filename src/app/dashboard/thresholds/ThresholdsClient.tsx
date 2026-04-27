@@ -44,6 +44,7 @@ export function ThresholdsClient() {
   const [nonce, setNonce] = useState(0);
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [measurementKey, setMeasurementKey] = useState("pressure_kpa");
   const [operator, setOperator] = useState("gt");
@@ -123,14 +124,20 @@ export function ThresholdsClient() {
   async function removeRule(id: number) {
     if (!base || !token) return;
     if (!confirm("Delete this threshold rule?")) return;
+    setDeleteError(null);
     try {
       const res = await fetch(`${base}/api/thresholds/${id}/`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (res.ok) refetch();
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setDeleteError(formatApiError(data));
+        return;
+      }
+      refetch();
     } catch {
-      // Network error — rule may not have been deleted; list will refresh on next load.
+      setDeleteError("Network error. Could not delete rule.");
     }
   }
 
@@ -259,7 +266,7 @@ export function ThresholdsClient() {
                 <p className="mt-1 text-xs text-muted">Suppress duplicate alerts within this window (default 900 = 15 min).</p>
               </div>
               {formError ? (
-                <p className="text-sm text-red-400/90">{formError}</p>
+                <p className="text-sm text-red-700">{formError}</p>
               ) : null}
               <div className="flex justify-end gap-2 pt-2">
                 <Button
@@ -278,6 +285,7 @@ export function ThresholdsClient() {
         </div>
       ) : null}
 
+      {deleteError ? <p className="mt-4 text-sm text-red-700">{deleteError}</p> : null}
       <div className="mt-10 overflow-x-auto rounded-sm border border-border">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead>
@@ -365,7 +373,7 @@ export function ThresholdsClient() {
                     <td className="px-4 py-3">
                       <button
                         type="button"
-                        className="text-xs font-medium text-red-400/90 hover:text-red-300"
+                        className="text-xs font-medium text-red-700 hover:text-red-600"
                         onClick={() => removeRule(r.id)}
                       >
                         Delete

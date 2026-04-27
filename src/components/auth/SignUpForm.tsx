@@ -111,7 +111,7 @@ export function SignUpForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-6 space-y-3"
+      className="mt-7 space-y-3.5"
       aria-busy={pending}
     >
       <div className="grid gap-3 sm:grid-cols-2">
@@ -225,34 +225,44 @@ export function SignUpForm() {
             <div
               key={i}
               className={`h-1 min-w-[14px] flex-1 rounded-full transition-colors duration-200 ${
-                i < strengthScore ? "bg-accent" : "bg-progress-track"
+                i < strengthScore ? "bg-[#0f6e56]" : "bg-[#04342c]/12"
               }`}
             />
           ))}
         </div>
         <p
           id={strengthLiveId}
-          className="text-[11px] text-muted-foreground"
+          className="text-[11px] text-[#04342c]/50"
           aria-live="polite"
         >
           8+ chars · {strengthText}
         </p>
       </div>
       {error ? (
-        <p className="text-sm text-red-400/90" role="alert">
+        <p
+          className="rounded-xl border border-red-200/90 bg-red-50/95 px-3.5 py-2.5 text-sm text-red-800 shadow-sm"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
-      <Button type="submit" variant="primary" disabled={pending} className="w-full min-w-0">
-        {pending ? (
-          <span className="inline-flex items-center justify-center gap-2">
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
-            Creating account…
-          </span>
-        ) : (
-          "Create account"
-        )}
-      </Button>
+      <div className="!mt-5 border-t border-[#04342c]/[0.06] pt-5">
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={pending}
+          className="w-full min-w-0 !border-0 !bg-[#04342c] !text-white !shadow-[0_4px_16px_-2px_rgba(4,52,44,0.35)] hover:!bg-[#0f6e56] hover:!shadow-[0_6px_22px_-2px_rgba(4,52,44,0.38)]"
+        >
+          {pending ? (
+            <span className="inline-flex items-center justify-center gap-2">
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
+              Creating account…
+            </span>
+          ) : (
+            "Create account"
+          )}
+        </Button>
+      </div>
     </form>
   );
 }

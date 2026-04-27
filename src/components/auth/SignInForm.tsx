@@ -87,37 +87,37 @@ export function SignInForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-8 space-y-5"
+      className="mt-7 space-y-5"
       aria-busy={pending}
     >
       {isDemoMode && searchParams.get("demo") === "1" ? (
-        <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100/90">
+        <p className="rounded-xl border border-amber-300/45 bg-amber-50/95 px-3.5 py-2.5 text-xs leading-snug text-amber-950/88 shadow-sm">
           Sales demo: use password <span className="font-mono">demo12345</span> with the
           prefilled account.
         </p>
       ) : null}
       {isDemoMode && djangoPublicUrl ? (
-        <div className="tg-card px-4 py-3 text-xs leading-relaxed text-muted">
-          <p className="font-medium text-foreground">Demo accounts</p>
-          <ul className="mt-2 list-inside list-disc space-y-0.5 text-muted-foreground">
+        <div className="rounded-xl border border-[#04342c]/10 bg-gradient-to-br from-[#f0faf6] to-[#e1f5ee]/90 px-4 py-3.5 text-xs leading-relaxed text-[#04342c]/72 shadow-sm">
+          <p className="font-semibold text-[#04342c]">Demo accounts</p>
+          <ul className="mt-2 list-inside list-disc space-y-0.5 text-[#04342c]/65">
             <li>
-              <span className="font-mono text-foreground">
+              <span className="font-mono text-[#04342c]">
                 owner@testogauge.local
               </span>{" "}
-              / <span className="font-mono text-foreground">demo12345</span>
+              / <span className="font-mono text-[#04342c]">demo12345</span>
             </li>
             <li>
-              <span className="font-mono text-foreground">
+              <span className="font-mono text-[#04342c]">
                 engineer@testogauge.local
               </span>{" "}
-              / <span className="font-mono text-foreground">demo12345</span>
+              / <span className="font-mono text-[#04342c]">demo12345</span>
             </li>
           </ul>
         </div>
       ) : !isDemoMode && !djangoPublicUrl ? (
-        <p className="text-xs leading-relaxed text-muted">
+        <p className="text-xs leading-relaxed text-[#04342c]/55">
           Sign in with an account you created on{" "}
-          <Link href="/sign-up" className="text-accent hover:text-foreground">
+          <Link href="/sign-up" className="font-medium text-[#0f6e56] hover:text-[#04342c] hover:underline">
             Sign up
           </Link>
           .
@@ -153,28 +153,36 @@ export function SignInForm() {
         disabled={pending}
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-[#04342c]/70">
           <input
             type="checkbox"
             checked={remember}
             onChange={(e) => setRemember(e.target.checked)}
-            className="h-4 w-4 rounded border-border bg-background text-accent focus:ring-accent/40"
+            className="h-4 w-4 rounded border-[#04342c]/20 text-[#0f6e56] focus:ring-[#5dcaa5]/40"
           />
           Remember me
         </label>
         <Link
           href="/forgot-password"
-          className="text-sm font-medium text-accent hover:text-foreground"
+          className="text-sm font-semibold text-[#0f6e56] hover:text-[#04342c] hover:underline"
         >
           Forgot password
         </Link>
       </div>
       {error ? (
-        <p className="text-sm text-red-400/90" role="alert">
+        <p
+          className="rounded-xl border border-red-200/90 bg-red-50/95 px-3.5 py-2.5 text-sm text-red-800 shadow-sm"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
-      <Button type="submit" variant="primary" disabled={pending} className="w-full min-w-0">
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={pending}
+        className="w-full min-w-0 !border-0 !bg-[#04342c] !text-white !shadow-[0_4px_16px_-2px_rgba(4,52,44,0.35)] hover:!bg-[#0f6e56] hover:!shadow-[0_6px_22px_-2px_rgba(4,52,44,0.38)]"
+      >
         {pending ? (
           <span className="inline-flex items-center justify-center gap-2">
             <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />

@@ -196,7 +196,7 @@ function OverviewFetchedCharts({
           <LiveSensorChart
             kind={kind}
             deviceId={deviceId}
-            height={140}
+            height={185}
             showRangeSelector
             seriesDescriptor={{
               measurement_key: series.measurement_key,
