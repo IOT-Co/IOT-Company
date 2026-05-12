@@ -7,11 +7,11 @@ import { useMemo, useState, type FormEvent } from "react";
 
 const MESSAGE_PREFILL: Record<string, string> = {
   quote:
-    "I am interested in receiving a quote for TESTOGAUGE monitoring (software and/or instrumentation). Please follow up at your convenience.\n\nProject / scope:\n",
+    "I am interested in receiving a quote for EnviroWatch monitoring (devices and/or software). Please follow up at your convenience.\n\nBusiness type / scope:\n",
   "password-reset":
-    "I need help with my TESTOGAUGE account password. My sign-in email is:\n\n",
+    "I need help with my EnviroWatch account password. My sign-in email is:\n\n",
   support:
-    "I need support with TESTOGAUGE. Summary of the issue:\n\n",
+    "I need support with EnviroWatch. Summary of the issue:\n\n",
 };
 
 export function ContactForm() {

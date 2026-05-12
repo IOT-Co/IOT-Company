@@ -55,7 +55,7 @@ export function BillingStripeCta() {
       <p className="mt-2 text-sm text-muted">
         Manage your subscription, update payment methods, and download invoices.
       </p>
-      {error ? <p className="mt-2 text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
       <Button
         type="button"
         variant="primary"

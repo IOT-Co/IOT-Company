@@ -1,57 +1,77 @@
 @import "tailwindcss";
 
 /*
-  TESTOGAUGE design tokens — single light theme (dashboard + app chrome).
+  EnviroWatch design tokens — single light theme (dashboard + app chrome).
   Semantic washes (--surface-muted, --wash-*) for tables, hovers, and charts.
 */
 :root {
   color-scheme: light;
-  --background: #f7faf9;
+  --background: #f8fafc;
   --foreground: #0f172a;
-  --muted: #4b6070;
+  --muted: #475569;
   --muted-foreground: #64748b;
-  --accent: #e8511a;
-  --accent-dim: #c4400e;
-  --accent-hover: #ff6b35;
+  --accent: #2563eb;
+  --accent-dim: #1d4ed8;
+  --accent-hover: #3b82f6;
   --on-accent: #ffffff;
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
+  --info: #0284c7;
 
-  /* Enterprise brand — Testogauge orange */
-  --brand: #e8511a;
-  --brand-dim: #c4400e;
-  --brand-muted: rgba(232, 81, 26, 0.12);
-  --brand-dark: #04342c;
+  /* Enterprise brand — EnviroWatch blue */
+  --brand: #2563eb;
+  --brand-dim: #1d4ed8;
+  --brand-muted: rgba(37, 99, 235, 0.10);
+  --brand-dark: #0f172a;
+  --brand-light: #60a5fa;
+  --brand-wash: #dbeafe;
 
   --elevated: #ffffff;
   --surface: #ffffff;
-  --surface-hover: #f0faf6;
-  --surface-active: #e8f3ee;
+  --surface-hover: #f0f6ff;
+  --surface-active: #eff6ff;
+  --surface-2: #f8fafc;
 
-  --border: #d5e0db;
-  --border-strong: #b8c9c0;
-  --ring: rgba(15, 110, 86, 0.35);
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-subtle: #f1f5f9;
+  --ring: rgba(37, 99, 235, 0.35);
 
-  --shadow-card-value: 0 4px 20px rgba(4, 52, 44, 0.07);
+  /* Shadows — layered for depth */
+  --shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-card-value: 0 2px 12px rgba(15, 23, 42, 0.06), 0 1px 4px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 8px 32px rgba(15, 23, 42, 0.10), 0 3px 10px rgba(15, 23, 42, 0.06);
+  --shadow-xl: 0 16px 48px rgba(15, 23, 42, 0.12), 0 6px 16px rgba(15, 23, 42, 0.07);
+  --shadow-panel: 0 24px 64px rgba(15, 23, 42, 0.10), 0 8px 20px rgba(15, 23, 42, 0.06);
+  --shadow-float: 0 32px 80px rgba(15, 23, 42, 0.14);
 
-  /* Charts: stronger grid/ticks on white cards */
-  --chart-grid: rgba(4, 52, 44, 0.12);
+  /* Charts */
+  --chart-grid: rgba(15, 23, 42, 0.08);
   --chart-tick: #334155;
   --chart-tick-muted: #64748b;
   --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-border: #c5d5ce;
+  --chart-tooltip-border: #e2e8f0;
   --chart-tooltip-label: #475569;
 
-  --marketing-grid-line: rgba(4, 52, 44, 0.06);
+  --marketing-grid-line: rgba(15, 23, 42, 0.06);
 
-  --surface-muted: color-mix(in srgb, var(--foreground) 4%, var(--surface));
+  --surface-muted: color-mix(in srgb, var(--foreground) 3.5%, var(--surface));
   --surface-highlight: color-mix(in srgb, var(--foreground) 6%, var(--surface));
   --panel: var(--elevated);
-  --shadow-panel: 0 24px 48px rgba(4, 52, 44, 0.1);
-  --wash-soft: color-mix(in srgb, var(--foreground) 5%, transparent);
-  --wash-mid: color-mix(in srgb, var(--foreground) 8%, transparent);
-  --progress-track: color-mix(in srgb, var(--foreground) 8%, var(--surface));
+  --wash-soft: color-mix(in srgb, var(--foreground) 4%, transparent);
+  --wash-mid: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --progress-track: color-mix(in srgb, var(--foreground) 7%, var(--surface));
+
+  /* Radius scale */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
 
   --section-y-comfort: 5rem;
   --radius-image-card: 1rem;
@@ -69,12 +89,15 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-info: var(--info);
   --color-elevated: var(--elevated);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-surface-hover: var(--surface-hover);
   --color-surface-active: var(--surface-active);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-border-subtle: var(--border-subtle);
   --color-ring: var(--ring);
   --color-surface-muted: var(--surface-muted);
   --color-surface-highlight: var(--surface-highlight);
@@ -82,87 +105,132 @@
   --color-wash-soft: var(--wash-soft);
   --color-wash-mid: var(--wash-mid);
   --color-progress-track: var(--progress-track);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
   --shadow-card: var(--shadow-card-value);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-panel: var(--shadow-panel);
+  --shadow-float: var(--shadow-float);
   --font-sans: var(--font-inter);
   --font-display: var(--font-inter);
   --color-brand: var(--brand);
   --color-brand-dim: var(--brand-dim);
   --color-brand-muted: var(--brand-muted);
   --color-brand-dark: var(--brand-dark);
+  --color-brand-light: var(--brand-light);
+  --color-brand-wash: var(--brand-wash);
 }
 
 @layer components {
-  /** Cards, panels — rounded-2xl, depth, smooth hover */
+  /* Cards, panels — rounded-xl, layered shadow, smooth hover */
   .tg-card {
-    border-radius: 1rem;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border);
     background: var(--surface);
     box-shadow: var(--shadow-card-value);
     transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease,
-      box-shadow 0.25s ease;
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      box-shadow 0.22s ease,
+      transform 0.18s ease;
   }
 
   .tg-card--interactive:hover {
     border-color: var(--border-strong);
     background: var(--surface-hover);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
   }
 
   .tg-card--interactive:active {
     background: var(--surface-active);
+    transform: translateY(0);
   }
 
   .shadow-panel {
     box-shadow: var(--shadow-panel);
   }
+
+  /* Pill / badge base */
+  .ew-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: var(--radius-full);
+    padding: 0.2rem 0.6rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  /* Focus ring utility */
+  .ew-focus-ring:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Divider with gradient fade */
+  .ew-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+  }
+
+  /* Gradient accent line — used at top of panels */
+  .ew-accent-line {
+    height: 2px;
+    width: 100%;
+    background: linear-gradient(to right, #0f172a, #2563eb, #60a5fa);
+  }
+
+  /* Interactive table row */
+  .ew-table-row {
+    transition: background-color 0.12s ease;
+  }
+  .ew-table-row:hover {
+    background: var(--surface-muted);
+  }
 }
 
 @layer utilities {
   @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   @keyframes slideInLeft {
-    from {
-      opacity: 0;
-      transform: translateX(-12px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
   }
 
   @keyframes slideInRight {
-    from {
-      opacity: 0;
-      transform: translateX(12px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
+    from { opacity: 0; transform: translateX(12px); }
+    to { opacity: 1; transform: translateX(0); }
   }
 
   @keyframes slideUp {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
   }
 
   .animate-fadeIn {
-    animation: fadeIn 0.5s ease-out forwards;
+    animation: fadeIn 0.45s ease-out forwards;
+  }
+
+  .animate-fadeInUp {
+    animation: fadeInUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
   .animate-slideInLeft {
@@ -175,6 +243,10 @@
 
   .animate-slideUp {
     animation: slideUp 0.4s ease-out forwards;
+  }
+
+  .animate-scaleIn {
+    animation: scaleIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
   @keyframes pulse-ring {
@@ -192,12 +264,23 @@
     100% { transform: translateX(-50%); }
   }
 
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
   .animate-marquee {
     animation: marquee 30s linear infinite;
   }
 
   .animate-pulse-ring {
     animation: pulse-ring 2s ease-out infinite;
+  }
+
+  .animate-shimmer {
+    background: linear-gradient(90deg, var(--surface-muted) 25%, var(--surface-hover) 50%, var(--surface-muted) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
   }
 }
 
@@ -220,10 +303,28 @@ body {
   transition:
     background-color 0.22s ease,
     color 0.18s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Improved scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
   color: var(--foreground);
 }
 
@@ -234,5 +335,5 @@ body {
 
 /* Subtle grain — keep low so it does not fight readability */
 .tg-noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
 }

@@ -10,9 +10,9 @@ export function PricingModelLayers() {
             A hybrid platform, priced like infrastructure
           </h2>
           <p className="mt-5 text-base leading-relaxed text-muted sm:text-lg">
-            TESTOGAUGE combines field instrumentation, deployment, real-time
-            monitoring, alert workflows, and engineering visibility into one
-            scalable monitoring platform.
+            EnviroWatch combines environmental sensors, platform software,
+            alert workflows, and compliance reporting into one scalable
+            monitoring solution for commercial spaces.
           </p>
         </FadeInView>
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

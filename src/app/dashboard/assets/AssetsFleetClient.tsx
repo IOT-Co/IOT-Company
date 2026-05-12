@@ -1,14 +1,16 @@
 "use client";
 
-import { CreateAssetDialog } from "@/components/dashboard/ProvisioningDialogs";
+import {
+  CreateAssetDialog,
+  DeleteConfirmDialog,
+} from "@/components/dashboard/ProvisioningDialogs";
 import { AssetStatusCard } from "@/components/dashboard/AssetStatusCard";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { apiAssetToIoT, type ApiAssetRow } from "@/lib/api/fleet";
-import { fetchAnomalies } from "@/lib/api/aiMonitoring";
 import { djangoApiBase, type Paginated } from "@/lib/api/django";
 import type { IoTAsset } from "@/lib/iot/types";
-import { FolderKanban } from "lucide-react";
+import { FolderKanban, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
@@ -26,11 +28,9 @@ function AssetsFleetLive({
 }) {
   const [rows, setRows] = useState<IoTAsset[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [anomalyByAsset, setAnomalyByAsset] = useState<Record<string, number>>(
-    {},
-  );
   const [refreshNonce, setRefreshNonce] = useState(0);
   const [createOpen, setCreateOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<IoTAsset | null>(null);
 
   const refetch = useCallback(() => {
     setRefreshNonce((n) => n + 1);
@@ -39,7 +39,7 @@ function AssetsFleetLive({
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [pr, ar, anomalies] = await Promise.all([
+      const [pr, ar] = await Promise.all([
         fetch(`${base}/api/projects/`, {
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
@@ -48,7 +48,6 @@ function AssetsFleetLive({
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
         }),
-        fetchAnomalies(base, token, { page_size: "400", status: "open" }),
       ]);
       if (cancelled) return;
       if (!pr.ok || !ar.ok) {
@@ -65,13 +64,6 @@ function AssetsFleetLive({
       const mapped = (assets.results ?? []).map((a) =>
         apiAssetToIoT(a, nameMap),
       );
-      const byAsset: Record<string, number> = {};
-      for (const e of anomalies) {
-        if (e.asset == null) continue;
-        const k = String(e.asset);
-        byAsset[k] = (byAsset[k] ?? 0) + 1;
-      }
-      setAnomalyByAsset(byAsset);
       setFailed(false);
       setRows(mapped);
     })();
@@ -172,13 +164,42 @@ function AssetsFleetLive({
       ) : null}
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((a) => (
-          <AssetStatusCard
-            key={a.id}
-            asset={a}
-            openAnomalyCount={anomalyByAsset[a.id] ?? 0}
-          />
+          <div key={a.id} className="group relative">
+            <AssetStatusCard
+              asset={a}
+              openAnomalyCount={0}
+            />
+            {canMutate && (
+              <button
+                type="button"
+                title="Delete asset"
+                onClick={() => setDeleteTarget(a)}
+                className="absolute top-4 right-4 flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-red-500/10 hover:text-red-500 transition-all"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            )}
+          </div>
         ))}
       </div>
+
+      <DeleteConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(v) => { if (!v) setDeleteTarget(null); }}
+        title={`Delete "${deleteTarget?.name ?? "asset"}"`}
+        description="This will permanently delete the asset. Devices linked to this asset will be unlinked. This action cannot be undone."
+        onConfirm={async () => {
+          const res = await fetch(`${base}/api/assets/${deleteTarget!.id}/`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!res.ok && res.status !== 204) {
+            const d = await res.json().catch(() => ({}));
+            throw new Error(d.detail ?? `Error ${res.status}`);
+          }
+          refetch();
+        }}
+      />
     </>
   );
 }

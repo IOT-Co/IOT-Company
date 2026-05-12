@@ -25,35 +25,37 @@ export function EmptyState({
   secondaryLabel,
 }: Props) {
   return (
-    <div className="rounded-xl border border-border/80 bg-surface/30 px-8 py-14 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface-muted/50 px-8 py-16 text-center">
       {Icon ? (
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/25 bg-accent/10">
-          <Icon className="h-7 w-7 text-accent" aria-hidden />
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#dbeafe] to-[#bfdbfe] shadow-sm ring-1 ring-[#60a5fa]/30">
+          <Icon className="h-7 w-7 text-[#2563eb]" aria-hidden />
         </div>
       ) : null}
-      <h2 className="mt-6 font-display text-xl font-semibold tracking-tight text-foreground">
+      <h2 className="mt-5 font-display text-[1.125rem] font-semibold tracking-tight text-foreground">
         {title}
       </h2>
-      <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
+      <p className="mx-auto mt-2.5 max-w-sm text-[13.5px] leading-relaxed text-muted">
         {description}
       </p>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        {primaryHref && primaryLabel ? (
-          <Button href={primaryHref} variant="primary">
-            {primaryLabel}
-          </Button>
-        ) : null}
-        {onPrimary && primaryLabel ? (
-          <Button type="button" variant="primary" onClick={onPrimary}>
-            {primaryLabel}
-          </Button>
-        ) : null}
-        {secondaryHref && secondaryLabel ? (
-          <Button href={secondaryHref} variant="outline">
-            {secondaryLabel}
-          </Button>
-        ) : null}
-      </div>
+      {(primaryHref || onPrimary || secondaryHref) && (
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          {primaryHref && primaryLabel ? (
+            <Button href={primaryHref} variant="primary">
+              {primaryLabel}
+            </Button>
+          ) : null}
+          {onPrimary && primaryLabel ? (
+            <Button type="button" variant="primary" onClick={onPrimary}>
+              {primaryLabel}
+            </Button>
+          ) : null}
+          {secondaryHref && secondaryLabel ? (
+            <Button href={secondaryHref} variant="outline">
+              {secondaryLabel}
+            </Button>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

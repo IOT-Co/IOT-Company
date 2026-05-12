@@ -1,11 +1,5 @@
 "use client";
 
-import {
-  generateAiOpenAiSummary,
-  generateMonitoringSummary,
-  postReportDraftAi,
-} from "@/lib/api/aiMonitoring";
-import type { AiReportDraftResponse } from "@/lib/types/aiMonitoring";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -74,28 +68,11 @@ export function ReportsHubClient() {
       end: end.toISOString().slice(0, 10),
     };
   }, []);
-  const [sumStart, setSumStart] = useState(range.start);
-  const [sumEnd, setSumEnd] = useState(range.end);
-  const [lastAiSummary, setLastAiSummary] = useState<string | null>(null);
-  const [lastOpenAiSummary, setLastOpenAiSummary] = useState<string | null>(null);
-  const [reportAiDraft, setReportAiDraft] = useState<
-    Pick<
-      AiReportDraftResponse,
-      | "executive_summary"
-      | "notable_observations"
-      | "alerts_and_deviations"
-      | "operational_concerns"
-      | "recommended_follow_up"
-    > | null
-  >(null);
-  const [draftModel, setDraftModel] = useState<string | null>(null);
-  const [usePremiumDraft, setUsePremiumDraft] = useState(false);
   const [reportType, setReportType] = useState("monitoring_summary");
   const [repDateFrom, setRepDateFrom] = useState(range.start);
   const [repDateTo, setRepDateTo] = useState(range.end);
   const [assetId, setAssetId] = useState("");
   const [deviceId, setDeviceId] = useState("");
-  const [includeAiInPdf, setIncludeAiInPdf] = useState(false);
   const [assets, setAssets] = useState<{ id: number; name: string }[]>([]);
   const [devices, setDevices] = useState<{ id: number; serial_number: string }[]>(
     [],
@@ -210,19 +187,9 @@ export function ReportsHubClient() {
       const parameters: Record<string, unknown> = {
         date_from: `${repDateFrom}T00:00:00Z`,
         date_to: `${repDateTo}T23:59:59Z`,
-        include_ai_summary: includeAiInPdf,
       };
       if (assetId) parameters.asset_id = Number(assetId);
       if (deviceId) parameters.device_id = Number(deviceId);
-      if (reportAiDraft) {
-        parameters.ai_draft = {
-          executive_summary: reportAiDraft.executive_summary,
-          notable_observations: reportAiDraft.notable_observations,
-          alerts_and_deviations: reportAiDraft.alerts_and_deviations,
-          operational_concerns: reportAiDraft.operational_concerns,
-          recommended_follow_up: reportAiDraft.recommended_follow_up,
-        };
-      }
       const res = await fetch(`${base}/api/reports/`, {
         method: "POST",
         headers: {
@@ -284,117 +251,6 @@ export function ReportsHubClient() {
       }
     } catch {
       setMsg("Network error. Could not reach the API — check your connection and try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function runAiSummary() {
-    if (!live || !projectId || !base || !token) return;
-    if (sumStart > sumEnd) {
-      setMsg("Summary 'From' date must be on or before the 'To' date.");
-      return;
-    }
-    setBusy(true);
-    setMsg(null);
-    try {
-      const row = await generateMonitoringSummary(base, token, {
-        project: Number(projectId),
-        period_start: new Date(`${sumStart}T00:00:00`).toISOString(),
-        period_end: new Date(`${sumEnd}T23:59:59`).toISOString(),
-        summary_type: "date_range",
-      });
-      if (row) {
-        setLastAiSummary(row.generated_text);
-        setMsg(
-          "Data-driven summary generated and saved. It is available to dashboards and multi-sheet exports.",
-        );
-      } else {
-        setMsg("Summary could not be generated. Check the date range and project data.");
-      }
-    } catch {
-      setMsg("Network error. Could not reach the summary service — check your connection.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function runOpenAiSummaryFromReports() {
-    if (!live || !projectId || !base || !token) return;
-    if (sumStart > sumEnd) {
-      setMsg("Summary 'From' date must be on or before the 'To' date.");
-      return;
-    }
-    setBusy(true);
-    setMsg(null);
-    try {
-      const res = await generateAiOpenAiSummary(base, token, {
-        scope: "date_range",
-        project_id: Number(projectId),
-        start_date: sumStart,
-        end_date: sumEnd,
-        persist: role !== "viewer",
-      });
-      if (res.error || !res.summary) {
-        setMsg(
-          res.error ??
-            "AI summary is unavailable (configuration or upstream error).",
-        );
-        return;
-      }
-      setLastOpenAiSummary(res.summary);
-      setMsg(
-        res.persisted
-          ? "AI narrative summary generated and saved to the project record."
-          : "AI narrative summary generated (not persisted — viewer role or policy).",
-      );
-    } catch {
-      setMsg("Network error. Could not reach the AI summary service — check your connection.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function runReportNarrativeDraft() {
-    if (!live || !projectId || !base || !token) return;
-    if (role === "viewer") {
-      setMsg("Narrative draft generation requires an engineer or owner account.");
-      return;
-    }
-    if (repDateFrom > repDateTo) {
-      setMsg("Date from must be on or before Date to.");
-      return;
-    }
-    setBusy(true);
-    setMsg(null);
-    try {
-      const res = await postReportDraftAi(base, token, {
-        project_id: Number(projectId),
-        date_from: `${repDateFrom}T00:00:00Z`,
-        date_to: `${repDateTo}T23:59:59Z`,
-        asset_id: assetId ? Number(assetId) : null,
-        device_id: deviceId ? Number(deviceId) : null,
-        use_premium_model: usePremiumDraft,
-      });
-      if (res.error) {
-        setMsg(res.error);
-        setReportAiDraft(null);
-        setDraftModel(null);
-        return;
-      }
-      setReportAiDraft({
-        executive_summary: res.executive_summary,
-        notable_observations: res.notable_observations,
-        alerts_and_deviations: res.alerts_and_deviations,
-        operational_concerns: res.operational_concerns,
-        recommended_follow_up: res.recommended_follow_up,
-      });
-      setDraftModel(res.model ?? null);
-      setMsg(
-        "Narrative draft is ready and will be embedded in the next PDF report you generate for this scope.",
-      );
-    } catch {
-      setMsg("Network error. Could not reach the narrative draft service — check your connection.");
     } finally {
       setBusy(false);
     }
@@ -468,7 +324,7 @@ export function ReportsHubClient() {
             Project
           </label>
           <select
-            className="mt-2 w-full max-w-md rounded-sm border border-border bg-background px-3 py-2.5 text-sm text-foreground"
+            className="mt-2 w-full max-w-md rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground"
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
           >
@@ -590,54 +446,6 @@ export function ReportsHubClient() {
               </select>
             </div>
           </div>
-          <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm text-muted">
-            <input
-              type="checkbox"
-              checked={includeAiInPdf}
-              onChange={(e) => setIncludeAiInPdf(e.target.checked)}
-              className="rounded border-border"
-            />
-            Append the latest stored monitoring narrative to the PDF
-          </label>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy || !projectId || role === "viewer"}
-              onClick={() => void runReportNarrativeDraft()}
-            >
-              Generate narrative draft (AI)
-            </Button>
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-muted">
-              <input
-                type="checkbox"
-                checked={usePremiumDraft}
-                onChange={(e) => setUsePremiumDraft(e.target.checked)}
-                disabled={role === "viewer"}
-                className="rounded border-border"
-              />
-              Use higher-tier model for draft
-            </label>
-            {reportAiDraft ? (
-              <button
-                type="button"
-                className="text-xs font-medium text-muted hover:text-foreground"
-                onClick={() => {
-                  setReportAiDraft(null);
-                  setDraftModel(null);
-                  setMsg("Narrative draft cleared; the next PDF will omit AI-assisted sections.");
-                }}
-              >
-                Clear draft
-              </button>
-            ) : null}
-          </div>
-          {reportAiDraft ? (
-            <p className="mt-2 text-xs text-muted">
-              Draft loaded{draftModel ? ` · model ${draftModel}` : ""}. Generate the PDF
-              to embed this content.
-            </p>
-          ) : null}
           <label className="mt-4 block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Note (optional)
           </label>
@@ -768,7 +576,7 @@ export function ReportsHubClient() {
                       ? ` · next ${new Date(s.next_run_at).toLocaleString()}`
                       : ""}
                     {scheduleLooksStale(s.is_active, s.next_run_at) ? (
-                      <span className="mt-1 block text-xs text-amber-900/90">
+                      <span className="mt-1 block text-xs text-warning">
                         Next run is overdue — check that celery worker and beat are running.
                       </span>
                     ) : null}
@@ -860,7 +668,7 @@ export function ReportsHubClient() {
                         <Button
                           type="button"
                           variant="outline"
-                          className="h-8 px-2 text-xs text-red-700 hover:text-red-600"
+                          className="h-8 px-2 text-xs text-danger hover:text-red-600"
                           disabled={busy || scheduleBusyId === s.id}
                           onClick={async () => {
                             if (!confirm("Delete this recurring schedule?"))
@@ -899,101 +707,6 @@ export function ReportsHubClient() {
               ))
             )}
           </ul>
-        </section>
-
-        <section className="tg-card p-6">
-          <h2 className="font-display text-lg font-semibold text-foreground">
-            Monitoring analysis
-          </h2>
-          <p className="mt-1 text-sm text-muted">
-            Produce either a quantitative, template-based narrative or an AI-generated prose
-            summary for the selected interval. Stored text supports dashboards, exports, and
-            optional inclusion in PDF reports.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                From
-              </label>
-              <input
-                type="date"
-                className="mt-2 rounded-sm border border-border bg-background px-3 py-2 text-sm text-foreground"
-                value={sumStart}
-                onChange={(e) => setSumStart(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                To
-              </label>
-              <input
-                type="date"
-                className="mt-2 rounded-sm border border-border bg-background px-3 py-2 text-sm text-foreground"
-                value={sumEnd}
-                onChange={(e) => setSumEnd(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy || !projectId}
-              onClick={() => void runAiSummary()}
-            >
-              Generate data-driven summary
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy || !projectId}
-              onClick={() => void runOpenAiSummaryFromReports()}
-            >
-              Generate AI narrative summary
-            </Button>
-          </div>
-          {lastAiSummary ? (
-            <div className="mt-4 rounded-sm border border-border bg-background p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Latest data-driven narrative
-                </p>
-                <button
-                  type="button"
-                  className="text-xs font-medium text-accent hover:underline"
-                  onClick={() =>
-                    void navigator.clipboard.writeText(lastAiSummary)
-                  }
-                >
-                  Copy
-                </button>
-              </div>
-              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-muted">
-                {lastAiSummary}
-              </pre>
-            </div>
-          ) : null}
-          {lastOpenAiSummary ? (
-            <div className="mt-4 rounded-sm border border-border bg-background p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Latest AI narrative
-                </p>
-                <button
-                  type="button"
-                  className="text-xs font-medium text-accent hover:underline"
-                  onClick={() =>
-                    void navigator.clipboard.writeText(lastOpenAiSummary)
-                  }
-                >
-                  Copy
-                </button>
-              </div>
-              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-muted">
-                {lastOpenAiSummary}
-              </pre>
-            </div>
-          ) : null}
         </section>
 
         <section>

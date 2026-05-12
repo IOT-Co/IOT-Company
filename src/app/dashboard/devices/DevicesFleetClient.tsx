@@ -1,6 +1,10 @@
 "use client";
 
-import { CreateDeviceDialog } from "@/components/dashboard/ProvisioningDialogs";
+import {
+  CreateDeviceDialog,
+  DeleteConfirmDialog,
+  EditDeviceDialog,
+} from "@/components/dashboard/ProvisioningDialogs";
 import { DeviceLiveSocket } from "@/components/dashboard/DeviceLiveSocket";
 import { DeviceTable } from "@/components/dashboard/DeviceTable";
 import { Button } from "@/components/ui/Button";
@@ -9,10 +13,6 @@ import {
   type ApiAssetRow,
   type ApiDeviceRow,
 } from "@/lib/api/fleet";
-import {
-  fetchAnomalies,
-  fetchPredictions,
-} from "@/lib/api/aiMonitoring";
 import { djangoApiBase, type Paginated } from "@/lib/api/django";
 import type { IoTDevice } from "@/lib/iot/types";
 import { useSession } from "next-auth/react";
@@ -21,6 +21,29 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 type ApiProject = { id: number; name: string };
+
+function DeviceTableSkeleton() {
+  return (
+    <div className="mt-10 overflow-hidden rounded-xl border border-border animate-pulse">
+      <div className="grid grid-cols-[1fr_1fr_1fr_80px] gap-4 border-b border-border bg-surface-muted px-4 py-3">
+        {["Device", "Project", "Status", ""].map((h) => (
+          <div key={h} className="h-3 w-16 rounded bg-border/60" />
+        ))}
+      </div>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div key={i} className="grid grid-cols-[1fr_1fr_1fr_80px] gap-4 border-b border-border/50 px-4 py-4 last:border-0">
+          <div className="space-y-1.5">
+            <div className="h-3 w-28 rounded bg-border/50" />
+            <div className="h-2.5 w-20 rounded bg-border/30" />
+          </div>
+          <div className="h-3 w-24 self-center rounded bg-border/40" />
+          <div className="h-5 w-16 self-center rounded-full bg-border/40" />
+          <div className="h-3 w-10 self-center rounded bg-border/30" />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function DevicesFleetLive({
   base,
@@ -37,14 +60,10 @@ function DevicesFleetLive({
 }) {
   const [devices, setDevices] = useState<IoTDevice[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [anomalyOpenByDeviceId, setAnomalyOpenByDeviceId] = useState<
-    Record<string, number> | undefined
-  >(undefined);
-  const [atRiskByDeviceId, setAtRiskByDeviceId] = useState<
-    Record<string, boolean> | undefined
-  >(undefined);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const [createOpen, setCreateOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<IoTDevice | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<IoTDevice | null>(null);
 
   const refetch = useCallback(() => {
     setRefreshNonce((n) => n + 1);
@@ -54,7 +73,7 @@ function DevicesFleetLive({
     let cancelled = false;
     (async () => {
       try {
-        const [pr, dr, ar, anomalies, predictions] = await Promise.all([
+        const [pr, dr, ar] = await Promise.all([
           fetch(`${base}/api/projects/`, {
             headers: { Authorization: `Bearer ${token}` },
             cache: "no-store",
@@ -67,8 +86,6 @@ function DevicesFleetLive({
             headers: { Authorization: `Bearer ${token}` },
             cache: "no-store",
           }),
-          fetchAnomalies(base, token, { page_size: "400", status: "open" }),
-          fetchPredictions(base, token, { page_size: "200" }),
         ]);
         if (cancelled) return;
         if (!pr.ok || !dr.ok || !ar.ok) {
@@ -90,19 +107,6 @@ function DevicesFleetLive({
         const mapped = (devs.results ?? []).map((d) =>
           apiDeviceToIoT(d, projectNames, assetNames),
         );
-        const byDev: Record<string, number> = {};
-        for (const e of anomalies) {
-          const k = String(e.device);
-          byDev[k] = (byDev[k] ?? 0) + 1;
-        }
-        const risk: Record<string, boolean> = {};
-        for (const p of predictions) {
-          if (p.risk_level === "at_risk") {
-            risk[String(p.device)] = true;
-          }
-        }
-        setAnomalyOpenByDeviceId(byDev);
-        setAtRiskByDeviceId(risk);
         setFailed(false);
         setDevices(mapped);
       } catch {
@@ -184,9 +188,7 @@ function DevicesFleetLive({
     return (
       <>
         {toolbar}
-        <div className="mt-10 tg-card px-6 py-12 text-center text-sm text-muted">
-          Loading devices…
-        </div>
+        <DeviceTableSkeleton />
       </>
     );
   }
@@ -210,10 +212,43 @@ function DevicesFleetLive({
         {liveDeviceId ? <DeviceLiveSocket deviceId={liveDeviceId} /> : null}
         <DeviceTable
           devices={devices}
-          anomalyOpenByDeviceId={anomalyOpenByDeviceId}
-          atRiskByDeviceId={atRiskByDeviceId}
+          canMutate={canMutate}
+          onEdit={setEditTarget}
+          onDelete={setDeleteTarget}
         />
       </div>
+
+      <EditDeviceDialog
+        open={editTarget !== null}
+        onOpenChange={(v) => { if (!v) setEditTarget(null); }}
+        device={editTarget ? {
+          id: Number(editTarget.id),
+          serial_number: editTarget.serial,
+          display_name: editTarget.displayName,
+          onboarding_state: editTarget.onboardingState,
+        } : null}
+        accessToken={token}
+        apiBase={base}
+        onSuccess={refetch}
+      />
+
+      <DeleteConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(v) => { if (!v) setDeleteTarget(null); }}
+        title={`Delete "${deleteTarget?.displayName ?? deleteTarget?.serial ?? "device"}"`}
+        description="This will permanently delete the device and all its telemetry readings. This action cannot be undone."
+        onConfirm={async () => {
+          const res = await fetch(`${base}/api/devices/${deleteTarget!.id}/`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!res.ok && res.status !== 204) {
+            const d = await res.json().catch(() => ({}));
+            throw new Error(d.detail ?? `Error ${res.status}`);
+          }
+          refetch();
+        }}
+      />
     </>
   );
 }

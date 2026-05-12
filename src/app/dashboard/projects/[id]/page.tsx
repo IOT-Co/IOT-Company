@@ -1,4 +1,3 @@
-import { ProjectAiSection } from "./ProjectAiSection";
 import { ProjectDevicesAttention } from "@/components/dashboard/ProjectDevicesAttention";
 import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
 import { DynamicSensorChart } from "@/components/dashboard/DynamicSensorChart";
@@ -195,10 +194,10 @@ export default async function ProjectDetailPage({ params }: Props) {
           <ProjectLiveSocket projectId={project.id} />
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Project
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2563eb]">
+                Location
               </p>
-              <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-foreground">
+              <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 {project.name}
               </h1>
               <p className="mt-2 text-sm text-muted">{project.location}</p>
@@ -213,14 +212,12 @@ export default async function ProjectDetailPage({ params }: Props) {
           ) : null}
 
           <p className="mt-4 text-xs text-muted-foreground">
-            Live data from Django API · Device keys and ingestion: see backend README.
+            Live telemetry · Real-time alerts · Device health monitoring
           </p>
 
           <div className="mt-6">
             <ProjectDevicesAttention projectId={String(project.id)} />
           </div>
-
-          <ProjectAiSection projectId={project.id} />
 
           <section className="mt-10">
             <h2 className="font-display text-lg font-semibold text-foreground">
@@ -266,9 +263,17 @@ export default async function ProjectDetailPage({ params }: Props) {
 
           <div className="mt-12 grid gap-10 lg:grid-cols-2">
             <section>
-              <h2 className="font-display text-lg font-semibold text-foreground">
-                Assets
-              </h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display text-lg font-semibold text-foreground">
+                  Assets
+                </h2>
+                <Link
+                  href="/dashboard/assets"
+                  className="rounded-lg border border-accent/30 bg-accent/8 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent/15"
+                >
+                  + Add asset
+                </Link>
+              </div>
               <ul className="mt-4 space-y-2">
                 {assets.map((a) => (
                   <li
@@ -284,12 +289,28 @@ export default async function ProjectDetailPage({ params }: Props) {
                     ) : null}
                   </li>
                 ))}
+                {assets.length === 0 ? (
+                  <li className="rounded-sm border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
+                    No assets yet.{" "}
+                    <Link href="/dashboard/assets" className="font-medium text-accent hover:underline">
+                      Add one →
+                    </Link>
+                  </li>
+                ) : null}
               </ul>
             </section>
             <section>
-              <h2 className="font-display text-lg font-semibold text-foreground">
-                Devices
-              </h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display text-lg font-semibold text-foreground">
+                  Devices
+                </h2>
+                <Link
+                  href="/dashboard/devices"
+                  className="rounded-lg border border-accent/30 bg-accent/8 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent/15"
+                >
+                  + Register device
+                </Link>
+              </div>
               <ul className="mt-4 space-y-2">
                 {devices.map((d) => (
                   <li
@@ -297,7 +318,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                     className="tg-card px-4 py-3 text-sm"
                   >
                     <Link
-                      href="/dashboard/devices"
+                      href={`/dashboard/devices/${d.id}`}
                       className="font-medium text-foreground hover:text-accent"
                     >
                       {d.serial_number}
@@ -307,6 +328,14 @@ export default async function ProjectDetailPage({ params }: Props) {
                     </p>
                   </li>
                 ))}
+                {devices.length === 0 ? (
+                  <li className="rounded-sm border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
+                    No devices registered.{" "}
+                    <Link href="/dashboard/devices" className="font-medium text-accent hover:underline">
+                      Register one →
+                    </Link>
+                  </li>
+                ) : null}
               </ul>
             </section>
           </div>
@@ -372,10 +401,10 @@ export default async function ProjectDetailPage({ params }: Props) {
     <div className="mx-auto max-w-6xl">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Project
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2563eb]">
+            Location
           </p>
-          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-foreground">
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {project.name}
           </h1>
           <p className="mt-2 text-sm text-muted">{project.location}</p>
@@ -398,11 +427,16 @@ export default async function ProjectDetailPage({ params }: Props) {
           Adaptive chart modules
         </h2>
         <p className="mt-1 max-w-3xl text-sm text-muted">
-          {projectDetailModulesIntro} Demo preview — categories on this program:{" "}
-          {project.categoriesPresent
-            .map((c) => DEVICE_TYPE_CONFIG[c].label)
-            .join(", ")}
-          .
+          {projectDetailModulesIntro}
+          {project.categoriesPresent.length > 0 ? (
+            <>
+              {" "}Device categories:{" "}
+              {project.categoriesPresent
+                .map((c) => DEVICE_TYPE_CONFIG[c].label)
+                .join(", ")}
+              .
+            </>
+          ) : null}
         </p>
         <div className="mt-4">
           <WidgetGrid>
@@ -417,9 +451,17 @@ export default async function ProjectDetailPage({ params }: Props) {
 
       <div className="mt-12 grid gap-10 lg:grid-cols-2">
         <section>
-          <h2 className="font-display text-lg font-semibold text-foreground">
-            Assets
-          </h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-semibold text-foreground">
+              Assets
+            </h2>
+            <Link
+              href="/dashboard/assets"
+              className="rounded-lg border border-accent/30 bg-accent/8 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent/15"
+            >
+              + Add asset
+            </Link>
+          </div>
           <ul className="mt-4 space-y-2">
             {assets.map((a) => (
               <li
@@ -435,12 +477,28 @@ export default async function ProjectDetailPage({ params }: Props) {
                 </p>
               </li>
             ))}
+            {assets.length === 0 ? (
+              <li className="rounded-sm border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
+                No assets yet.{" "}
+                <Link href="/dashboard/assets" className="font-medium text-accent hover:underline">
+                  Add one →
+                </Link>
+              </li>
+            ) : null}
           </ul>
         </section>
         <section>
-          <h2 className="font-display text-lg font-semibold text-foreground">
-            Devices
-          </h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-semibold text-foreground">
+              Devices
+            </h2>
+            <Link
+              href="/dashboard/devices"
+              className="rounded-lg border border-accent/30 bg-accent/8 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent/15"
+            >
+              + Register device
+            </Link>
+          </div>
           <ul className="mt-4 space-y-2">
             {devices.map((d) => (
               <li
@@ -459,6 +517,14 @@ export default async function ProjectDetailPage({ params }: Props) {
                 </p>
               </li>
             ))}
+            {devices.length === 0 ? (
+              <li className="rounded-sm border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
+                No devices registered.{" "}
+                <Link href="/dashboard/devices" className="font-medium text-accent hover:underline">
+                  Register one →
+                </Link>
+              </li>
+            ) : null}
           </ul>
         </section>
       </div>

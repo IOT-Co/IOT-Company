@@ -24,476 +24,423 @@ export interface Industry {
 
 export const INDUSTRIES: Industry[] = [
   {
-    id: "energy-renewable",
-    slug: "energy-renewable",
-    name: "Energy & Renewable",
-    shortName: "Energy",
-    tagline: "Monitoring for wind, solar, and energy transport infrastructure",
+    id: "restaurants",
+    slug: "restaurants",
+    name: "Restaurants & Food Service",
+    shortName: "Food Service",
+    tagline: "Temperature monitoring for commercial kitchens and food storage",
     description:
-      "Ensure the structural integrity and operational performance of energy assets—from wind turbine foundations to high-voltage substation structures—with continuous sensor monitoring, vibration analysis, and early warning capabilities.",
-    icon: "⚡",
+      "Restaurants and food service businesses depend on consistent refrigeration and food storage temperatures. EnviroWatch provides continuous monitoring across walk-in fridges, freezers, prep areas, and dry storage — with instant alerts when conditions fall outside safe ranges.",
+    icon: "🍽️",
     problem:
-      "Energy infrastructure operates under cyclic mechanical loading, temperature swings, and remote site conditions that make manual inspection costly, infrequent, and insufficient for real-time safety assurance.",
+      "A single fridge failure overnight can mean thousands of dollars in spoiled stock. Most businesses find out too late — after the damage is done — because there is no automated monitoring in place.",
     challenges: [
-      "Remote and offshore asset locations with limited connectivity",
-      "Fatigue damage accumulation in turbine towers and blades",
-      "Foundation settlement in soft ground or marine environments",
-      "High-voltage environments requiring intrinsically safe instrumentation",
-      "Regulatory reporting requirements for structural health",
+      "Walk-in fridges and freezers failing outside staffed hours",
+      "Temperature drift that develops slowly and is missed during busy service",
+      "Health code compliance requiring temperature documentation",
+      "Multiple storage units across front and back of house",
     ],
     sensors: [
-      "Vibration sensors",
-      "Strain gauges",
-      "Tiltmeters",
-      "Settlement systems",
-      "Piezometers",
-      "Temperature sensors",
-      "Crack meters",
+      "EnviroSense Monitor (ambient temperature & humidity)",
+      "TempProbe WP (direct contact and immersion)",
+      "ConnectHub Gateway (multi-unit locations)",
     ],
-    connectivity: ["LoRaWAN", "LTE-M / NB-IoT", "Satellite", "Industrial Ethernet"],
+    connectivity: ["WiFi 2.4GHz", "MQTT", "Cloud sync"],
     software: [
-      "Real-time structural health monitoring platform",
-      "Fatigue life tracking",
-      "Threshold alert engine",
-      "Digital twin integration",
+      "Real-time temperature dashboard",
+      "High and low temperature alerts",
+      "Daily food safety temperature logs",
+      "HACCP-aligned compliance reports",
     ],
     subIndustries: [
       {
-        id: "wind",
-        name: "Wind Industry",
+        id: "restaurants",
+        name: "Full-Service Restaurants",
         description:
-          "Tower fatigue monitoring, foundation settlement tracking, and blade vibration analysis for onshore and offshore wind farms.",
+          "Walk-in fridge, walk-in freezer, prep area, and dry storage monitoring with overnight and weekend alerting.",
       },
       {
-        id: "solar",
-        name: "Solar",
+        id: "quick-service",
+        name: "Quick Service & Fast Food",
         description:
-          "Structural monitoring of solar panel arrays, ground-mounting systems, and substation civil structures.",
+          "Compact monitoring for reach-in fridges, freezers, and holding equipment in high-turnover kitchens.",
       },
       {
-        id: "energy-transport",
-        name: "Energy Transport Infrastructure",
+        id: "catering",
+        name: "Catering & Food Production",
         description:
-          "Pipeline integrity monitoring, transmission tower foundation surveillance, and cable bridge deflection sensing.",
+          "Large-volume food production and cold storage monitoring for catering facilities.",
       },
       {
-        id: "substations",
-        name: "Electrical Substations",
+        id: "cafes",
+        name: "Cafes & Bakeries",
         description:
-          "Settlement and tilt monitoring for substation civil works, transformer pads, and critical switchgear foundations.",
+          "Display fridge, ingredient storage, and ambient humidity monitoring for baked goods and perishables.",
       },
     ],
-    projects: ["wind-tower-monitoring", "solar-foundation-monitoring"],
-    color: "#F5A623",
-  },
-  {
-    id: "oil-gas",
-    slug: "oil-gas",
-    name: "Oil & Gas",
-    shortName: "Oil & Gas",
-    tagline: "Process instrumentation and structural monitoring for upstream, midstream, and downstream",
-    description:
-      "From wellhead pressure transmitters to pipeline slope monitoring and refinery structural health, TestoGauge delivers measurement integrity across the full oil and gas value chain.",
-    icon: "🛢️",
-    problem:
-      "Oil and gas assets face corrosion, mechanical fatigue, ground movement, and process exceedances that can lead to costly shutdowns, environmental incidents, and safety events.",
-    challenges: [
-      "Hazardous area classification and ATEX/IECEx compliance",
-      "Pipeline slope movement and third-party interference detection",
-      "Pressure and temperature exceedances in process lines",
-      "Corrosion monitoring in subsea and buried assets",
-      "Regulatory inspection intervals versus real-time risk picture",
-    ],
-    sensors: [
-      "Pressure transmitters",
-      "Temperature transmitters",
-      "Flow meters",
-      "Level transmitters",
-      "Inclinometers",
-      "Strain gauges",
-      "Corrosion probes",
-    ],
-    connectivity: ["4G LTE", "Industrial Ethernet", "HART / Modbus", "Satellite"],
-    software: [
-      "Process monitoring dashboard",
-      "Alarm management",
-      "SCADA integration",
-      "Pipeline integrity monitoring",
-    ],
-    subIndustries: [
-      {
-        id: "temperature",
-        name: "Temperature Monitoring",
-        description:
-          "Thermocouples, RTDs, and temperature transmitters for process lines, storage tanks, and heat exchangers.",
-      },
-      {
-        id: "pressure",
-        name: "Pressure Monitoring",
-        description:
-          "Pressure transmitters, gauges, and switches for wellheads, pipelines, and processing equipment.",
-      },
-      {
-        id: "flow",
-        name: "Flow Monitoring",
-        description:
-          "Ultrasonic, magnetic, and differential pressure flow meters for custody transfer and process control.",
-      },
-      {
-        id: "level",
-        name: "Level Monitoring",
-        description:
-          "Hydrostatic, non-contact, and float level transmitters for tanks, vessels, and separators.",
-      },
-    ],
-    projects: ["pipeline-slope-monitoring", "process-monitoring"],
-    color: "#0ea5e9",
-  },
-  {
-    id: "ports-marine",
-    slug: "ports-marine",
-    name: "Ports, Marine & Offshore",
-    shortName: "Ports & Marine",
-    tagline: "Structural health and settlement monitoring for marine infrastructure",
-    description:
-      "Continuous monitoring of quay walls, jetties, mooring dolphins, and offshore platforms ensures structural safety and operational continuity for critical port and marine assets.",
-    icon: "⚓",
-    problem:
-      "Marine structures are subject to wave action, tidal variation, vessel impact, and seabed scour—all combining to accelerate structural degradation in environments where inspection access is constrained.",
-    challenges: [
-      "Corrosive marine environment affecting sensor longevity",
-      "Continuous wave-induced dynamic loading",
-      "Scour detection beneath piled foundations",
-      "Remote offshore asset accessibility",
-      "Tidal and storm event structural response",
-    ],
-    sensors: [
-      "Strain gauges",
-      "Tiltmeters",
-      "Settlement systems",
-      "Piezometers",
-      "Vibration sensors",
-      "Crack meters",
-      "GNSS displacement sensors",
-    ],
-    connectivity: ["LoRaWAN", "LTE", "Satellite", "Subsea cables"],
-    software: [
-      "Marine structural health monitoring",
-      "Scour monitoring dashboard",
-      "Storm event alert system",
-      "Tide and wave data fusion",
-    ],
-    subIndustries: [
-      {
-        id: "ports",
-        name: "Ports",
-        description:
-          "Quay wall tilt, crane rail settlement, and fender reaction monitoring for commercial port operations.",
-      },
-      {
-        id: "marine-coastal",
-        name: "Marine & Coastal Structures",
-        description:
-          "Seawall, breakwater, and coastal defence structural monitoring with tidal and wave correlation.",
-      },
-      {
-        id: "offshore",
-        name: "Offshore",
-        description:
-          "Platform structural health monitoring, foundation integrity, and riser fatigue tracking for offshore oil, gas, and wind.",
-      },
-      {
-        id: "pipelines",
-        name: "Pipelines",
-        description:
-          "Subsea and onshore pipeline movement monitoring, spanning detection, and third-party interference sensing.",
-      },
-      {
-        id: "subsea",
-        name: "Subsea Constructions",
-        description:
-          "Foundation scour, cable protection, and subsea structure integrity monitoring.",
-      },
-      {
-        id: "ships-vessels",
-        name: "Ships & Vessels",
-        description:
-          "Hull strain monitoring, propulsion vibration analysis, and cargo load sensing for marine vessels.",
-      },
-    ],
-    projects: ["port-quay-monitoring", "marine-structure-monitoring"],
-    color: "#06b6d4",
-  },
-  {
-    id: "transportation",
-    slug: "transportation",
-    name: "Rail & Transportation",
-    shortName: "Transportation",
-    tagline: "Structural monitoring for bridges, tunnels, rail, and roadways",
-    description:
-      "Transportation networks require continuous structural health monitoring to detect fatigue, displacement, and deterioration before they become safety incidents. TestoGauge provides the sensor systems and software platforms that keep infrastructure open and safe.",
-    icon: "🌉",
-    problem:
-      "Bridges, tunnels, and rail infrastructure age under increasing traffic loads while inspection budgets shrink. Real-time monitoring closes the gap between scheduled inspections.",
-    challenges: [
-      "Dynamic traffic loading causing fatigue in structural members",
-      "Differential settlement affecting rail alignment and ride quality",
-      "Seismic and blast load response in urban tunnels",
-      "Asset-owner liability and regulatory compliance requirements",
-      "Integration with existing SCADA and asset management systems",
-    ],
-    sensors: [
-      "Strain gauges",
-      "Vibration sensors",
-      "Crack meters",
-      "GNSS displacement sensors",
-      "Inclinometers",
-      "Tiltmeters",
-      "Settlement systems",
-    ],
-    connectivity: ["Cellular LTE", "Industrial Ethernet", "LoRaWAN", "Fiber optic"],
-    software: [
-      "Bridge structural health monitoring platform",
-      "Tunnel convergence monitoring",
-      "Rail track settlement dashboard",
-      "Traffic-correlated load analysis",
-    ],
-    subIndustries: [
-      {
-        id: "rail",
-        name: "Rail",
-        description:
-          "Track settlement, embankment stability, and tunnel lining convergence monitoring for heavy and light rail operators.",
-      },
-      {
-        id: "bridges",
-        name: "Bridges",
-        description:
-          "Dynamic load testing, fatigue monitoring, bearing displacement, and deck deflection sensing for road and rail bridges.",
-      },
-      {
-        id: "tunnels-metros",
-        name: "Tunnels & Metros",
-        description:
-          "Lining convergence, crown settlement, invert heave, and water ingress monitoring for cut-and-cover and bored tunnels.",
-      },
-      {
-        id: "roadways",
-        name: "Roadways",
-        description:
-          "Pavement settlement, slope stability, and retaining wall monitoring for highway and urban road infrastructure.",
-      },
-    ],
-    projects: ["bridge-shm", "tunnel-monitoring", "rail-track-monitoring"],
-    color: "#8b5cf6",
-  },
-  {
-    id: "infrastructure",
-    slug: "infrastructure",
-    name: "Bridges, Tunnels & Infrastructure",
-    shortName: "Infrastructure",
-    tagline: "Monitoring for dams, deep foundations, buildings, and critical civil infrastructure",
-    description:
-      "Dams, deep foundations, high-rise buildings, and critical civil structures demand defensible monitoring programs backed by rigorous instrumentation, real-time data acquisition, and calibrated alert thresholds.",
-    icon: "🏗️",
-    problem:
-      "Infrastructure failures have catastrophic consequences. Owners and engineers need continuous sensor data to move from reactive maintenance to proactive risk management.",
-    challenges: [
-      "Seepage and uplift pressures in dams and embankments",
-      "Foundation settlement in soft and variable ground",
-      "Construction-phase vibration affecting adjacent structures",
-      "Long asset life requiring multi-decade monitoring commitments",
-      "Stakeholder reporting and regulatory compliance",
-    ],
-    sensors: [
-      "Piezometers",
-      "Settlement systems",
-      "Inclinometers",
-      "Crack meters",
-      "Strain gauges",
-      "Load cells",
-      "Vibration sensors",
-      "Tiltmeters",
-    ],
-    connectivity: ["LoRaWAN", "LTE-M", "Ethernet", "MODBUS RTU"],
-    software: [
-      "Dam safety monitoring platform",
-      "Deep foundation performance dashboard",
-      "Building SHM software",
-      "Automated safety reporting",
-    ],
-    subIndustries: [
-      {
-        id: "dams",
-        name: "Dams",
-        description:
-          "Seepage monitoring, uplift pressure, embankment settlement, and crest displacement for earthfill and concrete dams.",
-      },
-      {
-        id: "deep-foundations",
-        name: "Deep Foundations",
-        description:
-          "Pile load testing, capacity verification, and long-term settlement monitoring for deep foundation systems.",
-      },
-      {
-        id: "buildings",
-        name: "Buildings",
-        description:
-          "Structural health monitoring for high-rise, heritage, and critical public buildings under static and dynamic loads.",
-      },
-      {
-        id: "pile-load-tests",
-        name: "Pile Load Tests",
-        description:
-          "Static and dynamic pile load testing instrumentation, data acquisition, and reporting services.",
-      },
-    ],
-    projects: ["dam-monitoring", "building-shm", "deep-foundation-testing"],
+    projects: ["restaurant-cold-monitoring", "kitchen-temperature-compliance"],
     color: "#f97316",
   },
   {
-    id: "mining-manufacturing",
-    slug: "mining-manufacturing",
-    name: "Mining & Manufacturing",
-    shortName: "Mining",
-    tagline: "Geotechnical and structural monitoring for mines, tailings, and industrial assets",
+    id: "cold-storage",
+    slug: "cold-storage",
+    name: "Cold Storage & Grocery",
+    shortName: "Cold Storage",
+    tagline: "Continuous cold chain monitoring for retail food and grocery",
     description:
-      "Mining operations depend on slope stability, tailings dam safety, and underground structure integrity. TestoGauge's sensor networks and monitoring platforms provide the real-time awareness mine operators need to protect lives and assets.",
-    icon: "⛏️",
+      "Grocery stores and cold storage businesses depend on uninterrupted refrigeration across dozens of display cases and back-of-house units. EnviroWatch monitors every unit continuously and alerts staff the moment a temperature exceedance is detected.",
+    icon: "🧊",
     problem:
-      "Slope failures, tailings dam breaches, and underground collapses represent some of the industry's most catastrophic risks. Real-time monitoring and early warning are essential safety tools.",
+      "In a grocery store, a failing display case can ruin hundreds of products before anyone notices. Product loss from undetected refrigeration failures is one of the most preventable costs in food retail.",
     challenges: [
-      "Slope and open pit wall stability in active operations",
-      "Tailings storage facility (TSF) safety and GISTM compliance",
-      "Underground void detection and crown pillar stability",
-      "Blast vibration monitoring near sensitive structures",
-      "Remote access to monitoring data in isolated locations",
+      "Many display cases and cold storage units across a large floor plan",
+      "Overnight and weekend periods when staff are not present",
+      "Compressor failures that cause gradual temperature rise",
+      "HACCP documentation requirements for food safety compliance",
     ],
     sensors: [
-      "Inclinometers",
-      "Piezometers",
-      "GNSS displacement sensors",
-      "Vibration sensors",
-      "Extensometers",
-      "Settlement systems",
-      "Crack meters",
+      "EnviroSense Monitor",
+      "TempProbe WP (inside display cases)",
+      "ConnectHub Gateway (multi-zone)",
     ],
-    connectivity: ["Satellite", "LTE", "LoRaWAN", "Mesh radio"],
+    connectivity: ["WiFi", "MQTT", "Cloud"],
     software: [
-      "Tailings dam safety monitoring",
-      "Slope stability dashboard",
-      "Ground vibration monitoring",
-      "Early warning system",
+      "Multi-unit live temperature overview",
+      "Critical and warning temperature alerts",
+      "Automated compliance reports",
+      "Device health and online/offline status",
     ],
     subIndustries: [
       {
-        id: "mines",
-        name: "Mines",
+        id: "grocery",
+        name: "Grocery Stores",
         description:
-          "Open pit wall monitoring, underground convergence sensing, and blast vibration analysis for active mine operations.",
+          "Full store monitoring covering all display cases, meat and dairy cabinets, and back-of-house cold rooms.",
       },
       {
-        id: "ground-investigation",
-        name: "Ground Investigation",
+        id: "cold-rooms",
+        name: "Commercial Cold Rooms",
         description:
-          "Instrumented boreholes, in-situ testing instrumentation, and site characterisation data collection.",
+          "Walk-in coolers and freezer rooms with multi-probe coverage for even temperature distribution.",
       },
       {
-        id: "asset-monitoring",
-        name: "Asset Monitoring",
+        id: "food-distribution",
+        name: "Food Distribution & 3PL",
         description:
-          "Condition monitoring for processing plant structures, conveyors, crushers, and mill foundations.",
-      },
-      {
-        id: "landslides",
-        name: "Landslides",
-        description:
-          "Slope inclinometry, GNSS displacement, and piezometer networks for natural and man-made slope hazard monitoring.",
-      },
-      {
-        id: "landfills",
-        name: "Landfills",
-        description:
-          "Settlement, seepage, and gas pressure monitoring for municipal and industrial landfill cells.",
-      },
-      {
-        id: "excavations",
-        name: "Excavations",
-        description:
-          "Retaining wall deflection, strut load, and ground settlement monitoring for deep excavations in urban environments.",
-      },
-      {
-        id: "embankments",
-        name: "Embankments",
-        description:
-          "Fill placement monitoring, pore pressure dissipation, and long-term settlement tracking for engineered embankments.",
+          "Warehouse cold storage and refrigerated dock monitoring for food distribution operations.",
       },
     ],
-    projects: ["tailings-monitoring", "slope-monitoring", "landslide-ews"],
-    color: "#ef4444",
+    projects: ["grocery-cold-chain", "cold-room-monitoring"],
+    color: "#06b6d4",
   },
   {
-    id: "environment-geohazards",
-    slug: "environment-geohazards",
-    name: "Environment & Geohazards",
-    shortName: "Environment",
-    tagline: "Environmental monitoring and geohazard early warning systems",
+    id: "pharmacies",
+    slug: "pharmacies",
+    name: "Pharmacies & Clinics",
+    shortName: "Pharmacies",
+    tagline: "Regulatory-compliant medication and vaccine storage monitoring",
     description:
-      "Climate change, extreme weather events, and growing urban exposure to natural hazards demand robust environmental monitoring networks. TestoGauge delivers sensor systems, connectivity, and software for environmental compliance, biodiversity monitoring, and disaster risk reduction.",
-    icon: "🌿",
+      "Pharmacies and healthcare clinics must maintain strict temperature control for medications and vaccines. EnviroWatch provides continuous monitoring with tamper-evident digital logs and automated reports designed for regulatory audits.",
+    icon: "💊",
     problem:
-      "Environmental risks are increasing in frequency and severity. Regulators, insurers, and communities require real-time data to demonstrate compliance and trigger protective action.",
+      "Medications and vaccines stored outside their required temperature range can be rendered ineffective or unsafe. Regulatory bodies require continuous monitoring records — manual temperature logs are no longer sufficient for compliance.",
     challenges: [
-      "Distributed sensor networks across large geographic areas",
-      "Remote power and connectivity in natural environments",
-      "Data continuity through extreme weather events",
-      "Integration with national monitoring networks and alert systems",
-      "Biodiversity and ecosystem impact assessment requirements",
+      "Strict temperature range requirements for different medication classes",
+      "Regulatory requirement for continuous monitoring records",
+      "Unattended periods outside clinic or pharmacy hours",
+      "Multiple fridges for different medication types",
     ],
     sensors: [
-      "Weather stations",
-      "Water quality sensors",
-      "Soil moisture sensors",
-      "GNSS displacement sensors",
-      "Seismometers",
-      "Rain gauges",
-      "Air quality monitors",
+      "EnviroSense Monitor",
+      "TempProbe WP (internal fridge probes)",
     ],
-    connectivity: ["LoRaWAN", "Satellite", "NB-IoT", "Solar-powered edge nodes"],
+    connectivity: ["WiFi", "MQTT"],
     software: [
-      "Environmental monitoring platform",
-      "Early warning and alert dispatch",
-      "Climate data analytics",
-      "Regulatory compliance reporting",
+      "Continuous temperature and humidity logging",
+      "Critical alert escalation for out-of-range events",
+      "Tamper-evident time-stamped digital records",
+      "Regulatory-ready daily and weekly reports",
     ],
     subIndustries: [
       {
-        id: "environmental-monitoring",
-        name: "Environmental Monitoring",
+        id: "pharmacies",
+        name: "Retail Pharmacies",
         description:
-          "Water quality, air quality, soil conditions, and ecological parameter monitoring for regulatory compliance.",
+          "Medication fridge and controlled substance storage monitoring with automated compliance logs.",
       },
       {
-        id: "climate-services",
-        name: "Climate Services",
+        id: "clinics",
+        name: "Medical Clinics",
         description:
-          "Micro-climate monitoring, weather station networks, and climate data analytics for infrastructure planning.",
+          "Vaccine cold chain monitoring and medication storage for GP and specialist clinics.",
       },
       {
-        id: "biodiversity",
-        name: "Biodiversity",
+        id: "veterinary",
+        name: "Veterinary Clinics",
         description:
-          "Acoustic monitoring, habitat condition sensing, and environmental DNA sampling support for biodiversity programs.",
-      },
-      {
-        id: "disaster-emergency",
-        name: "Disaster & Emergency Management",
-        description:
-          "Flood, landslide, earthquake, and volcanic early warning sensor networks with automated notification systems.",
+          "Pharmaceutical refrigeration monitoring for veterinary medication and vaccine storage.",
       },
     ],
-    projects: ["flood-early-warning", "environmental-compliance", "landslide-ews"],
+    projects: ["pharmacy-compliance-monitoring", "vaccine-cold-chain"],
+    color: "#8b5cf6",
+  },
+  {
+    id: "warehouses",
+    slug: "warehouses",
+    name: "Warehouses & Distribution",
+    shortName: "Warehouses",
+    tagline: "Zone-based environmental monitoring for large commercial facilities",
+    description:
+      "Warehouses storing temperature-sensitive goods — food, chemicals, electronics, pharmaceuticals — need zone-level environmental visibility. EnviroWatch provides multi-zone monitoring with a single dashboard view across the entire facility.",
+    icon: "🏭",
+    problem:
+      "A single warehouse zone falling outside specification can damage an entire pallet of goods. Large facilities are difficult to monitor manually, and problems are often discovered during picking rather than when they occur.",
+    challenges: [
+      "Large floor plans requiring zone-by-zone monitoring",
+      "Temperature and humidity compliance for stored goods",
+      "Overnight periods with minimal staffing",
+      "Multi-location portfolio management",
+    ],
+    sensors: [
+      "EnviroSense Monitor",
+      "TempProbe WP",
+      "ConnectHub Gateway (multi-zone hubs)",
+    ],
+    connectivity: ["WiFi", "MQTT"],
+    software: [
+      "Zone-by-zone temperature and humidity dashboard",
+      "Out-of-spec alerts with zone identification",
+      "Device health monitoring",
+      "Multi-location management",
+    ],
+    subIndustries: [
+      {
+        id: "food-warehouses",
+        name: "Food Warehouses",
+        description:
+          "Temperature-controlled storage for dry goods, refrigerated products, and frozen food.",
+      },
+      {
+        id: "pharmaceutical-warehouses",
+        name: "Pharmaceutical Warehouses",
+        description:
+          "GDP-aligned temperature monitoring for pharmaceutical product storage and distribution.",
+      },
+      {
+        id: "general-warehouses",
+        name: "General & 3PL Warehouses",
+        description:
+          "Multi-tenant and third-party logistics facilities with per-zone monitoring and reporting.",
+      },
+    ],
+    projects: ["warehouse-zone-monitoring", "multi-location-logistics"],
+    color: "#f59e0b",
+  },
+  {
+    id: "server-rooms",
+    slug: "server-rooms",
+    name: "Server Rooms & Data Centers",
+    shortName: "Server Rooms",
+    tagline: "Protect IT infrastructure with real-time heat and humidity monitoring",
+    description:
+      "Server room overheating is the leading cause of preventable hardware failure. EnviroWatch monitors temperature and humidity at rack level and room level, alerting IT staff before thermal damage occurs.",
+    icon: "🖥️",
+    problem:
+      "Server hardware is expensive to replace and downtime is costly. Most server room failures involving heat could have been prevented if someone had been alerted to the rising temperature before it reached a critical level.",
+    challenges: [
+      "HVAC failure causing rapid temperature rise",
+      "Hot spots at individual racks not visible from room averages",
+      "Humidity that causes condensation or static damage",
+      "After-hours hardware failure with no on-site staff",
+    ],
+    sensors: [
+      "EnviroSense Monitor (rack-level and room-level)",
+      "TempProbe WP (inside rack units)",
+    ],
+    connectivity: ["WiFi", "MQTT"],
+    software: [
+      "Rack-level and room-level temperature monitoring",
+      "Humidity monitoring for condensation prevention",
+      "Critical heat alerts with immediate notification",
+      "Historical temperature trends for capacity planning",
+    ],
+    subIndustries: [
+      {
+        id: "server-rooms",
+        name: "Corporate Server Rooms",
+        description:
+          "Office server room monitoring for SMEs and mid-market businesses with on-premise infrastructure.",
+      },
+      {
+        id: "data-centers",
+        name: "Small Data Centers",
+        description:
+          "Colocation and edge data center monitoring with per-rack and per-zone visibility.",
+      },
+      {
+        id: "network-closets",
+        name: "Network Closets",
+        description:
+          "Temperature and humidity monitoring for network equipment rooms and telco closets.",
+      },
+    ],
+    projects: ["server-room-heat-monitoring", "data-center-environmental"],
+    color: "#2563eb",
+  },
+  {
+    id: "greenhouses",
+    slug: "greenhouses",
+    name: "Greenhouses & Horticulture",
+    shortName: "Greenhouses",
+    tagline: "Climate monitoring for greenhouse zones and controlled growing environments",
+    description:
+      "Optimal plant growth requires precise temperature and humidity control. EnviroWatch provides zone-based monitoring across greenhouse sections with soil temperature probes, helping growers protect crops and optimize growing conditions.",
+    icon: "🌱",
+    problem:
+      "A temperature drop or humidity spike in a greenhouse zone can damage crops worth thousands of dollars. Manual monitoring requires constant physical checks and misses overnight and weekend events.",
+    challenges: [
+      "Temperature and humidity variation across greenhouse zones",
+      "Night-time temperature drops that damage sensitive crops",
+      "Humidity management to prevent mold and disease",
+      "Soil temperature for root zone management",
+    ],
+    sensors: [
+      "EnviroSense Monitor (ambient air)",
+      "TempProbe WP (soil temperature)",
+      "ConnectHub Gateway (multi-zone)",
+    ],
+    connectivity: ["WiFi", "MQTT"],
+    software: [
+      "Zone-based climate monitoring",
+      "Temperature and humidity trend analysis",
+      "Overnight and weekend alert coverage",
+      "Historical data for growing condition optimization",
+    ],
+    subIndustries: [
+      {
+        id: "commercial-greenhouses",
+        name: "Commercial Greenhouses",
+        description:
+          "Large-scale greenhouse monitoring with zone-by-zone environmental visibility.",
+      },
+      {
+        id: "vertical-farms",
+        name: "Vertical Farms",
+        description:
+          "Level-by-level temperature and humidity monitoring for indoor vertical farming operations.",
+      },
+      {
+        id: "nurseries",
+        name: "Plant Nurseries",
+        description:
+          "Propagation area and storage temperature monitoring for plant nurseries.",
+      },
+    ],
+    projects: ["greenhouse-climate-monitoring", "vertical-farm-environmental"],
     color: "#22c55e",
+  },
+  {
+    id: "commercial-buildings",
+    slug: "commercial-buildings",
+    name: "Commercial Buildings",
+    shortName: "Commercial",
+    tagline: "Building environment monitoring for offices, hotels, and commercial properties",
+    description:
+      "Commercial building managers need visibility into environmental conditions across floors, plant rooms, and mechanical spaces. EnviroWatch provides a simple, scalable platform for monitoring building environments without complex BMS integration.",
+    icon: "🏢",
+    problem:
+      "Building HVAC failures, water ingress, and uncontrolled humidity are expensive to remediate after the fact. Early detection through continuous monitoring prevents damage before it becomes a major repair.",
+    challenges: [
+      "Large buildings with many rooms, floors, and mechanical spaces",
+      "HVAC failure detection before occupant complaints",
+      "Humidity monitoring in basements and plant rooms",
+      "Multi-building portfolio management",
+    ],
+    sensors: [
+      "EnviroSense Monitor",
+      "ConnectHub Gateway (multi-floor)",
+    ],
+    connectivity: ["WiFi", "MQTT"],
+    software: [
+      "Floor-by-floor and room-by-room environmental overview",
+      "HVAC performance monitoring",
+      "Humidity alerts for mold prevention",
+      "Multi-property management dashboard",
+    ],
+    subIndustries: [
+      {
+        id: "offices",
+        name: "Office Buildings",
+        description:
+          "Floor-level temperature and humidity monitoring with HVAC performance visibility.",
+      },
+      {
+        id: "hotels",
+        name: "Hotels & Hospitality",
+        description:
+          "Back-of-house and mechanical room monitoring for hotels and accommodation facilities.",
+      },
+      {
+        id: "retail",
+        name: "Retail Spaces",
+        description:
+          "Retail store temperature monitoring for perishable display and customer comfort.",
+      },
+    ],
+    projects: ["commercial-building-hvac", "multi-property-monitoring"],
+    color: "#64748b",
+  },
+  {
+    id: "food-production",
+    slug: "food-production",
+    name: "Food Processing & Production",
+    shortName: "Food Production",
+    tagline: "Production environment and cold chain monitoring for food manufacturers",
+    description:
+      "Food processing facilities must maintain strict environmental controls across production areas, ingredient storage, and finished goods warehouses. EnviroWatch provides continuous monitoring with the compliance documentation that food manufacturing requires.",
+    icon: "🥩",
+    problem:
+      "Temperature exceedances in food production environments can trigger product recalls, regulatory action, and significant financial loss. Real-time monitoring with automated logging is the foundation of a defensible food safety program.",
+    challenges: [
+      "Multiple production zones with different temperature requirements",
+      "Ingredient and finished goods cold storage compliance",
+      "HACCP and food safety management system requirements",
+      "Cleaning cycles that affect monitoring continuity",
+    ],
+    sensors: [
+      "EnviroSense Monitor",
+      "TempProbe WP (contact measurement)",
+      "ConnectHub Gateway",
+    ],
+    connectivity: ["WiFi", "MQTT"],
+    software: [
+      "Production zone environmental monitoring",
+      "HACCP-aligned temperature logging",
+      "Automated compliance reports",
+      "Alert escalation for critical temperature events",
+    ],
+    subIndustries: [
+      {
+        id: "meat-processing",
+        name: "Meat & Seafood Processing",
+        description:
+          "Production floor, chill room, and blast freezer monitoring for meat and seafood processors.",
+      },
+      {
+        id: "bakery",
+        name: "Bakeries & Confectionery",
+        description:
+          "Ingredient storage, production area, and finished goods cold storage monitoring.",
+      },
+      {
+        id: "beverage",
+        name: "Beverage Production",
+        description:
+          "Fermentation, cold storage, and distribution temperature monitoring for beverage manufacturers.",
+      },
+    ],
+    projects: ["food-production-haccp", "cold-chain-compliance"],
+    color: "#dc2626",
   },
 ];
 

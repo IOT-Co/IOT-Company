@@ -18,14 +18,13 @@ import {
 import {
   inferChartKindFromMeasurementKey,
   primarySeriesForDevice,
+  resolveSeriesForDevice,
 } from "@/lib/iot/resolveDevicePresentation";
 import {
   readingsPageSizeForPreset,
   readingsRangeToIso,
   type ReadingsRangePreset,
 } from "@/lib/iot/readingsTimeRange";
-import { DeviceReadingsAiPanel } from "@/components/dashboard/ai/DeviceReadingsAiPanel";
-import { fetchAnomalies } from "@/lib/api/aiMonitoring";
 import { Download, Table2 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -239,7 +238,6 @@ export function DataExplorerClient() {
   const [loadError, setLoadError] = useState(false);
   const [projectsHydrated, setProjectsHydrated] = useState(false);
   const [refreshNonce, setRefreshNonce] = useState(0);
-  const [anomalyTs, setAnomalyTs] = useState<string[]>([]);
   const [readingsRange, setReadingsRange] =
     useState<ReadingsRangePreset>("24h");
   const [debouncedProjectId, setDebouncedProjectId] = useState("");
@@ -261,6 +259,7 @@ export function DataExplorerClient() {
   >(null);
   const [exportBanner, setExportBanner] = useState<string | null>(null);
   const [fleetRetryNonce, setFleetRetryNonce] = useState(0);
+  const [selectedMeasKey, setSelectedMeasKey] = useState<string>("");
 
   const refetchProjects = useCallback(() => {
     setRefreshNonce((n) => n + 1);
@@ -410,25 +409,6 @@ export function DataExplorerClient() {
 
   const activeDeviceIdNum = Number(deviceId) || 0;
 
-  useEffect(() => {
-    if (!live || !base || !token || !activeDeviceIdNum) {
-      setAnomalyTs([]);
-      return;
-    }
-    let cancelled = false;
-    (async () => {
-      const rows = await fetchAnomalies(base, token, {
-        device: String(activeDeviceIdNum),
-        page_size: "80",
-      });
-      if (cancelled) return;
-      setAnomalyTs(rows.map((r) => r.detected_at));
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [live, base, token, activeDeviceIdNum]);
-
   const selectedApiDevice = devices.find((d) => String(d.id) === deviceId);
   const category =
     slugToDeviceCategory(selectedApiDevice?.device_type_slug ?? "") ??
@@ -437,11 +417,22 @@ export function DataExplorerClient() {
   const chartKind: ChartKind =
     getDeviceTypeConfig(category).dashboardCharts[0] ?? "pressure";
 
+  const allSeries = resolveSeriesForDevice(selectedApiDevice ?? undefined);
   const primarySeries = primarySeriesForDevice(
     selectedApiDevice ?? undefined,
     chartKind,
   );
-  const measurementKeyLive = primarySeries?.measurement_key ?? "";
+
+  // Auto-select primary series when device changes; keep user selection otherwise
+  useEffect(() => {
+    setSelectedMeasKey(primarySeries?.measurement_key ?? "");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deviceId]);
+
+  const activeSeries =
+    allSeries.find((s) => s.measurement_key === selectedMeasKey) ??
+    primarySeries;
+  const measurementKeyLive = activeSeries?.measurement_key ?? "";
   const chartKindResolved = inferChartKindFromMeasurementKey(
     measurementKeyLive || "value",
   );
@@ -562,7 +553,7 @@ export function DataExplorerClient() {
       <EmptyState
         icon={Table2}
         title="Data explorer needs a live API session"
-        description="Sign in with Django JWT and set NEXT_PUBLIC_DJANGO_API_URL in your environment. Mock device and project IDs are not shown here so links and exports stay truthful."
+        description="Sign in to your monitoring account to explore device and project telemetry data."
         primaryHref="/sign-in"
         primaryLabel="Sign in"
         secondaryHref="/dashboard/welcome"
@@ -701,6 +692,25 @@ export function DataExplorerClient() {
             ))}
           </select>
         </div>
+        {allSeries.length > 1 ? (
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              Measurement
+            </label>
+            <select
+              title="Measurement"
+              className="mt-2 w-full rounded-sm border border-border bg-background px-3 py-2.5 text-sm text-foreground"
+              value={selectedMeasKey}
+              onChange={(e) => setSelectedMeasKey(e.target.value)}
+            >
+              {allSeries.map((s) => (
+                <option key={s.measurement_key} value={s.measurement_key}>
+                  {s.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
         <div>
           <label className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Range
@@ -782,7 +792,7 @@ export function DataExplorerClient() {
         </p>
         <p className="mt-1 text-sm text-muted">
           {selectedApiDevice
-            ? `${selectedApiDevice.serial_number} · ${primarySeries?.title ?? chartKind}`
+            ? `${selectedApiDevice.serial_number} · ${activeSeries?.title ?? chartKind}`
             : "Select a device"}
         </p>
         <div className="mt-4 h-64">
@@ -793,16 +803,15 @@ export function DataExplorerClient() {
               height={256}
               rangePreset={readingsRange}
               seriesDescriptor={
-                primarySeries
+                activeSeries
                   ? {
-                      measurement_key: primarySeries.measurement_key,
-                      title: primarySeries.title,
-                      y_axis_label: primarySeries.y_axis_label,
-                      color_rgb: primarySeries.color_rgb,
+                      measurement_key: activeSeries.measurement_key,
+                      title: activeSeries.title,
+                      y_axis_label: activeSeries.y_axis_label,
+                      color_rgb: activeSeries.color_rgb,
                     }
                   : undefined
               }
-              anomalyTimestamps={anomalyTs}
               externalPoints={viewMode === "aggregated" ? aggPoints : undefined}
             />
           ) : (
@@ -812,15 +821,6 @@ export function DataExplorerClient() {
           )}
         </div>
       </div>
-
-      {activeDeviceIdNum && base && token ? (
-        <DeviceReadingsAiPanel
-          deviceId={activeDeviceIdNum}
-          base={base}
-          token={token}
-          compact
-        />
-      ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="font-display text-lg font-semibold text-foreground">
@@ -848,7 +848,7 @@ export function DataExplorerClient() {
           ) : null}
         </div>
       </div>
-      <div className="overflow-x-auto rounded-sm border border-border">
+      <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[360px] text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-muted">

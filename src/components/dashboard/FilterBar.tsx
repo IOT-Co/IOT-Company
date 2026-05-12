@@ -17,7 +17,7 @@ export function FilterBar<T extends string>({
 }: FilterBarProps<T>) {
   return (
     <div
-      className={`flex flex-wrap gap-2 ${className}`}
+      className={`flex flex-wrap gap-1.5 ${className}`}
       role="tablist"
       aria-label="Filters"
     >
@@ -28,10 +28,10 @@ export function FilterBar<T extends string>({
           role="tab"
           aria-selected={value === opt.id}
           onClick={() => onChange(opt.id)}
-          className={`rounded-sm border px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${
+          className={`rounded-lg border px-3 py-1.5 text-[11.5px] font-semibold transition-all duration-150 ${
             value === opt.id
-              ? "border-accent/50 bg-accent/15 text-foreground"
-              : "border-border text-muted hover:border-border-strong hover:text-foreground"
+              ? "border-[#2563eb]/40 bg-[#dbeafe] text-[#2563eb] shadow-sm"
+              : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:bg-surface-hover hover:text-foreground"
           }`}
         >
           {opt.label}

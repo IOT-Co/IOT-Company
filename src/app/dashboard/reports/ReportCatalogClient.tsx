@@ -24,9 +24,9 @@ const CATALOG: readonly {
     action: { kind: "pdf", note: "Weekly monitoring summary (catalog)" },
   },
   {
-    title: "Monthly structural trend report",
+    title: "Monthly environmental trend report",
     description:
-      "Multi-sheet workbook: measurements, trends, and threshold-related events for engineering review.",
+      "Multi-sheet workbook: temperature and humidity trends, threshold events, and device performance for compliance review.",
     cadence: "Monthly",
     action: { kind: "async_xlsx" },
   },

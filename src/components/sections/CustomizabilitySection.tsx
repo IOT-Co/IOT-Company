@@ -29,12 +29,13 @@ export function CustomizabilitySection() {
         <SectionHeading
           eyebrow="Configuration"
           title="Modular. Configurable. Built to expand."
-          description="The platform is front-end architected for heterogeneous IoT: new TESTOGAUGE product lines plug in through shared types, device profiles, and chart mappings."
+          description="The platform is built for flexibility: new EnviroWatch device types plug in through shared sensor profiles, device types, and chart mappings."
         />
         <StaggerContainer className="mt-14 grid gap-6 md:grid-cols-2">
           {bullets.map((b) => (
             <StaggerItem key={b.title}>
-              <div className="rounded-sm border border-border bg-gradient-to-br from-wash-mid to-transparent p-8">
+              <div className="group relative overflow-hidden rounded-xl border border-border bg-gradient-to-br from-wash-mid to-transparent p-8 transition-shadow duration-200 hover:shadow-[0_4px_24px_rgba(37,99,235,0.08)]">
+                <div className="absolute left-0 top-0 h-full w-[3px] bg-gradient-to-b from-[#2563eb] to-[#60a5fa] opacity-60" aria-hidden />
                 <h3 className="font-display text-lg font-semibold text-foreground">
                   {b.title}
                 </h3>

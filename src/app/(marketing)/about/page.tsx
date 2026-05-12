@@ -12,15 +12,15 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "The story behind TESTOGAUGE — precision instrumentation, defensible monitoring data, and engineering partnerships for critical structures, ground, and water systems.",
+    "The story behind EnviroWatch — commercial environmental monitoring, smart alerting, and monitoring partnerships for businesses that protect inventory, compliance, and uptime.",
 };
 
 export default function AboutPage() {
   return (
     <>
       <PageHeader
-        title="We listen where structures speak in millimeters"
-        description="TESTOGAUGE is the story of engineers and operators who wanted monitoring to feel as serious as the assets it protects — from the first sensor in the ground to the archive someone opens a decade later."
+        title="We built the monitoring system we wished existed"
+        description="EnviroWatch is the story of engineers and business operators who wanted environmental monitoring to be as reliable as the businesses it protects — from the first sensor installed to the compliance report generated a year later."
       />
       <div className="relative overflow-hidden">
         <div
@@ -28,7 +28,7 @@ export default function AboutPage() {
           aria-hidden
         >
           <div className="absolute left-1/2 top-[8%] h-[min(70vw,520px)] w-[min(70vw,520px)] -translate-x-1/2 rounded-full bg-accent/15 blur-[100px]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(59,130,246,0.08),transparent)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(37,99,235,0.08),transparent)]" />
         </div>
 
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
@@ -49,12 +49,13 @@ export default function AboutPage() {
                   Prologue
                 </p>
                 <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-                  Before there was a platform, there were borehole logs,
-                  strain traces that did not line up with expectations, and the
-                  quiet worry that a beautiful drawing set might not match what
-                  the ground was doing. TESTOGAUGE exists in that space — where
-                  professional judgment meets a measurement stream that refuses
-                  to fall apart under pressure.
+                  Before there was a platform, there were restaurant owners
+                  finding spoiled inventory on Monday morning, pharmacies
+                  failing compliance audits for incomplete temperature logs, and
+                  the quiet worry that a fridge failure overnight would go
+                  unnoticed until too late. EnviroWatch exists in that space —
+                  where operational judgment meets a monitoring stream that
+                  stays on when everything else goes wrong.
                 </p>
               </div>
             </FadeInView>
@@ -66,7 +67,7 @@ export default function AboutPage() {
                 <FadeInView key={section.title} delay={i * 0.04}>
                   <section className="relative border-l-2 border-accent/25 pl-8 sm:pl-10">
                     <span
-                      className="absolute -left-[5px] top-2 block h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_12px_rgba(59,130,246,0.45)]"
+                      className="absolute -left-[5px] top-2 block h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_12px_rgba(37,99,235,0.45)]"
                       aria-hidden
                     />
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">

@@ -13,10 +13,10 @@ type B2BSectionProps = {
 };
 
 const variantClass: Record<B2BSectionVariant, string> = {
-  white: "bg-white text-[#04342c]",
-  warm: "bg-[#f1efe8] text-[#04342c]",
-  surface: "bg-[#e1f5ee]/40 text-[#04342c]",
-  dark: "bg-[#04342c] text-white",
+  white: "bg-white text-[#0f172a]",
+  warm: "bg-[#f1f5f9] text-[#0f172a]",
+  surface: "bg-[#eff6ff]/60 text-[#0f172a]",
+  dark: "bg-[#0f172a] text-white",
 };
 
 const padClass = {

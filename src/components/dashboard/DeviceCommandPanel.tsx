@@ -182,11 +182,11 @@ export function DeviceCommandPanel({ deviceId }: { deviceId: number }) {
               }}
             />
             {paramsErr ? (
-              <p className="mt-1 text-xs text-red-700">{paramsErr}</p>
+              <p className="mt-1 text-xs text-danger">{paramsErr}</p>
             ) : null}
           </div>
           {sendErr ? (
-            <p className="text-xs text-red-700">{sendErr}</p>
+            <p className="text-xs text-danger">{sendErr}</p>
           ) : null}
           <button
             type="button"

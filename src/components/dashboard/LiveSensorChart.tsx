@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  demoSeriesForChart,
   getChartPresentation,
   type ChartKind,
 } from "@/lib/iot/chartConfig";
@@ -45,6 +44,13 @@ export type LiveSensorSeriesDescriptor = Pick<
   "measurement_key" | "title" | "y_axis_label" | "color_rgb"
 >;
 
+type LatestReading = {
+  ts: string;
+  measurements: Record<string, number>;
+  battery?: number | null;
+  signal?: number | null;
+};
+
 type LiveSensorChartProps = {
   /** Fallback styling / demo series; use `inferChartKindFromMeasurementKey` when unknown. */
   kind: ChartKind | string;
@@ -59,6 +65,8 @@ type LiveSensorChartProps = {
    * Used by the aggregation mode in DataExplorer.
    */
   externalPoints?: { ts: number; v: number }[];
+  /** Live telemetry from WebSocket/poll — appended to the chart in real time. */
+  latestReading?: LatestReading;
 };
 
 export type LiveChartPoint = {
@@ -147,7 +155,7 @@ function LiveChartTooltipBody({
         {formatStatValue(point.v)}
       </p>
       {point.anomaly ? (
-        <p className="mt-1 text-[11px] font-medium text-rose-700">
+        <p className="mt-1 text-[11px] font-medium text-danger">
           Near anomaly window
         </p>
       ) : null}
@@ -181,6 +189,7 @@ export function LiveSensorChart({
   rangePreset: rangePresetProp = "24h",
   showRangeSelector = false,
   externalPoints,
+  latestReading,
 }: LiveSensorChartProps) {
   const { data: session, status } = useSession();
   const token = session?.accessToken;
@@ -195,7 +204,7 @@ export function LiveSensorChart({
   const activeRange = showRangeSelector ? pickerRange : rangePresetProp;
 
   const [points, setPoints] = useState<LiveChartPoint[]>([]);
-  const [source, setSource] = useState<"live" | "demo" | "loading">("demo");
+  const [source, setSource] = useState<"live" | "empty" | "error" | "loading">("loading");
   const [totalMatchingCount, setTotalMatchingCount] = useState<number | null>(
     null,
   );
@@ -207,33 +216,9 @@ export function LiveSensorChart({
   const yAxisLabel = seriesDescriptor?.y_axis_label ?? presBase.yAxisLabel;
   const gradId = `live-grad-${deviceId}-${seriesDescriptor?.measurement_key ?? kind}`;
 
-  const demoFallback = useMemo(() => {
-    const validChartKinds: ChartKind[] = [
-      "pressure",
-      "displacement",
-      "tilt",
-      "strain",
-      "crack",
-      "multi_channel",
-    ];
-    const k = validChartKinds.includes(kind as ChartKind)
-      ? (kind as ChartKind)
-      : "multi_channel";
-    return demoSeriesForChart(k, 24);
-  }, [kind]);
-
-  const [demoAnchorMs] = useState(() => Date.now());
-  const demoChartData = useMemo((): LiveChartPoint[] => {
-    return demoFallback.map((d, i) => ({
-      ts: demoAnchorMs - (demoFallback.length - 1 - i) * 3_600_000,
-      v: d.v,
-      rawTs: "",
-      anomaly: false,
-    }));
-  }, [demoFallback, demoAnchorMs]);
-
   useEffect(() => {
     if (!deviceId || status !== "authenticated" || !token || !base) {
+      setSource("empty");
       setTotalMatchingCount(null);
       return;
     }
@@ -257,7 +242,7 @@ export function LiveSensorChart({
       });
       if (cancelled) return;
       if (!res.ok) {
-        setSource("demo");
+        setSource("error");
         setPoints([]);
         setTotalMatchingCount(null);
         return;
@@ -290,7 +275,7 @@ export function LiveSensorChart({
       }
 
       if (mapped.length < 2) {
-        setSource("demo");
+        setSource("empty");
         setPoints([]);
         return;
       }
@@ -312,6 +297,31 @@ export function LiveSensorChart({
     activeRange,
   ]);
 
+  // Append live readings from WebSocket/poll without re-fetching
+  useEffect(() => {
+    if (!latestReading) return;
+    const measurementKey = seriesDescriptor?.measurement_key ?? kind;
+    const rawVal = latestReading.measurements[measurementKey];
+    const v = typeof rawVal === "number" ? rawVal : undefined;
+    if (v == null) return;
+    const t = new Date(latestReading.ts).getTime();
+    if (Number.isNaN(t)) return;
+    const newPt: LiveChartPoint = {
+      ts: t,
+      v,
+      rawTs: latestReading.ts,
+      anomaly: false,
+      battery: latestReading.battery ?? null,
+      signal: latestReading.signal ?? null,
+    };
+    setPoints((prev) => {
+      if (prev.some((p) => p.ts === t)) return prev;
+      const next = [...prev, newPt];
+      return next.length > 500 ? next.slice(next.length - 500) : next;
+    });
+    setSource("live");
+  }, [latestReading, kind, seriesDescriptor]);
+
   // When externalPoints are provided (aggregated mode), map them to LiveChartPoint shape
   const externalChartData: LiveChartPoint[] | null = externalPoints?.length
     ? externalPoints.map((p) => ({
@@ -323,7 +333,7 @@ export function LiveSensorChart({
     : null;
 
   const chartData = externalChartData
-    ?? (source === "live" && points.length >= 2 ? points : demoChartData);
+    ?? (source === "live" && points.length >= 2 ? points : []);
 
   const stats = useMemo(() => {
     if (source !== "live" || points.length < 2) return null;
@@ -376,7 +386,9 @@ export function LiveSensorChart({
       ? `Live readings · ${rangeLabel}`
       : source === "loading"
         ? "Loading…"
-        : "Demo series (no live data)";
+        : source === "error"
+          ? "Could not load readings"
+          : "No readings yet";
 
   const measurementKey = seriesDescriptor?.measurement_key;
   const valueLabel = measurementKey ?? "value";
@@ -393,6 +405,22 @@ export function LiveSensorChart({
     totalMatchingCount > points.length
       ? `Showing ${points.length} of ${totalMatchingCount} readings in range (page cap).`
       : null;
+
+  // No readings or fetch error — show empty/error state instead of fake demo series
+  if ((source === "empty" || source === "error") && !externalPoints?.length) {
+    return (
+      <div className="flex min-h-[120px] flex-col items-center justify-center rounded-lg border border-dashed border-border/60 bg-surface/40 py-8 text-center">
+        <p className="text-[12px] font-medium text-muted-foreground">
+          {source === "error" ? "Could not load readings" : "No data yet"}
+        </p>
+        <p className="mt-0.5 text-[11px] text-muted-foreground/60">
+          {source === "error"
+            ? "Check the API connection and try refreshing."
+            : "Push a reading to this device to see the chart."}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-1">
@@ -416,7 +444,7 @@ export function LiveSensorChart({
         ) : null}
       </div>
       {truncationNote ? (
-        <p className="text-[9px] leading-snug text-amber-900/90">
+        <p className="text-[9px] leading-snug text-warning">
           {truncationNote}
         </p>
       ) : null}

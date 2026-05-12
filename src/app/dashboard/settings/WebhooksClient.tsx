@@ -181,20 +181,20 @@ export function WebhooksClient() {
       {open ? (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <button type="button" className="absolute inset-0 bg-black/60" aria-label="Close" onClick={() => setOpen(false)} />
-          <div className="relative z-10 w-full max-w-md rounded-sm border border-border bg-background p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div className="relative z-10 w-full max-w-md rounded-xl border border-border bg-background p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h2 className="font-display text-lg font-semibold text-foreground">Add webhook</h2>
             <form onSubmit={createHook} className="mt-4 space-y-3">
               <div>
                 <label className="text-xs font-semibold uppercase text-muted-foreground">Name</label>
-                <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm" placeholder="Slack alerts" />
+                <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Slack alerts" />
               </div>
               <div>
                 <label className="text-xs font-semibold uppercase text-muted-foreground">Endpoint URL</label>
-                <input required type="url" value={url} onChange={(e) => setUrl(e.target.value)} className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm" placeholder="https://hooks.example.com/…" />
+                <input required type="url" value={url} onChange={(e) => setUrl(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="https://hooks.example.com/…" />
               </div>
               <div>
                 <label className="text-xs font-semibold uppercase text-muted-foreground">Signing secret (optional)</label>
-                <input type="password" value={secret} onChange={(e) => setSecret(e.target.value)} className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm" placeholder="Leave blank to skip signing" />
+                <input type="password" value={secret} onChange={(e) => setSecret(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Leave blank to skip signing" />
               </div>
               <div>
                 <label className="text-xs font-semibold uppercase text-muted-foreground">Events</label>
@@ -211,7 +211,7 @@ export function WebhooksClient() {
                   ))}
                 </div>
               </div>
-              {formError ? <p className="text-sm text-red-700">{formError}</p> : null}
+              {formError ? <p className="text-sm text-danger">{formError}</p> : null}
               <div className="flex justify-end gap-2 pt-2">
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
                 <Button type="submit" variant="primary" disabled={pending}>{pending ? "Saving…" : "Add"}</Button>
@@ -221,7 +221,7 @@ export function WebhooksClient() {
         </div>
       ) : null}
 
-      {deleteError ? <p className="mt-4 text-sm text-red-700">{deleteError}</p> : null}
+      {deleteError ? <p className="mt-4 text-sm text-danger">{deleteError}</p> : null}
       {failed || hooks === null ? (
         <p className="mt-6 text-sm text-muted">{failed ? "Could not load webhooks." : "Loading…"}</p>
       ) : hooks.length === 0 ? (
@@ -234,7 +234,7 @@ export function WebhooksClient() {
           ). Use <span className="font-mono">GET /api/webhooks/&lt;id&gt;/deliveries/</span> or
           the per-row log below to verify HTTP status and timing.
         </p>
-        <div className="mt-6 overflow-x-auto rounded-sm border border-border">
+        <div className="mt-6 overflow-x-auto rounded-xl border border-border">
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-surface-muted">
@@ -264,7 +264,7 @@ export function WebhooksClient() {
                         </button>
                         <button
                           type="button"
-                          className="text-xs font-medium text-red-700 hover:text-red-600"
+                          className="text-xs font-medium text-danger hover:text-danger/80"
                           onClick={() => deleteHook(h.id)}
                         >
                           Delete
@@ -278,7 +278,7 @@ export function WebhooksClient() {
           </table>
         </div>
         {deliveryLogFor != null ? (
-          <div className="mt-4 rounded-sm border border-border bg-surface-muted/40 p-4 text-sm">
+          <div className="mt-4 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-medium text-foreground">
                 Deliveries for webhook #{deliveryLogFor}
@@ -296,7 +296,7 @@ export function WebhooksClient() {
               </button>
             </div>
             {deliveryError ? (
-              <p className="mt-2 text-xs text-red-700">{deliveryError}</p>
+              <p className="mt-2 text-xs text-danger">{deliveryError}</p>
             ) : deliveryRows === null ? (
               <p className="mt-2 text-xs text-muted">Loading…</p>
             ) : deliveryRows.length === 0 ? (

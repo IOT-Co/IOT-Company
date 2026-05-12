@@ -14,7 +14,7 @@ const SOCIAL = [
         <circle cx="4" cy="4" r="2" />
       </svg>
     ),
-    href: "https://www.linkedin.com/company/testogauge",
+    href: "https://www.linkedin.com/company/envirowatch",
   },
   {
     label: "X",
@@ -23,7 +23,7 @@ const SOCIAL = [
         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
       </svg>
     ),
-    href: "https://x.com/testogauge",
+    href: "https://x.com/envirowatch",
   },
   {
     label: "Instagram",
@@ -34,7 +34,7 @@ const SOCIAL = [
         <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" />
       </svg>
     ),
-    href: "https://www.instagram.com/testogauge",
+    href: "https://www.instagram.com/envirowatch",
   },
   {
     label: "YouTube",
@@ -43,36 +43,36 @@ const SOCIAL = [
         <path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58zM9.75 15.02V8.98L15.5 12l-5.75 3.02z" />
       </svg>
     ),
-    href: "https://www.youtube.com/@testogauge",
+    href: "https://www.youtube.com/@envirowatch",
   },
 ];
 
 // Map footer column link labels to real routes
 const LINK_HREFS: Record<string, string> = {
   // Products
-  "At-Home Test Kits": "/products",
-  "Hormone Panel": "/products",
-  "Executive Screen": "/products",
-  "Testosterone Support": "/products",
-  "Performance Stack": "/products",
-  // Digital Health
-  "Testogauge App": "/technology",
-  "Health Dashboard": "/technology",
-  "Clinician Portal": "/technology",
-  "API Access": "/docs",
+  "EnviroSense Monitor": "/products",
+  "TempProbe WP": "/products",
+  "ConnectHub Gateway": "/products",
+  "EnviroWatch Platform": "/products",
+  // Solutions
+  "Restaurants & Food Service": "/industries",
+  "Pharmacies & Clinics": "/industries",
+  "Cold Storage": "/industries",
+  "Server Rooms": "/industries",
+  "Warehouses": "/industries",
+  "Greenhouses": "/industries",
   // Company
-  "About Us": "/about",
-  "Science & Research": "/technology",
-  "Sustainability": "/about",
-  "Investors": "/about",
-  "Newsroom": "/changelog",
+  "About Us": "/company",
+  "Pricing": "/pricing",
   "Careers": "/careers",
+  "Changelog": "/changelog",
+  "Contact": "/contact",
   // Support
-  "Contact Us": "/contact",
-  "FAQ": "/docs",
-  "How It Works": "/solutions",
-  "Shipping & Returns": "/contact",
+  "Documentation": "/docs",
+  "FAQs": "/docs",
+  "Getting Started": "/docs",
   "Privacy Policy": "/privacy",
+  "Terms of Service": "/terms",
 };
 
 const LEGAL_HREFS: Record<string, string> = {
@@ -111,14 +111,14 @@ export function Footer() {
   }
 
   return (
-    <footer style={{ background: "#001428" }}>
+    <footer style={{ background: "#03261f" }}>
       {/* ── Main columns ─── */}
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-5">
           {/* Brand */}
           <div className="lg:col-span-1">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-white font-black text-base">T</div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-white font-black text-base">E</div>
               <span className="font-display text-[17px] font-bold tracking-tight text-white">
                 {SITE.name.toLowerCase()}
               </span>

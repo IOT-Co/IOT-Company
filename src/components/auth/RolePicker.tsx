@@ -46,14 +46,14 @@ export function RolePicker({
           return (
             <label
               key={opt.id}
-              className={`flex items-center rounded-xl border transition-[border-color,background-color,box-shadow] duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#5dcaa5]/35 ${chipClass} ${
+              className={`flex items-center rounded-xl border transition-[border-color,background-color,box-shadow] duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#60a5fa]/35 ${chipClass} ${
                 disabled
                   ? "cursor-not-allowed opacity-50"
                   : "cursor-pointer"
               } ${
                 selected
-                  ? "border-[#0f6e56]/40 bg-[#e1f5ee] text-[#04342c] shadow-[0_0_0_1px_rgba(15,110,86,0.15)]"
-                  : "border-[#04342c]/12 bg-white text-[#04342c]/60 hover:border-[#04342c]/20 hover:bg-[#f7faf9]"
+                  ? "border-[#2563eb]/40 bg-[#dbeafe] text-[#0f172a] shadow-[0_0_0_1px_rgba(37,99,235,0.15)]"
+                  : "border-[#0f172a]/12 bg-white text-[#0f172a]/60 hover:border-[#0f172a]/20 hover:bg-[#f8fafc]"
               }`}
             >
               <input

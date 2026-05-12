@@ -37,6 +37,7 @@ urlpatterns = [
     path("auth/me/", views.MeView.as_view(), name="auth-me"),
     path("auth/change-password/", views.change_password_view, name="auth-change-password"),
     path("company/users/", views.CompanyUsersView.as_view(), name="company-users"),
+    path("iot/enroll/", views.device_enroll, name="iot-enroll"),
     path("iot/ingest/push/", views.iot_ingest_push, name="iot-ingest-push"),
     path("iot/ingest/bridge/", views.iot_ingest_bridge, name="iot-ingest-bridge"),
     path(

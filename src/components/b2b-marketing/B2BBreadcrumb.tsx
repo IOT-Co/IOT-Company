@@ -10,20 +10,20 @@ type B2BBreadcrumbProps = {
 export function B2BBreadcrumb({ items }: B2BBreadcrumbProps) {
   return (
     <nav
-      className="border-b border-[#04342c]/10 bg-[#e1f5ee]/55"
+      className="border-b border-[#0f172a]/10 bg-[#dbeafe]/55"
       aria-label="Breadcrumb"
     >
       <B2BContainer className="py-3 text-sm">
-        <ol className="flex flex-wrap items-center gap-2 text-[#04342c]/70">
+        <ol className="flex flex-wrap items-center gap-2 text-[#0f172a]/70">
           {items.map((item, i) => (
             <li key={`${item.label}-${i}`} className="flex items-center gap-2">
-              {i > 0 ? <span className="text-[#04342c]/35" aria-hidden>/</span> : null}
+              {i > 0 ? <span className="text-[#0f172a]/35" aria-hidden>/</span> : null}
               {item.href ? (
-                <Link href={item.href} className="font-medium text-[#0f6e56] hover:text-[#04342c]">
+                <Link href={item.href} className="font-medium text-[#2563eb] hover:text-[#0f172a]">
                   {item.label}
                 </Link>
               ) : (
-                <span className="font-medium text-[#04342c]">{item.label}</span>
+                <span className="font-medium text-[#0f172a]">{item.label}</span>
               )}
             </li>
           ))}

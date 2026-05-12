@@ -161,19 +161,19 @@ export function NotificationChannelsClient() {
       {open ? (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <button type="button" className="absolute inset-0 bg-black/60" aria-label="Close" onClick={() => setOpen(false)} />
-          <div className="relative z-10 w-full max-w-md rounded-sm border border-border bg-background p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div className="relative z-10 w-full max-w-md rounded-xl border border-border bg-background p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h2 className="font-display text-lg font-semibold text-foreground">Add notification channel</h2>
             <form onSubmit={createChannel} className="mt-4 space-y-3">
               <div>
                 <label className="text-xs font-semibold uppercase text-muted-foreground">Name</label>
-                <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm" placeholder="Ops Slack channel" />
+                <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Ops Slack channel" />
               </div>
               <div>
                 <label className="text-xs font-semibold uppercase text-muted-foreground">Type</label>
                 <select
                   value={channelType}
                   onChange={(e) => setChannelType(e.target.value as typeof channelType)}
-                  className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                 >
                   <option value="slack">Slack</option>
                   <option value="msteams">MS Teams</option>
@@ -189,7 +189,7 @@ export function NotificationChannelsClient() {
                     type="url"
                     value={webhookUrl}
                     onChange={(e) => setWebhookUrl(e.target.value)}
-                    className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                     placeholder={channelType === "slack" ? "https://hooks.slack.com/services/…" : "https://outlook.office.com/webhook/…"}
                   />
                 </div>
@@ -199,14 +199,14 @@ export function NotificationChannelsClient() {
                 <select
                   value={minSeverity}
                   onChange={(e) => setMinSeverity(e.target.value)}
-                  className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                 >
                   {SEVERITY_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>{o.label}</option>
                   ))}
                 </select>
               </div>
-              {formError ? <p className="text-sm text-red-700">{formError}</p> : null}
+              {formError ? <p className="text-sm text-danger">{formError}</p> : null}
               <div className="flex justify-end gap-2 pt-2">
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
                 <Button type="submit" variant="primary" disabled={pending}>{pending ? "Saving…" : "Add"}</Button>
@@ -216,7 +216,7 @@ export function NotificationChannelsClient() {
         </div>
       ) : null}
 
-      {deleteError ? <p className="mt-4 text-sm text-red-700">{deleteError}</p> : null}
+      {deleteError ? <p className="mt-4 text-sm text-danger">{deleteError}</p> : null}
       {failed || channels === null ? (
         <p className="mt-6 text-sm text-muted">{failed ? "Could not load notification channels." : "Loading…"}</p>
       ) : channels.length === 0 ? (
@@ -224,7 +224,7 @@ export function NotificationChannelsClient() {
           No notification channels configured. Add one to route alerts to Slack, MS Teams, or other endpoints.
         </p>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-sm border border-border">
+        <div className="mt-6 overflow-x-auto rounded-xl border border-border">
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-surface-muted">
@@ -240,7 +240,7 @@ export function NotificationChannelsClient() {
                 <tr key={ch.id} className="border-b border-border last:border-0">
                   <td className="px-4 py-3 font-medium">{ch.name}</td>
                   <td className="px-4 py-3">
-                    <span className="rounded-sm border border-border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <span className="rounded border border-border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                       {CHANNEL_TYPE_LABELS[ch.channel_type] ?? ch.channel_type}
                     </span>
                   </td>
@@ -252,7 +252,7 @@ export function NotificationChannelsClient() {
                     <td className="px-4 py-3">
                       <button
                         type="button"
-                        className="text-xs font-medium text-red-700 hover:text-red-600"
+                        className="text-xs font-medium text-danger hover:text-danger/80"
                         onClick={() => void deleteChannel(ch.id)}
                       >
                         Delete

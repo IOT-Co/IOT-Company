@@ -39,7 +39,7 @@ function LearningNewsletterForm() {
 
   if (status === "success") {
     return (
-      <p className="mt-8 text-sm font-medium text-[#0f6e56]">
+      <p className="mt-8 text-sm font-medium text-[#2563eb]">
         You&apos;re subscribed — thank you!
       </p>
     );
@@ -55,14 +55,14 @@ function LearningNewsletterForm() {
           placeholder="your@email.com"
           required
           disabled={status === "loading"}
-          className="min-h-[44px] w-full rounded-lg border border-[#04342c]/15 bg-white px-4 py-3 text-sm text-[#04342c] placeholder:text-[#04342c]/40 outline-none transition-all focus:border-[#0f6e56]/50 focus:ring-2 focus:ring-[#5dcaa5]/25 disabled:opacity-60"
+          className="min-h-[44px] w-full rounded-lg border border-[#0f172a]/15 bg-white px-4 py-3 text-sm text-[#0f172a] placeholder:text-[#0f172a]/40 outline-none transition-all focus:border-[#2563eb]/50 focus:ring-2 focus:ring-[#60a5fa]/25 disabled:opacity-60"
         />
         {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
       </div>
       <button
         type="submit"
         disabled={status === "loading"}
-        className="min-h-[44px] rounded-lg bg-[#04342c] px-6 py-3 text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#0f6e56] disabled:opacity-60"
+        className="min-h-[44px] rounded-lg bg-[#0f172a] px-6 py-3 text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#2563eb] disabled:opacity-60"
       >
         {status === "loading" ? "…" : "Subscribe"}
       </button>
@@ -74,91 +74,91 @@ const CATEGORIES = ["All", "News", "Technology", "Case Studies", "Magazine", "Po
 
 const ARTICLES = [
   {
-    id: "lorawan-remote-monitoring",
+    id: "food-safety-temperature-guide",
     category: "Technology",
-    title: "LoRaWAN v1.1 — What it means for remote monitoring deployments",
+    title: "Temperature monitoring best practices for food service businesses",
     excerpt:
-      "The new LoRaWAN specification brings key security and roaming enhancements that change how we design remote monitoring networks for infrastructure and mining applications.",
+      "A practical guide to setting up continuous temperature monitoring, configuring alerts, and generating HACCP-aligned logs for restaurants and food service operations.",
     date: "Apr 2025",
     readTime: "6 min",
     featured: true,
   },
   {
-    id: "gistm-tailings-compliance",
+    id: "restaurant-fridge-failure",
     category: "Case Studies",
-    title: "Tailings dam GISTM compliance with real-time piezometer networks",
+    title: "How a Toronto restaurant saved $3,200 in one night with automated alerts",
     excerpt:
-      "How a West African mining operation achieved Class A compliance under the Global Industry Standard on Tailings Management using a 38-point wireless piezometer network.",
+      "A walk-in freezer compressor failed at 11:30pm. EnviroWatch caught it. The owner dispatched a technician who resolved the fault before morning service — saving the entire stock.",
     date: "Mar 2025",
-    readTime: "8 min",
+    readTime: "5 min",
     featured: true,
   },
   {
-    id: "ndt-tofd",
+    id: "lorawan-commercial",
     category: "News",
-    title: "TestoGauge expands NDT services to include advanced TOFD ultrasonic testing",
+    title: "EnviroWatch expands sensor compatibility with new LoRaWAN gateway support",
     excerpt:
-      "Time-of-flight diffraction (TOFD) provides superior flaw sizing accuracy for critical weld inspection in pressure vessels and pipelines.",
+      "The new ConnectHub Gateway adds long-range LoRaWAN connectivity for large warehouses and multi-building commercial campuses.",
     date: "Feb 2025",
     readTime: "3 min",
     featured: false,
   },
   {
-    id: "bridge-shm-fatigue",
+    id: "haccp-2026",
     category: "Technology",
-    title: "Fatigue life extension through structural health monitoring",
+    title: "HACCP temperature monitoring requirements for food businesses in 2026",
     excerpt:
-      "How continuous strain monitoring on a 25-year-old cable-stayed bridge extended its service life by 8 years and deferred a $4.2M deck replacement.",
+      "What food safety regulators expect from temperature monitoring programs — and how automated continuous logging replaces manual checklists for HACCP compliance.",
     date: "Jan 2025",
     readTime: "7 min",
     featured: false,
   },
   {
-    id: "satellite-iot",
+    id: "wifi-vs-lorawan",
     category: "Technology",
-    title: "Satellite IoT for truly off-grid monitoring sites",
+    title: "WiFi vs. LoRaWAN: choosing the right connectivity for commercial monitoring",
     excerpt:
-      "Iridium and Inmarsat integration brings real-time sensor data from mountain pipelines, remote dams, and offshore platforms where cellular coverage ends.",
+      "A practical comparison of connectivity options for businesses deploying temperature and humidity sensors — from single-site restaurants to multi-building warehouses.",
     date: "Dec 2024",
     readTime: "5 min",
     featured: false,
   },
   {
-    id: "digital-twin-infrastructure",
+    id: "humidity-warehouses",
     category: "Technology",
-    title: "Digital twins for infrastructure — hype vs. reality",
+    title: "Humidity monitoring in warehouses: what most businesses miss",
     excerpt:
-      "A practical look at what digital twin integration actually delivers for bridge and dam operators today, and what remains aspirational.",
+      "Temperature gets all the attention, but uncontrolled humidity causes product spoilage, mold, and compliance failures. Here's what to monitor and where to place sensors.",
     date: "Nov 2024",
-    readTime: "9 min",
+    readTime: "8 min",
     featured: false,
   },
   {
-    id: "podcast-ep12",
+    id: "podcast-pharmacy",
     category: "Podcast",
-    title: "Ep 12 — The engineer behind the early warning system that saved a highway",
+    title: "Ep 12 — How one pharmacy manager automated compliance reporting",
     excerpt:
-      "We speak with the geotechnical engineer who designed the slope monitoring network that automatically closed a mountain highway minutes before a major failure.",
+      "We speak with a pharmacy manager who replaced manual twice-daily temperature logs with automated monitoring — and sailed through the next regulatory audit.",
     date: "Oct 2024",
-    readTime: "42 min",
+    readTime: "38 min",
     featured: false,
   },
   {
     id: "magazine-issue8",
     category: "Magazine",
-    title: "TestoGauge Monitor — Issue 8",
+    title: "EnviroWatch Monitor — Issue 8",
     excerpt:
-      "This issue covers port infrastructure monitoring, deep foundation testing best practices, and a profile of our NDT team in the Middle East.",
+      "This issue covers cold chain compliance for pharmacies, temperature alert best practices, and a case study on multi-zone warehouse monitoring.",
     date: "Sep 2024",
     readTime: "20 min read",
     featured: false,
   },
   {
-    id: "landslide-ews-case",
+    id: "warehouse-case",
     category: "Case Studies",
-    title: "94% reduction in manual highway closures with automated landslide monitoring",
+    title: "Multi-zone warehouse monitoring: $12,000 product loss avoided by early detection",
     excerpt:
-      "A mountain highway operator replaced costly manual inspections with a GNSS and piezometer network that triggers road closure automatically.",
+      "A 3PL warehouse serving food and pharmaceutical clients installed zone-based monitoring to satisfy a client audit. Within weeks, an early temperature alert prevented a major product loss.",
     date: "Aug 2024",
     readTime: "6 min",
     featured: false,
@@ -175,13 +175,13 @@ export default function LearningPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-[#04342c]/10 bg-[#e1f5ee]/40 pb-16 pt-28 sm:pb-20 sm:pt-32">
+      <section className="relative overflow-hidden border-b border-[#0f172a]/10 bg-[#dbeafe]/40 pb-16 pt-28 sm:pb-20 sm:pt-32">
         <div
           className="pointer-events-none absolute inset-0 opacity-90"
           aria-hidden
           style={{
             backgroundImage:
-              "linear-gradient(to bottom, #ffffff 0%, transparent 55%), radial-gradient(circle at 72% 18%, rgba(93,202,165,0.18) 0, transparent 46%)",
+              "linear-gradient(to bottom, #ffffff 0%, transparent 55%), radial-gradient(circle at 72% 18%, rgba(96,165,250,0.18) 0, transparent 46%)",
           }}
         />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -190,7 +190,7 @@ export default function LearningPage() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1 }}
-            className="mt-5 max-w-3xl font-display text-4xl font-bold tracking-tight text-[#04342c] sm:text-5xl lg:text-6xl"
+            className="mt-5 max-w-3xl font-display text-4xl font-bold tracking-tight text-[#0f172a] sm:text-5xl lg:text-6xl"
           >
             Technical knowledge.
             <br />
@@ -200,15 +200,15 @@ export default function LearningPage() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.22 }}
-            className="mt-5 max-w-xl text-lg leading-relaxed text-[#04342c]/75"
+            className="mt-5 max-w-xl text-lg leading-relaxed text-[#0f172a]/75"
           >
-            News, technology deep-dives, case studies, magazine issues, and podcast episodes from the TestoGauge
-            engineering team.
+            News, technology deep-dives, case studies, and updates from the EnviroWatch
+            team.
           </motion.p>
         </div>
       </section>
 
-      <div className="sticky top-16 z-40 border-b border-[#04342c]/10 bg-[#f7faf9]/95 backdrop-blur-md supports-[backdrop-filter]:bg-[#f7faf9]/88">
+      <div className="sticky top-16 z-40 border-b border-[#0f172a]/10 bg-[#f8fafc]/95 backdrop-blur-md supports-[backdrop-filter]:bg-[#f8fafc]/88">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex gap-2 overflow-x-auto py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {CATEGORIES.map((cat) => (
@@ -218,8 +218,8 @@ export default function LearningPage() {
                 onClick={() => setActiveCategory(cat)}
                 className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors duration-200 ${
                   activeCategory === cat
-                    ? "border-[#0f6e56] bg-[#0f6e56] text-white"
-                    : "border-[#04342c]/15 bg-white text-[#04342c]/75 hover:border-[#0f6e56]/35"
+                    ? "border-[#2563eb] bg-[#2563eb] text-white"
+                    : "border-[#0f172a]/15 bg-white text-[#0f172a]/75 hover:border-[#2563eb]/35"
                 }`}
               >
                 {cat}
@@ -233,7 +233,7 @@ export default function LearningPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {featured.length > 0 && (
             <div className="mb-14">
-              <p className="mb-6 text-xs font-bold uppercase tracking-[0.2em] text-[#04342c]/45">Featured</p>
+              <p className="mb-6 text-xs font-bold uppercase tracking-[0.2em] text-[#0f172a]/45">Featured</p>
               <div className="grid gap-4 md:grid-cols-2">
                 {featured.map((article, i) => (
                   <motion.div
@@ -245,28 +245,28 @@ export default function LearningPage() {
                   >
                     <Link
                       href="/learning"
-                      className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#04342c]/12 bg-white shadow-sm transition-all hover:border-[#0f6e56]/35 hover:shadow-md"
+                      className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#0f172a]/12 bg-white shadow-sm transition-all hover:border-[#2563eb]/35 hover:shadow-md"
                     >
                       <div
                         className="h-44 w-full"
                         style={{
-                          background: "linear-gradient(135deg, #e1f5ee 0%, #c8ebe0 45%, #a8dcc8 100%)",
+                          background: "linear-gradient(135deg, #dbeafe 0%, #c8ebe0 45%, #a8dcc8 100%)",
                         }}
                       />
                       <div className="flex flex-1 flex-col p-6">
                         <div className="flex items-center gap-3">
-                          <span className="rounded bg-[#e1f5ee] px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-[#0f6e56]">
+                          <span className="rounded bg-[#dbeafe] px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-[#2563eb]">
                             {article.category}
                           </span>
-                          <span className="text-xs text-[#04342c]/45">{article.readTime}</span>
+                          <span className="text-xs text-[#0f172a]/45">{article.readTime}</span>
                         </div>
-                        <h3 className="mt-3 flex-1 font-display text-xl font-semibold leading-snug text-[#04342c]">
+                        <h3 className="mt-3 flex-1 font-display text-xl font-semibold leading-snug text-[#0f172a]">
                           {article.title}
                         </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-[#04342c]/70">{article.excerpt}</p>
-                        <div className="mt-4 flex items-center justify-between text-xs text-[#04342c]/50">
+                        <p className="mt-2 text-sm leading-relaxed text-[#0f172a]/70">{article.excerpt}</p>
+                        <div className="mt-4 flex items-center justify-between text-xs text-[#0f172a]/50">
                           <span>{article.date}</span>
-                          <ArrowRight className="h-3.5 w-3.5 text-[#04342c]/40 transition-transform group-hover:translate-x-1 group-hover:text-[#0f6e56]" />
+                          <ArrowRight className="h-3.5 w-3.5 text-[#0f172a]/40 transition-transform group-hover:translate-x-1 group-hover:text-[#2563eb]" />
                         </div>
                       </div>
                     </Link>
@@ -278,7 +278,7 @@ export default function LearningPage() {
 
           {rest.length > 0 && (
             <>
-              <p className="mb-6 text-xs font-bold uppercase tracking-[0.2em] text-[#04342c]/45">
+              <p className="mb-6 text-xs font-bold uppercase tracking-[0.2em] text-[#0f172a]/45">
                 {activeCategory === "All" ? "All articles" : activeCategory}
               </p>
               <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -292,18 +292,18 @@ export default function LearningPage() {
                   >
                     <Link
                       href="/learning"
-                      className="group flex h-full flex-col rounded-xl border border-[#04342c]/12 bg-[#f7faf9] p-5 transition-all hover:border-[#0f6e56]/35 hover:bg-white"
+                      className="group flex h-full flex-col rounded-xl border border-[#0f172a]/12 bg-[#f8fafc] p-5 transition-all hover:border-[#2563eb]/35 hover:bg-white"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="rounded bg-[#e1f5ee] px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-[#0f6e56]">
+                        <span className="rounded bg-[#dbeafe] px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-[#2563eb]">
                           {article.category}
                         </span>
-                        <span className="text-xs text-[#04342c]/45">{article.readTime}</span>
+                        <span className="text-xs text-[#0f172a]/45">{article.readTime}</span>
                       </div>
-                      <h3 className="mt-3 flex-1 font-semibold leading-snug text-[#04342c]">{article.title}</h3>
-                      <div className="mt-3 flex items-center justify-between text-xs text-[#04342c]/50">
+                      <h3 className="mt-3 flex-1 font-semibold leading-snug text-[#0f172a]">{article.title}</h3>
+                      <div className="mt-3 flex items-center justify-between text-xs text-[#0f172a]/50">
                         <span>{article.date}</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1 group-hover:text-[#0f6e56]" />
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1 group-hover:text-[#2563eb]" />
                       </div>
                     </Link>
                   </motion.div>
@@ -313,12 +313,12 @@ export default function LearningPage() {
           )}
 
           {filtered.length === 0 && (
-            <div className="py-20 text-center text-sm text-[#04342c]/50">No articles in this category yet.</div>
+            <div className="py-20 text-center text-sm text-[#0f172a]/50">No articles in this category yet.</div>
           )}
         </div>
       </section>
 
-      <section className="border-t border-[#04342c]/10 bg-[#f1efe8] py-20">
+      <section className="border-t border-[#0f172a]/10 bg-[#f1f5f9] py-20">
         <div className="mx-auto max-w-xl px-4 sm:px-6">
           <SectionLabel variant="onLight">Newsletter</SectionLabel>
           <motion.h2
@@ -326,11 +326,11 @@ export default function LearningPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="mt-4 font-display text-3xl font-bold tracking-tight text-[#04342c]"
+            className="mt-4 font-display text-3xl font-bold tracking-tight text-[#0f172a]"
           >
             Stay ahead of the field
           </motion.h2>
-          <p className="mt-3 text-[#04342c]/70">
+          <p className="mt-3 text-[#0f172a]/70">
             Monthly technical dispatches from our engineering team — no marketing, just substance.
           </p>
           <LearningNewsletterForm />

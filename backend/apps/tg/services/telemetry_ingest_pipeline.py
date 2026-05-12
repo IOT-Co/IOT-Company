@@ -111,7 +111,10 @@ def ingest_telemetry_core(
     evaluate_device_health_alerts(device)
 
     alerts = evaluate_telemetry_for_alerts(reading)
-    analyze_telemetry_ai_task.delay(reading.id)
+    try:
+        analyze_telemetry_ai_task.delay(reading.id)
+    except Exception:
+        pass  # AI analysis is best-effort; broker unavailability must not block device readings
     payload = {
         "type": "telemetry",
         "reading_id": reading.id,

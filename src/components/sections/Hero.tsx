@@ -5,10 +5,10 @@ import { useReducedMotionAfterMount } from "@/components/ui/Motion";
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 
-const line1 = "Precision Monitoring";
-const line2 = "for Critical Structures";
+const line1 = "Real-Time Environmental";
+const line2 = "Monitoring for Business";
 const subheading =
-  "Advanced instrumentation and real-time monitoring solutions for geotechnical, structural, and infrastructure applications.";
+  "Smart sensors and instant alerts for commercial spaces — restaurants, pharmacies, cold storage, warehouses, server rooms, and more.";
 
 const lineEase = [0.22, 1, 0.36, 1] as const;
 
@@ -30,7 +30,7 @@ export function Hero() {
     <section
       ref={ref}
       className="relative flex min-h-[100dvh] flex-col justify-center overflow-hidden pt-20 pb-20 sm:pt-24"
-      aria-label="TESTOGAUGE hero"
+      aria-label="EnviroWatch hero"
     >
       <motion.div
         style={{ y, opacity }}
@@ -53,8 +53,8 @@ export function Hero() {
         ) : (
           <div className="absolute left-1/2 top-[18%] h-[min(88vw,640px)] w-[min(88vw,640px)] -translate-x-1/2 rounded-full bg-accent/22 blur-[100px]" />
         )}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(59,130,246,0.12),transparent)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_80%_60%,rgba(59,130,246,0.05),transparent)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(37,99,235,0.12),transparent)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_80%_60%,rgba(37,99,235,0.05),transparent)]" />
         <div className="tg-noise absolute inset-0" />
         <div
           className="absolute inset-0 opacity-60 [background-size:56px_56px]"
@@ -77,11 +77,11 @@ export function Hero() {
           className="max-w-4xl"
         >
           <p className="mb-6 text-xs font-semibold uppercase tracking-[0.25em] text-accent">
-            TESTOGAUGE
+            ENVIROWATCH
           </p>
           <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl xl:text-7xl">
             <span className="sr-only">
-              Precision Monitoring for Critical Structures
+              Real-Time Environmental Monitoring for Business
             </span>
             <span className="block overflow-hidden" aria-hidden>
               <motion.span

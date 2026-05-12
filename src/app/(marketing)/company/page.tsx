@@ -16,61 +16,61 @@ const COMPANY_STATS = [
 
 const VALUES = [
   {
-    title: "Engineering Integrity",
-    desc: "We never compromise on measurement accuracy. Every system is designed to recognised international standards with full calibration traceability.",
+    title: "Reliability First",
+    desc: "An alert that arrives late is almost as bad as no alert at all. We engineer for consistent, timely data delivery — with offline buffering and redundant notification paths.",
     Icon: Target,
   },
   {
-    title: "Safety First",
-    desc: "Our monitoring systems protect lives. We treat every project as if our own families live downstream of that dam or drive across that bridge.",
+    title: "Simple by Design",
+    desc: "Monitoring should not require an IT team or an engineering degree. We build hardware and software that any business owner or manager can deploy, understand, and act on.",
     Icon: Shield,
   },
   {
     title: "Technical Excellence",
-    desc: "Our team includes certified geotechnical engineers, structural engineers, NDT technicians, and data scientists committed to best-in-class delivery.",
+    desc: "Our team includes product engineers, firmware developers, data scientists, and commercial specialists committed to building the most reliable monitoring platform for businesses.",
     Icon: FlaskConical,
   },
   {
     title: "Client Partnership",
-    desc: "We are not a supplier — we are a long-term technical partner who understands your asset, your risk profile, and your regulatory environment.",
+    desc: "We are not a supplier — we are a long-term partner who understands your business type, your compliance requirements, and your operational context.",
     Icon: Users,
   },
 ];
 
 const CERTIFICATIONS = [
   { code: "ISO 9001:2015", name: "Quality Management System" },
-  { code: "ISO 17025", name: "Calibration Laboratory Accreditation" },
-  { code: "CEEN", name: "Professional Engineering Certification" },
-  { code: "PCN / ASNT", name: "NDT Personnel Certification" },
-  { code: "IECEx", name: "Hazardous Area Equipment" },
-  { code: "ATEX", name: "Explosive Atmosphere Compliance" },
-  { code: "CSA", name: "Canadian Standards Association" },
-  { code: "ASTM", name: "American Standards Compliant" },
+  { code: "ISO/IEC 27001", name: "Information Security Management" },
+  { code: "SOC 2 Type II", name: "Cloud Security & Data Privacy" },
+  { code: "HACCP Aligned", name: "Food Safety Monitoring Standards" },
+  { code: "USP 1079", name: "Pharmaceutical Storage Compliance" },
+  { code: "WHO PQS", name: "Cold Chain Equipment Standards" },
+  { code: "CSA IoT", name: "Canadian IoT Device Standards" },
+  { code: "FCC / IC", name: "Radio Equipment Certification" },
 ];
 
 const LEADERSHIP = [
-  { name: "Ahmad Rezaei", title: "Chief Executive Officer", background: "MSc Geotechnical Engineering, 20 years infrastructure monitoring" },
-  { name: "Dr. Sophie Mercier", title: "Chief Technology Officer", background: "PhD Structural Engineering, IoT systems architecture" },
-  { name: "James Okafor", title: "VP Engineering Services", background: "MSc Civil Engineering, NDT Level III, 15 years field operations" },
-  { name: "Priya Nair", title: "VP Data & Software", background: "MSc Computer Science, industrial IoT platforms and digital twins" },
+  { name: "Ali Mirzaasgari", title: "Co-founder & CEO", background: "Sets product direction and go-to-market strategy — focused on making real-time environmental monitoring accessible to every commercial business" },
+  { name: "Omid Kheirizadeh", title: "Co-founder & Engineering Director", background: "Leads hardware engineering and firmware development, ensuring every device delivers accurate, reliable readings in commercial environments" },
+  { name: "Matin Movahedi", title: "Co-founder & CTO", background: "Drives platform architecture and data pipelines, building the cloud software that turns sensor readings into actionable business intelligence" },
+  { name: "Sarah Chen", title: "VP Customer Success", background: "Leads onboarding, support, and compliance program design — helping businesses get full value from their monitoring programs" },
 ];
 
 const PARTNERS = [
-  "Siemens", "Endress+Hauser", "Campbell Scientific", "Geokon", "RST Instruments",
-  "Trimble", "Leica Geosystems", "Emerson", "Yokogawa", "ABB",
+  "Sensirion", "Texas Instruments", "Nordic Semiconductor", "Semtech",
+  "AWS IoT", "Twilio", "Stripe", "Vercel", "Cloudflare", "Supabase",
 ];
 
 export default function CompanyPage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-[#04342c]/10 bg-[#e1f5ee]/40 pb-16 pt-28 sm:pb-20 sm:pt-32">
+      <section className="relative overflow-hidden border-b border-[#0f172a]/10 bg-[#dbeafe]/40 pb-16 pt-28 sm:pb-20 sm:pt-32">
         <div
           className="pointer-events-none absolute inset-0 opacity-90"
           aria-hidden
           style={{
             backgroundImage:
-              "linear-gradient(to bottom, #ffffff 0%, transparent 55%), radial-gradient(circle at 72% 18%, rgba(93,202,165,0.18) 0, transparent 46%)",
+              "linear-gradient(to bottom, #ffffff 0%, transparent 55%), radial-gradient(circle at 72% 18%, rgba(96,165,250,0.18) 0, transparent 46%)",
           }}
         />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -79,7 +79,7 @@ export default function CompanyPage() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1 }}
-            className="mt-5 max-w-3xl font-display text-4xl font-bold tracking-tight text-[#04342c] sm:text-5xl lg:text-6xl"
+            className="mt-5 max-w-3xl font-display text-4xl font-bold tracking-tight text-[#0f172a] sm:text-5xl lg:text-6xl"
           >
             We protect what matters most
           </motion.h1>
@@ -87,9 +87,9 @@ export default function CompanyPage() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.22 }}
-            className="mt-5 max-w-xl text-lg leading-relaxed text-[#04342c]/75"
+            className="mt-5 max-w-xl text-lg leading-relaxed text-[#0f172a]/75"
           >
-            TestoGauge is a global industrial IoT, monitoring, sensing, and engineering solutions company. Since 2008 we have protected infrastructure, industrial assets, and the environment in over 40 countries.
+            EnviroWatch is a commercial environmental monitoring company. We help restaurants, pharmacies, cold storage facilities, warehouses, server rooms, and businesses protect their operations with real-time sensor data and smart alerting.
           </motion.p>
         </div>
       </section>
@@ -108,7 +108,7 @@ export default function CompanyPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.1 }}
-                className="mt-5 font-display text-4xl font-bold tracking-tight text-[#04342c] sm:text-5xl"
+                className="mt-5 font-display text-4xl font-bold tracking-tight text-[#0f172a] sm:text-5xl"
               >
                 To make the invisible visible, in real time.
               </motion.h2>
@@ -117,16 +117,16 @@ export default function CompanyPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.2 }}
-                className="mt-4 text-lg leading-relaxed text-[#04342c]/70"
+                className="mt-4 text-lg leading-relaxed text-[#0f172a]/70"
               >
-                Infrastructure fails silently. Slope movements begin imperceptibly. Pressure builds before it erupts. Our mission is to deploy measurement systems that catch these signals early — giving engineers and operators the time and data they need to act before failure occurs.
+                Equipment fails silently. A fridge compressor degrades over hours. A server room heats up on a quiet weekend. A medication storage unit drifts out of range overnight. Our mission is to put real-time environmental intelligence into every commercial space — so business owners and managers can act before a silent failure becomes a costly one.
               </motion.p>
               <motion.p
                 initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.3 }}
-                className="mt-4 text-base leading-relaxed text-[#04342c]/65"
+                className="mt-4 text-base leading-relaxed text-[#0f172a]/65"
               >
                 We measure. We monitor. We prevent.
               </motion.p>
@@ -141,11 +141,11 @@ export default function CompanyPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="rounded-xl border border-[#04342c]/12 bg-[#f7faf9] p-5 transition-shadow hover:shadow-md"
+                  className="rounded-xl border border-[#0f172a]/12 bg-[#f8fafc] p-5 transition-shadow hover:shadow-md"
                 >
                   <v.Icon className="h-5 w-5 text-brand" />
-                  <h3 className="mt-3 font-semibold text-[#04342c]">{v.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#04342c]/65">{v.desc}</p>
+                  <h3 className="mt-3 font-semibold text-[#0f172a]">{v.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#0f172a]/65">{v.desc}</p>
                 </motion.div>
               ))}
             </div>
@@ -154,7 +154,7 @@ export default function CompanyPage() {
       </section>
 
       {/* Certifications */}
-      <section id="certifications" className="border-t border-[#04342c]/10 bg-white py-24">
+      <section id="certifications" className="border-t border-[#0f172a]/10 bg-white py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-14">
             <SectionLabel variant="onLight">Standards & Certifications</SectionLabel>
@@ -163,13 +163,13 @@ export default function CompanyPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="mt-4 font-display text-4xl font-bold tracking-tight text-[#04342c] sm:text-5xl"
+              className="mt-4 font-display text-4xl font-bold tracking-tight text-[#0f172a] sm:text-5xl"
             >
               Qualified. Certified. Accountable.
             </motion.h2>
           </div>
 
-          <div className="grid gap-px overflow-hidden rounded-xl border border-[#04342c]/12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-px overflow-hidden rounded-xl border border-[#0f172a]/12 sm:grid-cols-2 lg:grid-cols-4">
             {CERTIFICATIONS.map((cert, i) => (
               <motion.div
                 key={cert.code}
@@ -177,10 +177,10 @@ export default function CompanyPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.45, delay: i * 0.07 }}
-                className="bg-[#f7faf9] p-6 transition-colors hover:bg-[#eef8f3]"
+                className="bg-[#f8fafc] p-6 transition-colors hover:bg-[#eff6ff]"
               >
                 <p className="font-display text-xl font-bold text-brand">{cert.code}</p>
-                <p className="mt-2 text-sm text-[#04342c]/70">{cert.name}</p>
+                <p className="mt-2 text-sm text-[#0f172a]/70">{cert.name}</p>
               </motion.div>
             ))}
           </div>
@@ -188,7 +188,7 @@ export default function CompanyPage() {
       </section>
 
       {/* Leadership */}
-      <section className="border-t border-[#04342c]/10 bg-white py-24">
+      <section className="border-t border-[#0f172a]/10 bg-white py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-14">
             <SectionLabel variant="onLight">Leadership</SectionLabel>
@@ -197,9 +197,9 @@ export default function CompanyPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="mt-4 font-display text-4xl font-bold tracking-tight text-[#04342c] sm:text-5xl"
+              className="mt-4 font-display text-4xl font-bold tracking-tight text-[#0f172a] sm:text-5xl"
             >
-              Engineers leading engineers
+              The team behind EnviroWatch
             </motion.h2>
           </div>
 
@@ -211,16 +211,16 @@ export default function CompanyPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="rounded-xl border border-[#04342c]/12 bg-[#f7faf9] p-6 transition-shadow hover:shadow-md"
+                className="rounded-xl border border-[#0f172a]/12 bg-[#f8fafc] p-6 transition-shadow hover:shadow-md"
               >
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-[#e1f5ee]">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-[#dbeafe]">
                   <span className="font-display text-lg font-bold text-brand">
                     {person.name.split(" ").map((n) => n[0]).join("")}
                   </span>
                 </div>
-                <h3 className="font-semibold text-[#04342c]">{person.name}</h3>
+                <h3 className="font-semibold text-[#0f172a]">{person.name}</h3>
                 <p className="mt-1 text-sm font-medium text-brand">{person.title}</p>
-                <p className="mt-2 text-xs leading-relaxed text-[#04342c]/65">{person.background}</p>
+                <p className="mt-2 text-xs leading-relaxed text-[#0f172a]/65">{person.background}</p>
               </motion.div>
             ))}
           </div>
@@ -228,20 +228,20 @@ export default function CompanyPage() {
       </section>
 
       {/* Safety + R&D */}
-      <section className="border-t border-[#04342c]/10 bg-white py-20">
+      <section className="border-t border-[#0f172a]/10 bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
             <div>
               <SectionLabel variant="onLight">Safety</SectionLabel>
-              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#04342c]">
+              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#0f172a]">
                 Safety is non-negotiable
               </h2>
-              <p className="mt-4 text-[#04342c]/70">
-                All TestoGauge field personnel operate under a formal Health, Safety & Environment management system. Site-specific safety plans, HAZOP reviews, and PTW compliance are standard for every project.
+              <p className="mt-4 text-[#0f172a]/70">
+                All EnviroWatch installations are carried out under documented quality and safety protocols. Device setup, configuration validation, and alert testing are standard for every deployment.
               </p>
               <ul className="mt-6 space-y-2">
-                {["Zero harm target", "OHSAS 18001 aligned HSE system", "Mandatory site induction for all personnel", "Incident reporting and learning system"].map((item) => (
-                  <li key={item} className="flex items-center gap-2 text-sm text-[#04342c]/70">
+                {["Documented device validation and alert testing for every deployment", "Quality management system — ISO 9001:2015 aligned", "Data security and privacy by design — SOC 2 Type II", "Incident reporting and continuous improvement process"].map((item) => (
+                  <li key={item} className="flex items-center gap-2 text-sm text-[#0f172a]/70">
                     <span className="h-1 w-1 rounded-full bg-brand" />
                     {item}
                   </li>
@@ -250,15 +250,15 @@ export default function CompanyPage() {
             </div>
             <div>
               <SectionLabel variant="onLight">R&amp;D</SectionLabel>
-              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#04342c]">
+              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#0f172a]">
                 Continuous innovation
               </h2>
-              <p className="mt-4 text-[#04342c]/70">
-                Our R&D team works at the intersection of sensor physics, wireless communications, and data science — developing the next generation of monitoring systems for extreme environments and emerging regulatory requirements.
+              <p className="mt-4 text-[#0f172a]/70">
+                Our R&D team works at the intersection of sensor hardware, wireless communications, and cloud data science — developing the next generation of monitoring systems for commercial environments and evolving compliance requirements.
               </p>
               <ul className="mt-6 space-y-2">
                 {["AI-assisted anomaly detection", "Ultra-low-power MEMS sensor platforms", "Satellite IoT integration", "Digital twin development"].map((item) => (
-                  <li key={item} className="flex items-center gap-2 text-sm text-[#04342c]/70">
+                  <li key={item} className="flex items-center gap-2 text-sm text-[#0f172a]/70">
                     <span className="h-1 w-1 rounded-full bg-brand" />
                     {item}
                   </li>
@@ -270,7 +270,7 @@ export default function CompanyPage() {
       </section>
 
       {/* Partners */}
-      <section id="partners" className="border-t border-[#04342c]/10 bg-white py-20">
+      <section id="partners" className="border-t border-[#0f172a]/10 bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10">
             <SectionLabel variant="onLight">Partners</SectionLabel>
@@ -279,7 +279,7 @@ export default function CompanyPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="mt-4 font-display text-3xl font-bold tracking-tight text-[#04342c]"
+              className="mt-4 font-display text-3xl font-bold tracking-tight text-[#0f172a]"
             >
               Trusted technology partners
             </motion.h2>
@@ -293,9 +293,9 @@ export default function CompanyPage() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.05 }}
-                className="rounded-lg border border-[#04342c]/12 bg-[#f7faf9] px-5 py-2.5"
+                className="rounded-lg border border-[#0f172a]/12 bg-[#f8fafc] px-5 py-2.5"
               >
-                <span className="text-sm font-semibold text-[#04342c]/60">{partner}</span>
+                <span className="text-sm font-semibold text-[#0f172a]/60">{partner}</span>
               </motion.div>
             ))}
           </div>
@@ -303,7 +303,7 @@ export default function CompanyPage() {
       </section>
 
       {/* Careers */}
-      <section id="careers" className="border-t border-[#04342c]/10 bg-white py-20">
+      <section id="careers" className="border-t border-[#0f172a]/10 bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-2 lg:items-end">
             <div>
@@ -313,7 +313,7 @@ export default function CompanyPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.1 }}
-                className="mt-4 font-display text-4xl font-bold tracking-tight text-[#04342c] sm:text-5xl"
+                className="mt-4 font-display text-4xl font-bold tracking-tight text-[#0f172a] sm:text-5xl"
               >
                 Build the future of monitoring
               </motion.h2>
@@ -322,21 +322,21 @@ export default function CompanyPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.2 }}
-                className="mt-4 max-w-xl text-lg text-[#04342c]/70"
+                className="mt-4 max-w-xl text-lg text-[#0f172a]/70"
               >
                 We hire engineers, data scientists, and technical specialists who want to work on problems that matter — protecting critical infrastructure around the world.
               </motion.p>
             </div>
             <div className="flex flex-wrap gap-4 lg:justify-end">
               <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-none bg-brand px-7 py-3.5 text-sm font-bold uppercase tracking-wider text-black transition-all hover:bg-brand-dim"
+                href="/careers"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#0f172a] px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#2563eb]"
               >
                 View open positions
               </Link>
               <Link
-                href="mailto:careers@testogauge.com"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#04342c]/20 bg-white px-7 py-3.5 text-sm font-bold uppercase tracking-wider text-[#04342c] transition-all hover:border-[#0f6e56]/40 hover:text-[#0f6e56]"
+                href="mailto:careers@envirowatch.com"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#0f172a]/20 bg-white px-7 py-3.5 text-sm font-bold uppercase tracking-wider text-[#0f172a] transition-all hover:border-[#2563eb]/40 hover:text-[#2563eb]"
               >
                 Send your CV
               </Link>
@@ -346,8 +346,8 @@ export default function CompanyPage() {
       </section>
 
       <CTASection
-        heading="Work with TestoGauge"
-        subheading="Whether you're an asset owner, engineer, or contractor — we're ready to discuss your monitoring requirements."
+        heading="Work with EnviroWatch"
+        subheading="Whether you're a business owner, facility manager, or operations team — we're ready to discuss your monitoring requirements."
         primaryLabel="Contact Us"
         secondaryLabel="Explore Services"
         secondaryHref="/services"

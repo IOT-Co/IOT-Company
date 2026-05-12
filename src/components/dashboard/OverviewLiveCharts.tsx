@@ -124,62 +124,69 @@ function OverviewFetchedCharts({
   const cells = useMemo(() => {
     if (chartFetchError) {
       return (
-        <WidgetShell
-          title="Live charts unavailable"
-          subtitle="Could not load devices for this program"
-          className="md:col-span-2 xl:col-span-3 2xl:col-span-4"
-        >
-          <p className="text-sm text-muted-foreground">
-            Fix the connection or session, then retry. Sample demo charts are
-            shown only when you are not signed in with a live API.
-          </p>
-          {chartFailureHint ? (
-            <p className="mt-2 text-xs text-muted-foreground">{chartFailureHint}</p>
-          ) : null}
-          <Button
-            type="button"
-            variant="outline"
-            className="mt-4"
-            onClick={retryCharts}
-          >
-            Retry
-          </Button>
-        </WidgetShell>
+        <>
+          <WidgetShell title="Live charts unavailable" subtitle="Could not load devices">
+            <div className="flex h-[185px] flex-col justify-center">
+              <p className="text-sm text-muted-foreground">
+                Fix the connection or session, then retry.
+              </p>
+              {chartFailureHint ? (
+                <p className="mt-2 text-xs text-muted-foreground">{chartFailureHint}</p>
+              ) : null}
+              <Button type="button" variant="outline" className="mt-4 self-start" onClick={retryCharts}>
+                Retry
+              </Button>
+            </div>
+          </WidgetShell>
+          {overviewDemoKinds.slice(1).map((kind) => (
+            <WidgetShell key={kind} title="" span={1} aria-hidden>
+              <div className="h-[185px]" />
+            </WidgetShell>
+          ))}
+        </>
       );
     }
     if (specs === null) {
-      return overviewDemoKinds.map((kind) => (
-        <WidgetShell key={kind} title={kind.replace(/_/g, " ")} span={1}>
-          <div className="flex h-32 items-center justify-center rounded-sm bg-surface-muted text-xs text-muted-foreground">
-            Loading…
-          </div>
-        </WidgetShell>
-      ));
+      return (
+        <>
+          {overviewDemoKinds.map((kind) => (
+            <WidgetShell key={kind} title={kind.replace(/_/g, " ")} span={1}>
+              <div className="flex h-[185px] items-center justify-center rounded-sm bg-surface-muted text-xs text-muted-foreground animate-pulse">
+                Loading…
+              </div>
+            </WidgetShell>
+          ))}
+        </>
+      );
     }
     if (specs.length === 0) {
       const noDevices = deviceCount === 0;
       return (
-        <WidgetShell
-          title={noDevices ? "No devices in this program" : "No chart slots yet"}
-          subtitle={
-            noDevices
-              ? "Add field devices to see live modules here"
-              : "Devices are enrolled but no telemetry series map to overview slots"
-          }
-          className="md:col-span-2 xl:col-span-3 2xl:col-span-4"
-        >
-          <p className="text-sm text-muted-foreground">
-            {noDevices
-              ? "This program has no devices. Enroll hardware or pick another program in the header switcher."
-              : "Overview shows up to eight series from device type presentation. You can still inspect raw readings and pick series in the data explorer."}
-          </p>
-          <Link
-            href="/dashboard/data"
-            className="mt-4 inline-block text-sm font-medium text-accent hover:text-foreground"
+        <>
+          <WidgetShell
+            title={noDevices ? "No devices in this program" : "No chart slots yet"}
+            subtitle={noDevices ? "Add field devices to see live modules here" : "No telemetry series configured"}
           >
-            Open data explorer →
-          </Link>
-        </WidgetShell>
+            <div className="flex h-[185px] flex-col justify-center">
+              <p className="text-sm text-muted-foreground">
+                {noDevices
+                  ? "This program has no devices. Enroll hardware or pick another program."
+                  : "Overview shows up to eight series from device type presentation."}
+              </p>
+              <Link
+                href="/dashboard/data"
+                className="mt-4 inline-block text-sm font-medium text-accent hover:text-foreground"
+              >
+                Open data explorer →
+              </Link>
+            </div>
+          </WidgetShell>
+          {overviewDemoKinds.slice(1).map((kind) => (
+            <WidgetShell key={kind} title="" span={1} aria-hidden>
+              <div className="h-[185px]" />
+            </WidgetShell>
+          ))}
+        </>
       );
     }
     return specs.map(({ deviceId, deviceSerial, series }, idx) => {

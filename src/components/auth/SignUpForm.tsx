@@ -111,7 +111,7 @@ export function SignUpForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-7 space-y-3.5"
+      className="mt-4 space-y-2.5"
       aria-busy={pending}
     >
       <div className="grid gap-3 sm:grid-cols-2">
@@ -225,14 +225,14 @@ export function SignUpForm() {
             <div
               key={i}
               className={`h-1 min-w-[14px] flex-1 rounded-full transition-colors duration-200 ${
-                i < strengthScore ? "bg-[#0f6e56]" : "bg-[#04342c]/12"
+                i < strengthScore ? "bg-[#2563eb]" : "bg-[#0f172a]/12"
               }`}
             />
           ))}
         </div>
         <p
           id={strengthLiveId}
-          className="text-[11px] text-[#04342c]/50"
+          className="text-[11px] text-[#0f172a]/50"
           aria-live="polite"
         >
           8+ chars · {strengthText}
@@ -246,12 +246,12 @@ export function SignUpForm() {
           {error}
         </p>
       ) : null}
-      <div className="!mt-5 border-t border-[#04342c]/[0.06] pt-5">
+      <div className="!mt-3 border-t border-[#0f172a]/[0.06] pt-3">
         <Button
           type="submit"
           variant="primary"
           disabled={pending}
-          className="w-full min-w-0 !border-0 !bg-[#04342c] !text-white !shadow-[0_4px_16px_-2px_rgba(4,52,44,0.35)] hover:!bg-[#0f6e56] hover:!shadow-[0_6px_22px_-2px_rgba(4,52,44,0.38)]"
+          className="w-full min-w-0 !border-0 !bg-[#2563eb] !text-white !shadow-[0_4px_16px_-2px_rgba(37,99,235,0.35)] hover:!bg-[#1d4ed8] hover:!shadow-[0_6px_22px_-2px_rgba(37,99,235,0.45)]"
         >
           {pending ? (
             <span className="inline-flex items-center justify-center gap-2">

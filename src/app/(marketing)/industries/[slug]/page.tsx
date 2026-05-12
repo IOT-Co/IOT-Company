@@ -17,10 +17,10 @@ export default function IndustryDetailPage() {
 
   if (!industry) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center bg-[#f7faf9] px-4">
+      <div className="flex min-h-[50vh] items-center justify-center bg-[#f8fafc] px-4">
         <div className="text-center">
-          <h1 className="font-display text-3xl font-bold text-[#04342c]">Industry not found</h1>
-          <Link href="/industries" className="mt-4 inline-block text-sm font-semibold text-[#0f6e56] hover:underline">
+          <h1 className="font-display text-3xl font-bold text-[#0f172a]">Industry not found</h1>
+          <Link href="/industries" className="mt-4 inline-block text-sm font-semibold text-[#2563eb] hover:underline">
             ← Back to industries
           </Link>
         </div>
@@ -32,19 +32,19 @@ export default function IndustryDetailPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-[#04342c]/10 bg-[#e1f5ee]/45 pb-16 pt-28 sm:pb-20 sm:pt-32">
+      <section className="relative overflow-hidden border-b border-[#0f172a]/10 bg-[#dbeafe]/45 pb-16 pt-28 sm:pb-20 sm:pt-32">
         <div
           className="pointer-events-none absolute inset-0 opacity-90"
           aria-hidden
           style={{
             backgroundImage:
-              "linear-gradient(to bottom, #ffffff 0%, transparent 50%), radial-gradient(circle at 70% 20%, rgba(93,202,165,0.2) 0, transparent 45%)",
+              "linear-gradient(to bottom, #ffffff 0%, transparent 50%), radial-gradient(circle at 70% 20%, rgba(96,165,250,0.2) 0, transparent 45%)",
           }}
         />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Link
             href="/industries"
-            className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#04342c]/60 transition-colors hover:text-[#0f6e56]"
+            className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#0f172a]/60 transition-colors hover:text-[#2563eb]"
           >
             <ArrowLeft className="h-4 w-4" /> All industries
           </Link>
@@ -55,7 +55,7 @@ export default function IndustryDetailPage() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1 }}
-            className="mt-5 max-w-3xl font-display text-4xl font-bold tracking-tight text-[#04342c] sm:text-5xl lg:text-6xl"
+            className="mt-5 max-w-3xl font-display text-4xl font-bold tracking-tight text-[#0f172a] sm:text-5xl lg:text-6xl"
           >
             {industry.tagline}
           </motion.h1>
@@ -64,7 +64,7 @@ export default function IndustryDetailPage() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.22 }}
-            className="mt-5 max-w-xl text-lg leading-relaxed text-[#04342c]/75"
+            className="mt-5 max-w-xl text-lg leading-relaxed text-[#0f172a]/75"
           >
             {industry.description}
           </motion.p>
@@ -77,13 +77,13 @@ export default function IndustryDetailPage() {
           >
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#04342c] px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#0f6e56]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#0f172a] px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#2563eb]"
             >
               Request engineering consultation
             </Link>
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 border-b-2 border-[#04342c]/25 pb-0.5 text-sm font-semibold text-[#04342c] transition-colors hover:border-[#0f6e56] hover:text-[#0f6e56]"
+              className="inline-flex items-center gap-2 border-b-2 border-[#0f172a]/25 pb-0.5 text-sm font-semibold text-[#0f172a] transition-colors hover:border-[#2563eb] hover:text-[#2563eb]"
             >
               Explore products
             </Link>
@@ -91,7 +91,7 @@ export default function IndustryDetailPage() {
         </div>
       </section>
 
-      <section className="border-t border-[#04342c]/10 bg-white py-20">
+      <section className="border-t border-[#0f172a]/10 bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-14 lg:grid-cols-2">
             <div>
@@ -101,7 +101,7 @@ export default function IndustryDetailPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6 }}
-                className="mt-4 font-display text-3xl font-bold tracking-tight text-[#04342c]"
+                className="mt-4 font-display text-3xl font-bold tracking-tight text-[#0f172a]"
               >
                 Why monitoring matters here
               </motion.h2>
@@ -110,7 +110,7 @@ export default function IndustryDetailPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.1 }}
-                className="mt-4 text-base leading-relaxed text-[#04342c]/75"
+                className="mt-4 text-base leading-relaxed text-[#0f172a]/75"
               >
                 {industry.problem}
               </motion.p>
@@ -123,7 +123,7 @@ export default function IndustryDetailPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6 }}
-                className="mt-4 font-display text-3xl font-bold tracking-tight text-[#04342c]"
+                className="mt-4 font-display text-3xl font-bold tracking-tight text-[#0f172a]"
               >
                 What we solve
               </motion.h2>
@@ -135,7 +135,7 @@ export default function IndustryDetailPage() {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.4, delay: i * 0.08 }}
-                    className="flex items-start gap-3 text-sm text-[#04342c]/75"
+                    className="flex items-start gap-3 text-sm text-[#0f172a]/75"
                   >
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
                     {ch}
@@ -147,7 +147,7 @@ export default function IndustryDetailPage() {
         </div>
       </section>
 
-      <section className="border-t border-[#04342c]/10 bg-[#f7faf9] py-20">
+      <section className="border-t border-[#0f172a]/10 bg-[#f8fafc] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionLabel variant="onLight">Sectors</SectionLabel>
           <motion.h2
@@ -155,7 +155,7 @@ export default function IndustryDetailPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="mt-4 mb-10 font-display text-3xl font-bold tracking-tight text-[#04342c]"
+            className="mt-4 mb-10 font-display text-3xl font-bold tracking-tight text-[#0f172a]"
           >
             Areas we cover
           </motion.h2>
@@ -167,24 +167,24 @@ export default function IndustryDetailPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.45, delay: i * 0.07 }}
-                className="rounded-xl border border-[#04342c]/12 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+                className="rounded-xl border border-[#0f172a]/12 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
               >
-                <h3 className="font-semibold text-[#04342c]">{sub.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#04342c]/70">{sub.description}</p>
+                <h3 className="font-semibold text-[#0f172a]">{sub.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#0f172a]/70">{sub.description}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="border-t border-[#04342c]/10 bg-white py-20">
+      <section className="border-t border-[#0f172a]/10 bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 md:grid-cols-3">
             <div>
               <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-brand">Recommended sensors</p>
               <ul className="space-y-2">
                 {industry.sensors.map((s) => (
-                  <li key={s} className="flex items-center gap-2 text-sm text-[#04342c]/75">
+                  <li key={s} className="flex items-center gap-2 text-sm text-[#0f172a]/75">
                     <span className="h-1 w-1 shrink-0 rounded-full bg-brand" />
                     {s}
                   </li>
@@ -196,7 +196,7 @@ export default function IndustryDetailPage() {
               <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-brand">Connectivity</p>
               <ul className="space-y-2">
                 {industry.connectivity.map((c) => (
-                  <li key={c} className="flex items-center gap-2 text-sm text-[#04342c]/75">
+                  <li key={c} className="flex items-center gap-2 text-sm text-[#0f172a]/75">
                     <span className="h-1 w-1 shrink-0 rounded-full bg-brand" />
                     {c}
                   </li>
@@ -208,7 +208,7 @@ export default function IndustryDetailPage() {
               <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-brand">Software applications</p>
               <ul className="space-y-2">
                 {industry.software.map((sw) => (
-                  <li key={sw} className="flex items-center gap-2 text-sm text-[#04342c]/75">
+                  <li key={sw} className="flex items-center gap-2 text-sm text-[#0f172a]/75">
                     <span className="h-1 w-1 shrink-0 rounded-full bg-brand" />
                     {sw}
                   </li>
@@ -220,7 +220,7 @@ export default function IndustryDetailPage() {
           <div className="mt-10">
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#0f6e56] underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#2563eb] underline-offset-4 hover:underline"
             >
               View all products <ChevronRight className="h-4 w-4" />
             </Link>
@@ -229,10 +229,10 @@ export default function IndustryDetailPage() {
       </section>
 
       {relatedProjects.length > 0 && (
-        <section className="border-t border-[#04342c]/10 bg-[#f1efe8] pb-24 pt-20">
+        <section className="border-t border-[#0f172a]/10 bg-[#f1f5f9] pb-24 pt-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionLabel variant="onLight">Projects</SectionLabel>
-            <h2 className="mt-4 mb-10 font-display text-3xl font-bold tracking-tight text-[#04342c]">
+            <h2 className="mt-4 mb-10 font-display text-3xl font-bold tracking-tight text-[#0f172a]">
               Relevant case studies
             </h2>
             <div className="grid gap-4 md:grid-cols-3">

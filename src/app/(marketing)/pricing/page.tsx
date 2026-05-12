@@ -12,7 +12,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Premium monitoring programs for structures and geotechnical assets—hardware, deployment, software, and enterprise support. Request a quote.",
+    "Simple, transparent pricing for commercial environmental monitoring — devices, platform software, and 24/7 alerts. Start from $49/month.",
 };
 
 export default function PricingPage() {

@@ -142,7 +142,7 @@ describe("Prisma path (no Django configured)", () => {
     const res = await POST(makeRequest({ email: "user@example.com", password: "password123" }));
     expect(res.status).toBe(503);
     const body = await res.json() as { error: string };
-    expect(body.error).toContain("prisma db push");
+    expect(body.error).toContain("temporarily unavailable");
   });
 
   it("returns 503 when error message contains 'Environment variable not found: DATABASE_URL'", async () => {
@@ -235,7 +235,7 @@ describe("Django path (DJANGO_API_URL configured)", () => {
     const res = await POST(makeRequest({ email: "a@b.com", password: "password123" }));
     expect(res.status).toBe(503);
     const body = await res.json() as { error: string };
-    expect(body.error).toContain("Cannot reach the API");
+    expect(body.error).toContain("temporarily unavailable");
   });
 
   it("flattens Django 400 field errors into a readable string", async () => {

@@ -16,11 +16,12 @@ import {
 
 const TAG_ORDER: IndustryTag[] = [
   "general",
-  "geotechnical",
-  "structural",
-  "transportation",
-  "publisher",
+  "food-safety",
+  "pharmaceutical",
+  "cold-chain",
+  "it-infrastructure",
   "standards",
+  "compliance",
   "search",
 ];
 
@@ -126,7 +127,7 @@ export function IndustryCatalog({
             onClick={() => setTag("all")}
             className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
               tag === "all"
-                ? "border-accent/50 bg-accent/15 text-foreground shadow-[0_0_0_1px_rgba(59,130,246,0.12)]"
+                ? "border-accent/50 bg-accent/15 text-foreground shadow-[0_0_0_1px_rgba(37,99,235,0.12)]"
                 : "border-border bg-background/80 text-muted hover:border-border-strong hover:text-foreground"
             }`}
           >
@@ -144,7 +145,7 @@ export function IndustryCatalog({
               onClick={() => setTag(t)}
               className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                 tag === t
-                  ? "border-accent/50 bg-accent/15 text-foreground shadow-[0_0_0_1px_rgba(59,130,246,0.12)]"
+                  ? "border-accent/50 bg-accent/15 text-foreground shadow-[0_0_0_1px_rgba(37,99,235,0.12)]"
                   : "border-border bg-background/80 text-muted hover:border-border-strong hover:text-foreground"
               }`}
             >

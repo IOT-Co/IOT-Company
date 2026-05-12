@@ -1680,6 +1680,62 @@ def iot_ingest_bridge(request):
 
 
 @api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def device_enroll(request):
+    """
+    First-boot enrollment: exchange a one-time token for a permanent API key.
+
+    Body: {"serial": "<device_serial>", "enrollment_token": "<token from device creation>"}
+    Response: {"api_key": "<key>", "device_id": <id>, "serial": "<serial>", "ingest_url": "/api/iot/ingest/"}
+
+    The enrollment token is valid for 24 hours and single-use. After this call the
+    device stores the returned api_key in NVS and uses it as X-Device-Key on all
+    subsequent ingest requests. The token cannot be reused.
+
+    Error codes: missing_fields (400), unknown_device (404), invalid_enrollment_token (401).
+    """
+    from apps.tg.models import DeviceEnrollmentToken
+    from apps.tg.services.device_lifecycle import issue_device_credentials
+
+    serial = (request.data.get("serial") or "").strip()
+    token_raw = (request.data.get("enrollment_token") or "").strip()
+
+    if not serial or not token_raw:
+        return Response(
+            {"detail": "serial and enrollment_token are required.", "code": "missing_fields"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    device = Device.objects.filter(serial_number=serial).select_related("project").first()
+    if not device:
+        return Response(
+            {"detail": "Unknown device.", "code": "unknown_device"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    token_obj = DeviceEnrollmentToken.objects.filter(
+        device=device, token=token_raw, used=False
+    ).first()
+    if not token_obj or not token_obj.is_valid:
+        return Response(
+            {"detail": "Invalid or expired enrollment token.", "code": "invalid_enrollment_token"},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    raw_key = issue_device_credentials(device, user=None)
+    token_obj.used = True
+    token_obj.save(update_fields=["used"])
+
+    return Response({
+        "api_key": raw_key,
+        "device_id": device.id,
+        "serial": device.serial_number,
+        "ingest_url": "/api/iot/ingest/",
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
 @permission_classes([IsAuthenticated, IsStaffOrSuperuser])
 def ingest_normalize_preview(request):
     """
@@ -1742,7 +1798,7 @@ def ingest_normalize_preview(request):
 @permission_classes([IsAuthenticated])
 def export_csv_readings(request):
     """Alias for synchronous CSV export (same as ``GET /api/readings/export/``)."""
-    return readings_export(request)
+    return _readings_export_impl(request)
 
 
 @api_view(["GET"])
@@ -1762,10 +1818,8 @@ def export_report_meta(request):
     )
 
 
-@api_view(["GET"])
-@permission_classes([IsAuthenticated])
-def readings_export(request):
-    """Synchronous CSV export (small/medium datasets). For large exports use ExportJob."""
+def _readings_export_impl(request):
+    """Synchronous CSV export implementation (shared by readings_export and export_csv_readings)."""
     qs = TelemetryReading.objects.select_related(
         "device", "device__device_type", "device__asset", "device__project"
     ).order_by("-timestamp")
@@ -1817,6 +1871,13 @@ def readings_export(request):
     resp = HttpResponse(buf.getvalue(), content_type="text/csv")
     resp["Content-Disposition"] = 'attachment; filename="readings_export.csv"'
     return resp
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def readings_export(request):
+    """Synchronous CSV export (small/medium datasets). For large exports use ExportJob."""
+    return _readings_export_impl(request)
 
 
 @csrf_exempt
@@ -2121,11 +2182,9 @@ def readings_aggregate(request):
 
     Returns: [{bucket_start, value}]
     """
-    from django.db.models import Avg, Cast, FloatField, Max, Min, Sum
-    from django.db.models.functions import (
-        TruncDate, TruncHour, TruncWeek,
-    )
-    from django.db.models.transforms import KeyTextTransform
+    from django.db.models import Avg, FloatField, Max, Min, Sum
+    from django.db.models.functions import Cast, TruncDate, TruncHour, TruncWeek
+    from django.db.models.fields.json import KeyTextTransform
 
     device_id = request.query_params.get("device")
     mkey = request.query_params.get("measurement_key")

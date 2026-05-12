@@ -24,6 +24,7 @@ const PROJECT_TYPES = [
 export function QuoteForm({ dark = false }: { dark?: boolean }) {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [form, setForm] = useState({
     fullName: "", company: "", email: "", phone: "", country: "",
     industry: "", projectType: "", monitored: "", message: "",
@@ -37,10 +38,36 @@ export function QuoteForm({ dark = false }: { dark?: boolean }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1200));
-    setLoading(false);
-    setSubmitted(true);
+    try {
+      const parts = [form.message];
+      if (form.company) parts.push(`Company: ${form.company}`);
+      if (form.phone) parts.push(`Phone: ${form.phone}`);
+      if (form.country) parts.push(`Country: ${form.country}`);
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.fullName,
+          email: form.email,
+          message: parts.filter(Boolean).join("\n"),
+          projectType: form.projectType || undefined,
+          industry: form.industry || undefined,
+          monitoringNeeds: form.monitored || undefined,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setSubmitError((data as { error?: string }).error ?? "Something went wrong. Please try again.");
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setSubmitError("Network error. Please check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const inputClass = `w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200 focus:ring-2 ${
@@ -65,7 +92,7 @@ export function QuoteForm({ dark = false }: { dark?: boolean }) {
           Request received
         </h3>
         <p className={`mt-3 text-sm ${dark ? "text-white/50" : "text-muted"}`}>
-          A TestoGauge engineer will be in touch within 1 business day to discuss your monitoring requirements.
+          An EnviroWatch specialist will be in touch within 1 business day to discuss your monitoring requirements.
         </p>
       </motion.div>
     );
@@ -157,7 +184,7 @@ export function QuoteForm({ dark = false }: { dark?: boolean }) {
           <input
             id="monitored" name="monitored" type="text"
             value={form.monitored} onChange={handleChange}
-            placeholder="e.g. Bridge settlement, tailings dam pore pressure, pipeline slope..."
+            placeholder="e.g. Walk-in fridge and freezer, pharmacy medication storage, server room..."
             className={inputClass}
           />
         </div>
@@ -197,6 +224,11 @@ export function QuoteForm({ dark = false }: { dark?: boolean }) {
         <p className={`mt-3 text-center text-xs ${dark ? "text-white/30" : "text-muted-foreground"}`}>
           We respond within 1 business day.
         </p>
+        {submitError ? (
+          <p className={`mt-3 text-center text-sm ${dark ? "text-red-400" : "text-red-600"}`}>
+            {submitError}
+          </p>
+        ) : null}
       </div>
     </form>
   );

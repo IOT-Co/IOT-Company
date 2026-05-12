@@ -141,7 +141,7 @@ export function RetentionPolicyClient() {
       {open ? (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <button type="button" className="absolute inset-0 bg-black/60" aria-label="Close" onClick={() => setOpen(false)} />
-          <div className="relative z-10 w-full max-w-md rounded-sm border border-border bg-background p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div className="relative z-10 w-full max-w-md rounded-xl border border-border bg-background p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h2 className="font-display text-lg font-semibold text-foreground">Add retention policy</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               Telemetry readings older than the configured limit will be permanently deleted daily at 02:00 UTC.
@@ -152,7 +152,7 @@ export function RetentionPolicyClient() {
                 <select
                   value={selectedDt}
                   onChange={(e) => setSelectedDt(e.target.value)}
-                  className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                 >
                   <option value="">All device types (company-wide default)</option>
                   {deviceTypes.map((dt) => (
@@ -171,10 +171,10 @@ export function RetentionPolicyClient() {
                   max={3650}
                   value={retentionDays}
                   onChange={(e) => setRetentionDays(Number(e.target.value))}
-                  className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                 />
               </div>
-              {formError ? <p className="text-sm text-red-700">{formError}</p> : null}
+              {formError ? <p className="text-sm text-danger">{formError}</p> : null}
               <div className="flex justify-end gap-2 pt-2">
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
                 <Button type="submit" variant="primary" disabled={pending}>{pending ? "Saving…" : "Add"}</Button>
@@ -184,7 +184,7 @@ export function RetentionPolicyClient() {
         </div>
       ) : null}
 
-      {deleteError ? <p className="mt-4 text-sm text-red-700">{deleteError}</p> : null}
+      {deleteError ? <p className="mt-4 text-sm text-danger">{deleteError}</p> : null}
       {failed || policies === null ? (
         <p className="mt-6 text-sm text-muted">{failed ? "Could not load retention policies." : "Loading…"}</p>
       ) : policies.length === 0 ? (
@@ -192,7 +192,7 @@ export function RetentionPolicyClient() {
           No retention policies configured. Data is kept indefinitely until a policy is set.
         </p>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-sm border border-border">
+        <div className="mt-6 overflow-x-auto rounded-xl border border-border">
           <table className="w-full min-w-[480px] text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-surface-muted">
@@ -214,7 +214,7 @@ export function RetentionPolicyClient() {
                     <td className="px-4 py-3">
                       <button
                         type="button"
-                        className="text-xs font-medium text-red-700 hover:text-red-600"
+                        className="text-xs font-medium text-danger hover:text-danger/80"
                         onClick={() => void deletePolicy(p.id)}
                       >
                         Delete

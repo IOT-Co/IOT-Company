@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Device types",
-  description: "How TESTOGAUGE maps each sensor family to charts, units, and alerts.",
+  description: "How EnviroWatch maps each sensor family to charts, units, and alerts.",
 };
 
 export default function DeviceTypesPage() {
@@ -13,14 +13,18 @@ export default function DeviceTypesPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-        Device types
-      </h1>
-      <p className="mt-2 max-w-2xl text-sm text-muted">
-        Add a new product line by extending configuration—charts and alert
-        templates follow the device category. Django-registered types appear
-        below when you use JWT + API URL.
-      </p>
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2563eb]">
+          Catalog
+        </p>
+        <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Device types
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+          How EnviroWatch maps each sensor family to charts, units, and alert
+          templates. Select a device type to see its measurement profile and example output.
+        </p>
+      </div>
 
       <DeviceTypesFromApi />
 

@@ -10,35 +10,50 @@ type B2BCTABannerProps = {
 
 export function B2BCTABanner({ title, subtitle, primary, secondary }: B2BCTABannerProps) {
   return (
-    <section className="relative overflow-hidden border-y border-[#04342c]/10 bg-[#f1efe8] py-12 text-[#04342c] sm:py-14">
+    <section
+      className="relative overflow-hidden py-20 sm:py-24"
+      style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)" }}
+    >
+      {/* Grid overlay */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.35]"
+        className="pointer-events-none absolute inset-0"
         aria-hidden
         style={{
           backgroundImage:
-            "radial-gradient(circle at 18% 30%, rgba(93,202,165,0.22) 0, transparent 42%), radial-gradient(circle at 88% 70%, rgba(15,110,86,0.08) 0, transparent 45%)",
+            "linear-gradient(rgba(96,165,250,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,0.07) 1px,transparent 1px)",
+          backgroundSize: "48px 48px",
         }}
       />
-      <B2BContainer className="relative flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
+      {/* Glow blobs */}
+      <div
+        className="pointer-events-none absolute -right-24 -top-20 h-80 w-80 rounded-full bg-[#2563eb]/30 blur-3xl"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute -bottom-20 left-1/3 h-64 w-64 rounded-full bg-[#60a5fa]/15 blur-3xl"
+        aria-hidden
+      />
+
+      <B2BContainer className="relative flex flex-col items-start justify-between gap-10 sm:flex-row sm:items-center">
         <div className="max-w-2xl">
-          <h2 className="font-[family-name:var(--font-b2b-display)] text-xl font-semibold tracking-tight sm:text-2xl lg:text-[1.65rem]">
+          <h2 className="font-[family-name:var(--font-b2b-display)] text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
             {title}
           </h2>
           {subtitle ? (
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#04342c]/72">{subtitle}</p>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/60">{subtitle}</p>
           ) : null}
         </div>
-        <div className="flex w-full flex-shrink-0 flex-wrap gap-3 sm:w-auto sm:justify-end">
+        <div className="flex w-full shrink-0 flex-wrap gap-3 sm:w-auto sm:justify-end">
           <Link
             href={primary.href}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#04342c] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#0f6e56]"
+            className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-white px-7 py-3 text-sm font-bold text-[#1d4ed8] shadow-lg transition-all duration-200 hover:bg-[#eff6ff] hover:shadow-xl"
           >
             {primary.label}
           </Link>
           {secondary ? (
             <Link
               href={secondary.href}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#04342c]/22 bg-white/90 px-5 py-2.5 text-sm font-semibold text-[#04342c] transition-colors duration-200 hover:border-[#0f6e56]/40 hover:bg-white"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/20 px-7 py-3 text-sm font-semibold text-white/90 transition-all duration-200 hover:border-white/40 hover:bg-white/10 hover:text-white"
             >
               {secondary.label}
             </Link>

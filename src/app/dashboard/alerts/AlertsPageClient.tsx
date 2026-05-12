@@ -42,12 +42,11 @@ type ApiProject = { id: number; name: string };
 function guessCategory(key: string | undefined): DeviceCategoryId | undefined {
   if (!key) return undefined;
   const k = key.toLowerCase();
-  if (k.includes("pressure") || k.includes("pore")) return "piezometer";
-  if (k.includes("tilt")) return "tiltmeter";
-  if (k.includes("strain")) return "strain_gauge";
-  if (k.includes("crack")) return "crack_meter";
-  if (k.includes("displ") || k.includes("angle") || k.includes("inclin"))
-    return "inclinometer";
+  if (k.includes("temp") || k.includes("temperature")) return "env_monitor";
+  if (k.includes("humid") || k.includes("rh")) return "humidity_sensor";
+  if (k.includes("pressure") || k.includes("baro")) return "pressure_sensor";
+  if (k.includes("probe") || k.includes("contact")) return "temp_probe";
+  if (k.includes("gateway") || k.includes("hub")) return "gateway";
   return "data_logger";
 }
 

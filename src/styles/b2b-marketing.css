@@ -1,14 +1,14 @@
 /* B2B industrial marketing — scoped under .b2b-marketing */
 
 .b2b-marketing {
-  --b2b-teal-dark: #04342c;
-  --b2b-teal-mid: #0f6e56;
-  --b2b-accent: #5dcaa5;
-  --b2b-tint: #e1f5ee;
-  --b2b-warm: #f1efe8;
-  --b2b-footer: #2c2c2a;
-  --b2b-border: rgba(4, 52, 44, 0.14);
-  --b2b-border-hover: rgba(15, 110, 86, 0.55);
+  --b2b-teal-dark: #0f172a;
+  --b2b-teal-mid: #2563eb;
+  --b2b-accent: #60a5fa;
+  --b2b-tint: #dbeafe;
+  --b2b-warm: #f1f5f9;
+  --b2b-footer: #0f172a;
+  --b2b-border: rgba(15, 23, 42, 0.12);
+  --b2b-border-hover: rgba(37, 99, 235, 0.55);
   color: var(--b2b-teal-dark);
   background: #fff;
   font-family: var(--font-b2b-sans), system-ui, sans-serif;
@@ -79,17 +79,20 @@
 }
 
 .b2b-marketing .b2b-card {
-  border-radius: 0.625rem;
-  border: 0.5px solid var(--b2b-border);
+  border-radius: 0.75rem;
+  border: 1px solid var(--b2b-border);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
   transition:
     border-color 0.2s ease,
     background-color 0.2s ease,
-    box-shadow 0.22s ease;
+    box-shadow 0.22s ease,
+    transform 0.18s ease;
 }
 
 .b2b-marketing .b2b-card:hover {
   border-color: var(--b2b-border-hover);
-  box-shadow: 0 14px 40px rgba(4, 52, 44, 0.07);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.10), 0 2px 8px rgba(15, 23, 42, 0.06);
+  transform: translateY(-1px);
 }
 
 @media (prefers-reduced-motion: reduce) {

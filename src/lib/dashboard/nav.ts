@@ -12,17 +12,16 @@ export type DashboardPageMeta = {
 const EXACT: Record<string, DashboardPageMeta> = {
   "/dashboard": { title: "Overview" },
   "/dashboard/welcome": { title: "Welcome" },
-  "/dashboard/projects": { title: "Projects" },
-  "/dashboard/assets": { title: "Assets" },
+  "/dashboard/projects": { title: "Locations" },
+  "/dashboard/assets": { title: "Areas" },
   "/dashboard/devices": { title: "Devices" },
   "/dashboard/alerts": { title: "Alerts" },
-  "/dashboard/advisor": { title: "AI Advisor" },
   "/dashboard/data": { title: "Data" },
   "/dashboard/data/csv-analysis": { title: "CSV analysis", parent: "Data" },
   "/dashboard/thresholds": { title: "Thresholds" },
   "/dashboard/activity": { title: "Activity" },
   "/dashboard/notes": { title: "Notes" },
-  "/dashboard/reports": { title: "Reports & analysis" },
+  "/dashboard/reports": { title: "Reports" },
   "/dashboard/billing": { title: "Billing" },
   "/dashboard/team": { title: "Team" },
   "/dashboard/device-types": { title: "Device types" },
@@ -35,8 +34,8 @@ const EXACT: Record<string, DashboardPageMeta> = {
 
 /** Longest-prefix wins; entries should be sorted longest-first. */
 const PREFIX_RULES: { prefix: string; meta: DashboardPageMeta }[] = [
-  { prefix: "/dashboard/projects/", meta: { title: "Project", parent: "Projects" } },
-  { prefix: "/dashboard/assets/", meta: { title: "Asset", parent: "Assets" } },
+  { prefix: "/dashboard/projects/", meta: { title: "Location", parent: "Locations" } },
+  { prefix: "/dashboard/assets/", meta: { title: "Area", parent: "Areas" } },
   { prefix: "/dashboard/devices/", meta: { title: "Device", parent: "Devices" } },
 ];
 
@@ -65,7 +64,6 @@ export function getDashboardPageMeta(pathname: string): DashboardPageMeta {
 
   for (const { prefix, meta } of PREFIX_RULES) {
     if (normalized.startsWith(prefix) && normalized.length > prefix.length) {
-      // Avoid matching /dashboard/projects exactly (handled by EXACT)
       return meta;
     }
   }

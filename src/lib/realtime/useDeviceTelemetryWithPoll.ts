@@ -3,7 +3,7 @@
 import { djangoApiBase } from "@/lib/api/django";
 import { djangoWsBase } from "@/lib/api/ws";
 import { useDjangoWebSocket } from "@/lib/realtime/useDjangoWebSocket";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const POLL_MS = 8000;
 
@@ -31,10 +31,15 @@ export function useDeviceTelemetryWithPoll(
   deviceId: number,
   accessToken: string | undefined,
   authed: boolean,
+  onTelemetry?: (parsed: unknown) => void,
 ) {
   const [hint, setHint] = useState<string | null>(null);
   const [viaPoll, setViaPoll] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const onTelemetryRef = useRef(onTelemetry);
+  useLayoutEffect(() => {
+    onTelemetryRef.current = onTelemetry;
+  });
 
   const stopPoll = useCallback(() => {
     if (pollRef.current) {
@@ -56,6 +61,7 @@ export function useDeviceTelemetryWithPoll(
       if (!r.ok) return;
       const j = (await r.json()) as unknown;
       setHint(formatHint(j));
+      onTelemetryRef.current?.(j);
     } catch {
       /* ignore */
     }
@@ -70,7 +76,8 @@ export function useDeviceTelemetryWithPoll(
 
   const onMessage = useCallback((_raw: string, parsed: unknown) => {
     setHint(formatHint(parsed));
-  }, []);
+    onTelemetry?.(parsed);
+  }, [onTelemetry]);
 
   const path =
     authed &&

@@ -42,27 +42,21 @@ export default function ResourcesPage() {
           items={INDUSTRY_RESOURCE_ITEMS}
           footerSlot={
             <>
-              Entries are maintained in this repo (
-              <code className="rounded bg-background/60 px-1 py-0.5 font-mono text-[11px]">
-                industryResources.ts
-              </code>
-              )—refresh{" "}
-              <span className="font-medium text-foreground">updatedAt</span> when
-              you change copy or links. Suggest additions via{" "}
+              Know a resource we should add? Suggest additions via{" "}
               <Link
                 href="/contact"
                 className="font-medium text-accent underline-offset-4 hover:underline"
               >
-                Contact
+                contact
               </Link>
-              . Technical setup:{" "}
+              {" "}or visit our{" "}
               <Link
                 href="/docs"
                 className="font-medium text-accent underline-offset-4 hover:underline"
               >
-                Documentation
+                documentation
               </Link>
-              .
+              {" "}for integration details.
             </>
           }
         />

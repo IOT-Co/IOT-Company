@@ -32,7 +32,7 @@ export function SignInForm() {
 
   useEffect(() => {
     if (searchParams.get("demo") === "1") {
-      setEmail("owner@testogauge.local");
+      setEmail("owner@envirowatch.local");
     }
   }, [searchParams]);
 
@@ -71,7 +71,7 @@ export function SignInForm() {
       }
       if (remember && typeof window !== "undefined") {
         try {
-          window.localStorage.setItem("tg_remember", "1");
+          window.localStorage.setItem("ew_remember", "1");
         } catch {
           /* ignore */
         }
@@ -87,7 +87,7 @@ export function SignInForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-7 space-y-5"
+      className="mt-5 space-y-4"
       aria-busy={pending}
     >
       {isDemoMode && searchParams.get("demo") === "1" ? (
@@ -97,27 +97,27 @@ export function SignInForm() {
         </p>
       ) : null}
       {isDemoMode && djangoPublicUrl ? (
-        <div className="rounded-xl border border-[#04342c]/10 bg-gradient-to-br from-[#f0faf6] to-[#e1f5ee]/90 px-4 py-3.5 text-xs leading-relaxed text-[#04342c]/72 shadow-sm">
-          <p className="font-semibold text-[#04342c]">Demo accounts</p>
-          <ul className="mt-2 list-inside list-disc space-y-0.5 text-[#04342c]/65">
+        <div className="rounded-xl border border-[#0f172a]/10 bg-gradient-to-br from-[#f0f6ff] to-[#dbeafe]/90 px-4 py-3.5 text-xs leading-relaxed text-[#0f172a]/72 shadow-sm">
+          <p className="font-semibold text-[#0f172a]">Demo accounts</p>
+          <ul className="mt-2 list-inside list-disc space-y-0.5 text-[#0f172a]/65">
             <li>
-              <span className="font-mono text-[#04342c]">
-                owner@testogauge.local
+              <span className="font-mono text-[#0f172a]">
+                owner@envirowatch.local
               </span>{" "}
-              / <span className="font-mono text-[#04342c]">demo12345</span>
+              / <span className="font-mono text-[#0f172a]">demo12345</span>
             </li>
             <li>
-              <span className="font-mono text-[#04342c]">
-                engineer@testogauge.local
+              <span className="font-mono text-[#0f172a]">
+                engineer@envirowatch.local
               </span>{" "}
-              / <span className="font-mono text-[#04342c]">demo12345</span>
+              / <span className="font-mono text-[#0f172a]">demo12345</span>
             </li>
           </ul>
         </div>
       ) : !isDemoMode && !djangoPublicUrl ? (
-        <p className="text-xs leading-relaxed text-[#04342c]/55">
+        <p className="text-xs leading-relaxed text-[#0f172a]/55">
           Sign in with an account you created on{" "}
-          <Link href="/sign-up" className="font-medium text-[#0f6e56] hover:text-[#04342c] hover:underline">
+          <Link href="/sign-up" className="font-medium text-[#2563eb] hover:text-[#0f172a] hover:underline">
             Sign up
           </Link>
           .
@@ -153,18 +153,18 @@ export function SignInForm() {
         disabled={pending}
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-[#04342c]/70">
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-[#0f172a]/70">
           <input
             type="checkbox"
             checked={remember}
             onChange={(e) => setRemember(e.target.checked)}
-            className="h-4 w-4 rounded border-[#04342c]/20 text-[#0f6e56] focus:ring-[#5dcaa5]/40"
+            className="h-4 w-4 rounded border-[#0f172a]/20 text-[#2563eb] focus:ring-[#60a5fa]/40"
           />
           Remember me
         </label>
         <Link
           href="/forgot-password"
-          className="text-sm font-semibold text-[#0f6e56] hover:text-[#04342c] hover:underline"
+          className="text-sm font-semibold text-[#2563eb] hover:text-[#0f172a] hover:underline"
         >
           Forgot password
         </Link>
@@ -181,7 +181,7 @@ export function SignInForm() {
         type="submit"
         variant="primary"
         disabled={pending}
-        className="w-full min-w-0 !border-0 !bg-[#04342c] !text-white !shadow-[0_4px_16px_-2px_rgba(4,52,44,0.35)] hover:!bg-[#0f6e56] hover:!shadow-[0_6px_22px_-2px_rgba(4,52,44,0.38)]"
+        className="w-full min-w-0 !border-0 !bg-[#2563eb] !text-white !shadow-[0_4px_16px_-2px_rgba(37,99,235,0.35)] hover:!bg-[#1d4ed8] hover:!shadow-[0_6px_22px_-2px_rgba(37,99,235,0.45)]"
       >
         {pending ? (
           <span className="inline-flex items-center justify-center gap-2">

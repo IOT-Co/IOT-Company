@@ -21,7 +21,7 @@ export function SectionLabel({
       : variant === "white"
         ? "text-white/40"
         : variant === "onLight"
-          ? "text-[#0f6e56]"
+          ? "text-[#2563eb]"
           : "text-muted-foreground";
 
   const content = (

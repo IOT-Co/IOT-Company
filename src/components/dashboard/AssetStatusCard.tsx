@@ -28,7 +28,7 @@ export function AssetStatusCard({ asset, openAnomalyCount }: AssetStatusCardProp
         {asset.deviceIds.length} linked device
         {asset.deviceIds.length === 1 ? "" : "s"}
         {openAnomalyCount != null && openAnomalyCount > 0 ? (
-          <span className="mt-1 block text-amber-900/90">
+          <span className="mt-1 block text-warning">
             {openAnomalyCount} open anomaly event
             {openAnomalyCount === 1 ? "" : "s"}
           </span>

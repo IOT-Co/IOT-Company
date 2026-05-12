@@ -15,7 +15,11 @@ export function TrustMetrics() {
         <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST_METRICS.map((item, i) => (
             <FadeInView key={item.title} delay={i * 0.05}>
-              <article className="h-full rounded-sm border border-border bg-gradient-to-b from-wash-mid to-transparent p-8">
+              <article className="relative h-full overflow-hidden rounded-xl border border-border bg-gradient-to-b from-wash-mid to-transparent p-8">
+                <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#2563eb] to-[#60a5fa]" aria-hidden />
+                <div className="mb-4 flex h-8 w-8 items-center justify-center rounded-lg bg-[#dbeafe]">
+                  <span className="h-2 w-2 rounded-full bg-[#2563eb]" />
+                </div>
                 <h3 className="font-display text-lg font-semibold tracking-tight text-foreground">
                   {item.title}
                 </h3>

@@ -22,9 +22,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // ---------------------------------------------------------------------------
 
 const DQ_STYLES: Record<string, string> = {
-  good: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  good: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
   limited: "bg-amber-500/15 text-amber-900 border-amber-500/30",
-  poor: "bg-red-500/15 text-red-300 border-red-500/30",
+  poor: "bg-red-500/15 text-danger border-red-500/30",
 };
 
 const TREND_ICONS: Record<string, string> = {
@@ -36,13 +36,13 @@ const TREND_ICONS: Record<string, string> = {
 
 const TREND_COLOURS: Record<string, string> = {
   increasing: "text-amber-900",
-  decreasing: "text-blue-300",
-  unstable: "text-red-300",
-  stable: "text-emerald-300",
+  decreasing: "text-[#2563eb]",
+  unstable: "text-danger",
+  stable: "text-emerald-700",
 };
 
 const CONFIDENCE_STYLES: Record<string, string> = {
-  high: "bg-red-500/15 text-red-300 border-red-500/30",
+  high: "bg-red-500/15 text-danger border-red-500/30",
   medium: "bg-amber-500/15 text-amber-900 border-amber-500/30",
   low: "bg-surface text-muted-foreground border-border",
 };
@@ -50,7 +50,7 @@ const CONFIDENCE_STYLES: Record<string, string> = {
 function AlertBadge({ a }: { a: StructuredAnalysisAlert }) {
   const cls =
     a.level === "critical"
-      ? "border-red-500/40 bg-red-500/10 text-red-300"
+      ? "border-red-500/40 bg-red-500/10 text-danger"
       : "border-amber-500/40 bg-amber-500/10 text-amber-900";
   const metrics = Array.isArray(a.metrics) ? a.metrics : [];
   return (
@@ -92,7 +92,7 @@ function AnomalyRow({ a }: { a: StructuredAnalysisAnomaly }) {
       </td>
       <td className="py-2 pr-3">
         {a.correlation === "multi-metric" ? (
-          <span className="rounded-full border border-violet-500/40 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-300">
+          <span className="rounded-full border border-violet-500/40 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-700">
             correlated
           </span>
         ) : (
@@ -135,7 +135,7 @@ function AnalysisReport({ result }: { result: StructuredAnalysisResult }) {
           </span>
         )}
         {critCount > 0 && (
-          <span className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-red-300">
+          <span className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-danger">
             {critCount} critical
           </span>
         )}
@@ -300,9 +300,9 @@ function AnalysisReport({ result }: { result: StructuredAnalysisResult }) {
 // ---------------------------------------------------------------------------
 
 const STATUS_STYLES: Record<string, string> = {
-  ready: "bg-emerald-500/15 text-emerald-300",
-  failed: "bg-red-500/15 text-red-300",
-  running: "bg-blue-500/15 text-blue-300",
+  ready: "bg-emerald-500/15 text-emerald-700",
+  failed: "bg-red-500/15 text-danger",
+  running: "bg-amber-500/15 text-amber-700",
   pending: "bg-surface text-muted-foreground",
 };
 
@@ -451,7 +451,7 @@ export function CsvAnalysisClient() {
   if (!live) {
     return (
       <p className="mt-8 text-sm text-muted">
-        Sign in with Django JWT to use CSV analysis.
+        Sign in to your monitoring account to use CSV analysis.
       </p>
     );
   }
@@ -538,7 +538,7 @@ export function CsvAnalysisClient() {
         />
 
         {uploadErr ? (
-          <p className="mt-4 text-sm text-red-700">{uploadErr}</p>
+          <p className="mt-4 text-sm text-danger">{uploadErr}</p>
         ) : null}
 
         <div className="mt-6 flex gap-3">
@@ -575,7 +575,7 @@ export function CsvAnalysisClient() {
                 {` · ${new Date(current.created_at).toLocaleString()}`}
               </p>
               {current.parse_notes ? (
-                <p className="mt-1 text-xs text-amber-900/85">{current.parse_notes}</p>
+                <p className="mt-1 text-xs text-warning">{current.parse_notes}</p>
               ) : null}
             </div>
             <button
@@ -595,7 +595,7 @@ export function CsvAnalysisClient() {
           ) : null}
 
           {analysisError ? (
-            <p className="mt-4 text-sm text-red-700">{analysisError}</p>
+            <p className="mt-4 text-sm text-danger">{analysisError}</p>
           ) : null}
 
           {analysisResult ? <AnalysisReport result={analysisResult} /> : null}

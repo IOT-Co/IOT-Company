@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 
-const STORAGE_KEY = "tg-overview-project-id";
+const STORAGE_KEY = "ew-overview-project-id";
 
 export type OverviewProgramRow = {
   id: number;

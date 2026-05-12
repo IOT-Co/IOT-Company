@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Careers",
-  description: "Build monitoring software and field partnerships at TESTOGAUGE.",
+  description: "Build monitoring software and commercial partnerships at EnviroWatch.",
 };
 
 const careersAtsUrl = process.env.NEXT_PUBLIC_CAREERS_ATS_URL?.trim();
@@ -25,7 +25,7 @@ export default function CareersPage() {
           <p className="mt-3 text-sm leading-relaxed text-muted">
             {careersAtsUrl
               ? "Open roles are listed on our applicant system. You can still email us for general inquiries."
-              : "This marketing site does not embed a live ATS by default. For hiring inquiries, email us with your background and the discipline you want to work in (field applications, platform, or reliability). To link an external ATS, set NEXT_PUBLIC_CAREERS_ATS_URL."}
+              : "We are always open to hearing from talented engineers, data scientists, and commercial specialists. Reach out directly and tell us about the work you want to do."}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {careersAtsUrl ? (

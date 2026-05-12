@@ -67,7 +67,7 @@ export async function deliverContact(
           from,
           to: [to],
           reply_to: payload.email,
-          subject: `[TESTOGAUGE Contact] ${payload.name}`,
+          subject: `[EnviroWatch Contact] ${payload.name}`,
           text: formatPlainText(payload),
         }),
       });

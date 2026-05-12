@@ -272,6 +272,7 @@ class DeviceSerializer(serializers.ModelSerializer):
 
     api_key = serializers.CharField(write_only=True, required=False, allow_blank=True)
     plain_api_key = serializers.CharField(read_only=True)
+    enrollment_token = serializers.CharField(read_only=True)
     device_type_slug = serializers.CharField(source="device_type.slug", read_only=True)
     company_id = serializers.IntegerField(source="project.company_id", read_only=True)
     company_name = serializers.CharField(source="project.company.name", read_only=True)
@@ -318,6 +319,7 @@ class DeviceSerializer(serializers.ModelSerializer):
             "health",
             "api_key",
             "plain_api_key",
+            "enrollment_token",
             "created_at",
             "updated_at",
         )
@@ -330,6 +332,7 @@ class DeviceSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
             "plain_api_key",
+            "enrollment_token",
             "effective_visualization_config",
             "effective_measurement_schema",
             "effective_ai_summary",
@@ -400,6 +403,8 @@ class DeviceSerializer(serializers.ModelSerializer):
             {"serial_number": device.serial_number},
         )
         device.plain_api_key = raw_key  # type: ignore[attr-defined]
+        from apps.tg.services.device_lifecycle import generate_enrollment_token
+        device.enrollment_token = generate_enrollment_token(device)  # type: ignore[attr-defined]
         return device
 
     def update(self, instance, validated_data):
@@ -433,6 +438,10 @@ class DeviceSerializer(serializers.ModelSerializer):
             data["plain_api_key"] = instance.plain_api_key  # type: ignore[attr-defined]
         else:
             data.pop("plain_api_key", None)
+        if hasattr(instance, "enrollment_token"):
+            data["enrollment_token"] = instance.enrollment_token  # type: ignore[attr-defined]
+        else:
+            data.pop("enrollment_token", None)
         return data
 
 

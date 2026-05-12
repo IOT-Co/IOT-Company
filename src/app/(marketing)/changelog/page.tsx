@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Changelog",
-  description: "Recent updates to the TESTOGAUGE web client and API surface.",
+  description: "Platform updates and improvements to the EnviroWatch monitoring platform.",
 };
 
 const entries = [
@@ -22,9 +22,9 @@ const entries = [
     version: "0.1.0",
     date: "Earlier",
     items: [
-      "Django REST API with JWT, IoT ingest, WebSockets",
-      "Next.js marketing site and dashboard with live/mode fallbacks",
-      "Reports, exports, AI monitoring hooks (demo)",
+      "Real-time IoT data ingest and WebSocket live feed",
+      "Marketing site and monitoring dashboard initial release",
+      "Reports, exports, and AI monitoring assistant (beta)",
     ],
   },
 ] as const;
@@ -34,7 +34,7 @@ export default function ChangelogPage() {
     <>
       <PageHeader
         title="Changelog"
-        description="High-level release notes for the reference implementation. Pin versions in your own deployment documentation."
+        description="Platform updates, new features, and improvements to the EnviroWatch monitoring system."
       />
       <div className="mx-auto max-w-2xl space-y-12 px-4 py-16 sm:px-6 lg:px-8">
         {entries.map((e) => (

@@ -24,14 +24,14 @@ export function B2BSectionHeading({
     <div className={`${alignCls} ${className}`.trim()}>
       <p
         className={`text-xs font-semibold uppercase tracking-[0.2em] ${
-          isDark ? "text-[#5dcaa5]" : "text-[#0f6e56]"
+          isDark ? "text-[#93c5fd]" : "text-[#2563eb]"
         }`}
       >
         {eyebrow}
       </p>
       <h2
-        className={`mt-2 font-[family-name:var(--font-b2b-display)] text-2xl font-semibold tracking-tight sm:text-3xl ${
-          isDark ? "text-white" : "text-[#04342c]"
+        className={`mt-2 font-[family-name:var(--font-b2b-display)] text-3xl font-semibold tracking-tight sm:text-4xl ${
+          isDark ? "text-white" : "text-[#0f172a]"
         }`}
       >
         {title}
@@ -39,7 +39,7 @@ export function B2BSectionHeading({
       {description ? (
         <p
           className={`mt-3 ${descMax} text-sm leading-relaxed sm:text-base ${
-            isDark ? "text-white/72" : "text-[#04342c]/75"
+            isDark ? "text-white/72" : "text-[#0f172a]/65"
           }`}
         >
           {description}

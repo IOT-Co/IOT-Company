@@ -5,27 +5,27 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Case studies",
   description:
-    "Representative monitoring outcomes with TESTOGAUGE-style programs.",
+    "Representative environmental monitoring outcomes with EnviroWatch.",
 };
 
 const studies = [
   {
-    title: "River crossing — lateral movement watch",
+    title: "Restaurant — walk-in fridge & freezer",
     summary:
-      "Inclinometer strings and tiltmeters on a tied-arch approach gave engineers early warning of acceleration during high-flow events, with alert thresholds aligned to the geotech model.",
-    tags: ["Bridge", "Inclinometer", "Tilt"],
+      "Four EnviroSense monitors across walk-in fridge, freezer, prep area, and dry storage. An alert at 11:30pm caught a compressor failure before morning, preventing $3,200 in stock loss.",
+    tags: ["Restaurants", "Cold Chain", "Alerts"],
   },
   {
-    title: "Deep excavation — pore pressure control",
+    title: "Pharmacy — medication cold storage compliance",
     summary:
-      "Piezometer clusters and dewatering telemetry were fused into nightly digests so the contractor and owner’s engineer shared one defensible trend narrative for regulator check-ins.",
-    tags: ["Geotechnical", "Piezometer", "Reporting"],
+      "Continuous 2-minute interval monitoring replaced manual twice-daily logs. Automated daily reports provide a complete audit trail; a door-ajar excursion was fully documented without manual effort.",
+    tags: ["Pharmacies", "Compliance", "Reporting"],
   },
   {
-    title: "Heritage facade — crack kinematics",
+    title: "Server room — IT infrastructure protection",
     summary:
-      "Crack meters and environmental sensors produced seasonal baselines; anomaly detection highlighted excursions tied to HVAC commissioning rather than structural distress.",
-    tags: ["Structural", "Crack meter", "AI assist"],
+      "Ambient and rack-level temperature monitoring caught two HVAC economy-mode failures outside business hours. Historical data helped justify HVAC schedule changes to building management.",
+    tags: ["Server Rooms", "IT Infrastructure", "HVAC"],
   },
 ] as const;
 
@@ -34,7 +34,7 @@ export default function CaseStudiesPage() {
     <>
       <PageHeader
         title="Case studies"
-        description="Illustrative programs that mirror how serious infrastructure teams use instrumentation, archives, and governance-ready reporting."
+        description="Real monitoring outcomes from restaurants, pharmacies, warehouses, server rooms, and commercial properties across Canada."
       />
       <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">

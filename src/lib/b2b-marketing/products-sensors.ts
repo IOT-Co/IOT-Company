@@ -1,41 +1,41 @@
 export type B2BProductFilter =
   | "all"
-  | "geotechnical"
-  | "structural"
   | "environmental"
-  | "process";
+  | "hardware"
+  | "connectivity"
+  | "software";
 
 export const B2B_SENSOR_FILTERS: { id: B2BProductFilter; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "geotechnical", label: "Geotechnical" },
-  { id: "structural", label: "Structural" },
   { id: "environmental", label: "Environmental" },
-  { id: "process", label: "Process" },
+  { id: "hardware", label: "Hardware" },
+  { id: "connectivity", label: "Connectivity" },
+  { id: "software", label: "Platform" },
 ] as const;
 
 export type B2BProductItem = {
   name: string;
   desc: string;
   filter: B2BProductFilter | B2BProductFilter[];
+  /** Links to /products/[slug] when set */
+  slug?: string;
 };
 
-export const B2B_GEOTECH_PRODUCTS: B2BProductItem[] = [
-  { name: "Piezometers", desc: "Vibrating wire and digital pore pressure.", filter: "geotechnical" },
-  { name: "Inclinometers", desc: "Borehole and traverse deformation.", filter: "geotechnical" },
-  { name: "Tiltmeters", desc: "High-resolution structural tilt.", filter: ["structural", "geotechnical"] },
-  { name: "Extensometers", desc: "Rock and soil displacement.", filter: "geotechnical" },
-  { name: "Crack meters", desc: "Joint and surface opening.", filter: "structural" },
-  { name: "Strain gauges", desc: "Embedment and surface strain.", filter: "structural" },
-  { name: "Load cells", desc: "Anchors, struts, and piles.", filter: "structural" },
-  { name: "Pressure cells", desc: "Earth and contact pressure.", filter: "geotechnical" },
-  { name: "GPS / GNSS monitors", desc: "Surface displacement networks.", filter: ["structural", "environmental"] },
+export const B2B_MONITORING_PRODUCTS: B2BProductItem[] = [
+  { name: "EnviroSense Monitor", desc: "Temperature, humidity & pressure. WiFi-connected, wall-mountable.", filter: ["environmental", "hardware"], slug: "envirosense" },
+  { name: "TempProbe WP", desc: "Waterproof stainless steel temperature probe. IP68 rated.", filter: ["environmental", "hardware"], slug: "tempprobe-wp" },
+  { name: "FreezeGuard Sensor", desc: "Low-temperature specialist rated to −40°C for deep-freeze monitoring.", filter: ["environmental", "hardware"], slug: "freezeguard" },
+  { name: "AirQuality Node", desc: "CO₂, VOC, PM2.5, temperature & humidity in one compact unit.", filter: ["environmental", "hardware"], slug: "airquality-node" },
+  { name: "ConnectHub Gateway", desc: "Multi-sensor WiFi gateway. Up to 8 probe inputs, 72-hour buffer.", filter: ["connectivity", "hardware"], slug: "connecthub" },
+  { name: "ConnectHub LTE", desc: "LTE-M cellular gateway for sites without reliable WiFi. SIM included.", filter: ["connectivity", "hardware"], slug: "connecthub-lte" },
+  { name: "EnviroWatch Platform", desc: "Cloud dashboard, alerts, reports, and multi-location management.", filter: "software", slug: "envirowatch-platform" },
 ];
 
 export const B2B_PROCESS_PRODUCTS: B2BProductItem[] = [
-  { name: "Pressure", desc: "Transmitters, switches, and differential.", filter: "process" },
-  { name: "Temperature", desc: "RTDs, thermocouples, and transmitters.", filter: "process" },
-  { name: "Flow", desc: "Electromagnetic, ultrasonic, and differential.", filter: "process" },
-  { name: "Level", desc: "Hydrostatic, radar, and guided wave.", filter: "process" },
-  { name: "Liquid analysis", desc: "Conductivity, pH, and turbidity.", filter: ["process", "environmental"] },
-  { name: "Humidity & vibration", desc: "Ambient and machine health.", filter: ["environmental", "structural"] },
+  { name: "Temperature monitoring", desc: "Ambient air, surface contact, and immersion probes.", filter: "environmental" },
+  { name: "Humidity monitoring", desc: "Relative humidity sensing for climate-controlled spaces.", filter: "environmental" },
+  { name: "Pressure monitoring", desc: "Barometric pressure for environmental context.", filter: "environmental" },
+  { name: "Device health monitoring", desc: "Online/offline status, battery, and signal strength.", filter: "hardware" },
+  { name: "Alert notifications", desc: "Email, SMS, and webhook delivery for threshold breaches.", filter: "software" },
+  { name: "Compliance reports", desc: "Daily and weekly PDF/CSV reports for audits.", filter: "software" },
 ];

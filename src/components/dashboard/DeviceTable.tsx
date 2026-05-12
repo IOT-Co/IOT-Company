@@ -5,6 +5,7 @@ import { HealthBadge } from "@/components/dashboard/HealthBadge";
 import type { DeviceCategoryId } from "@/lib/iot/types";
 import type { IoTDevice } from "@/lib/iot/types";
 import { liveProjectLabel } from "@/lib/iot/projectDisplay";
+import { Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FilterBar } from "./FilterBar";
@@ -30,16 +31,16 @@ function projectLabel(d: IoTDevice) {
 
 type DeviceTableProps = {
   devices: IoTDevice[];
-  /** Open anomaly count per device id string */
-  anomalyOpenByDeviceId?: Record<string, number>;
-  /** Latest outlook at_risk per device */
-  atRiskByDeviceId?: Record<string, boolean>;
+  canMutate?: boolean;
+  onEdit?: (d: IoTDevice) => void;
+  onDelete?: (d: IoTDevice) => void;
 };
 
 export function DeviceTable({
   devices,
-  anomalyOpenByDeviceId,
-  atRiskByDeviceId,
+  canMutate,
+  onEdit,
+  onDelete,
 }: DeviceTableProps) {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [typeFilter, setTypeFilter] = useState<DeviceCategoryId | "all">("all");
@@ -97,13 +98,13 @@ export function DeviceTable({
   const statusColor = (s: IoTDevice["status"]) => {
     switch (s) {
       case "online":
-        return "text-emerald-700";
+        return "text-success";
       case "offline":
         return "text-muted-foreground";
       case "warning":
-        return "text-amber-900/90";
+        return "text-warning";
       case "critical":
-        return "text-red-700";
+        return "text-danger";
       default:
         return "text-foreground";
     }
@@ -147,7 +148,7 @@ export function DeviceTable({
         </div>
       </div>
 
-      <div className="mt-6 overflow-x-auto rounded-sm border border-border">
+      <div className="mt-6 overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[880px] text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-muted">
@@ -184,9 +185,9 @@ export function DeviceTable({
               <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                 Last seen
               </th>
-              {anomalyOpenByDeviceId ? (
+              {canMutate ? (
                 <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                  Insight
+                  Actions
                 </th>
               ) : null}
             </tr>
@@ -214,7 +215,7 @@ export function DeviceTable({
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">
                     {retired ? (
-                      <span className="font-medium text-rose-700">Retired</span>
+                      <span className="font-medium text-muted-foreground">Retired</span>
                     ) : d.onboardingState ? (
                       d.onboardingState.replace(/_/g, " ")
                     ) : (
@@ -251,21 +252,26 @@ export function DeviceTable({
                   <td className="px-4 py-3 text-muted-foreground">
                     {d.lastSeenLabel}
                   </td>
-                  {anomalyOpenByDeviceId ? (
-                    <td className="px-4 py-3 text-xs text-muted">
-                      {atRiskByDeviceId?.[d.id] ? (
-                        <span className="font-semibold text-amber-900/90">
-                          At-risk outlook
-                        </span>
-                      ) : null}
-                      {(anomalyOpenByDeviceId[d.id] ?? 0) > 0 ? (
-                        <span className="block text-muted-foreground">
-                          {anomalyOpenByDeviceId[d.id]} open anomaly
-                          {(anomalyOpenByDeviceId[d.id] ?? 0) === 1 ? "" : "s"}
-                        </span>
-                      ) : !atRiskByDeviceId?.[d.id] ? (
-                        <span className="text-muted-foreground">—</span>
-                      ) : null}
+                  {canMutate ? (
+                    <td className="px-4 py-3">
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          title="Edit device"
+                          onClick={() => onEdit?.(d)}
+                          className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent/10 hover:text-accent transition-colors"
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden />
+                        </button>
+                        <button
+                          type="button"
+                          title="Delete device"
+                          onClick={() => onDelete?.(d)}
+                          className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-red-500/10 hover:text-red-500 transition-colors"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                        </button>
+                      </div>
                     </td>
                   ) : null}
                 </tr>

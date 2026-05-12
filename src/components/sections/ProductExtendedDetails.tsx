@@ -61,7 +61,7 @@ export function ProductExtendedDetails({ product }: ProductExtendedDetailsProps)
           id={`platform-${product.id}`}
           className="font-display text-lg font-semibold tracking-tight text-foreground"
         >
-          TESTOGAUGE platform fit
+          EnviroWatch platform fit
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
           {product.platformIntegration}

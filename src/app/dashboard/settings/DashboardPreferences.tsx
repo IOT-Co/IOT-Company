@@ -44,7 +44,7 @@ const toggles = [
   { id: "weekly_report_email", label: "Weekly report emails" },
 ] as const;
 
-const NOTIFICATION_PREFS_KEY = "tg_notification_prefs";
+const NOTIFICATION_PREFS_KEY = "ew_notification_prefs";
 
 const defaultNotificationPrefs: Record<(typeof toggles)[number]["id"], boolean> =
   {
@@ -281,11 +281,13 @@ export function DashboardPreferences() {
                         notification_preferences: { [t.id]: next[t.id] },
                       }),
                     }).then((res) => {
-                      if (!res.ok) {
+                      if (!res.ok && process.env.NODE_ENV === "development") {
                         console.warn("[preferences] Failed to sync notification preference to API:", res.status);
                       }
                     }).catch((err) => {
-                      console.warn("[preferences] Network error syncing notification preference:", err);
+                      if (process.env.NODE_ENV === "development") {
+                        console.warn("[preferences] Network error syncing notification preference:", err);
+                      }
                     });
                   }
                   return next;
@@ -378,10 +380,10 @@ export function DashboardPreferences() {
           </button>
         </div>
         {saveMsg === "ok" ? (
-          <p className="mt-2 text-xs text-emerald-500/90">Layout saved.</p>
+          <p className="mt-2 text-xs text-success">Layout saved.</p>
         ) : null}
         {saveMsg === "err" ? (
-          <p className="mt-2 text-xs text-amber-900/90">
+          <p className="mt-2 text-xs text-warning">
             Could not sync to the server; layout kept in this browser only.
           </p>
         ) : null}
@@ -391,7 +393,7 @@ export function DashboardPreferences() {
           Accent
         </p>
         <p className="mt-2 text-sm text-muted">
-          Brand accent locked for TESTOGAUGE deployments; tenant theming
+          Brand accent locked for EnviroWatch deployments; tenant theming
           available for Enterprise programs.
         </p>
       </div>

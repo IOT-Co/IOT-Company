@@ -1,18 +1,24 @@
 import {
-  Axis3D,
   Database,
   Droplets,
   Gauge,
-  MoveVertical,
-  Ruler,
+  Monitor,
+  Signal,
+  Thermometer,
+  Wind,
+  Wifi,
+  Zap,
 } from "lucide-react";
 import type { ProductIconName } from "./types";
 
 export const productIcons: Record<ProductIconName, typeof Droplets> = {
+  thermometer: Thermometer,
   droplets: Droplets,
-  axis: Axis3D,
-  tilt: MoveVertical,
+  wifi: Wifi,
   gauge: Gauge,
-  ruler: Ruler,
+  monitor: Monitor,
   database: Database,
+  wind: Wind,
+  signal: Signal,
+  zap: Zap,
 };

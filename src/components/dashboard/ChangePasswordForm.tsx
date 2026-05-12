@@ -18,8 +18,7 @@ export function ChangePasswordForm() {
   if (status !== "authenticated" || !base || !token) {
     return (
       <p className="mt-3 text-sm text-muted">
-        Password change requires Django JWT. With Prisma-only auth, manage
-        credentials through your deployment.
+        Password change is not available for this account type. Contact support to update your credentials.
       </p>
     );
   }
@@ -107,12 +106,12 @@ export function ChangePasswordForm() {
         </p>
       </div>
       {error ? (
-        <p className="text-sm text-red-700" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {error}
         </p>
       ) : null}
       {ok ? (
-        <p className="text-sm text-emerald-800">Password updated.</p>
+        <p className="text-sm text-success">Password updated.</p>
       ) : null}
       <Button type="submit" variant="primary" disabled={pending}>
         {pending ? "Updating…" : "Update password"}

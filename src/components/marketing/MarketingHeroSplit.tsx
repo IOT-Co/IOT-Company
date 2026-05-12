@@ -24,7 +24,7 @@ export function MarketingHeroSplit({
     <section
       className={`relative flex min-h-screen flex-col overflow-hidden lg:grid lg:min-h-[min(100dvh,920px)] lg:grid-cols-2 ${className}`}
       style={{
-        background: "linear-gradient(135deg,#001428 0%,#002D5E 40%,#004080 70%,#001A2E 100%)",
+        background: "linear-gradient(135deg,#0f172a 0%,#0a4f3c 40%,#2563eb 70%,#03261f 100%)",
       }}
     >
       <div
@@ -39,7 +39,7 @@ export function MarketingHeroSplit({
         className="pointer-events-none absolute inset-0 lg:col-span-2"
         style={{
           background:
-            "radial-gradient(ellipse at 70% 50%,rgba(232,81,26,0.14) 0%,transparent 60%),radial-gradient(ellipse at 20% 80%,rgba(0,64,128,0.35) 0%,transparent 50%)",
+            "radial-gradient(ellipse at 70% 50%,rgba(96,165,250,0.18) 0%,transparent 60%),radial-gradient(ellipse at 20% 80%,rgba(37,99,235,0.35) 0%,transparent 50%)",
         }}
       />
 
@@ -58,7 +58,7 @@ export function MarketingHeroSplit({
             className="object-cover"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-t from-[#001428]/90 via-[#001428]/25 to-transparent lg:bg-gradient-to-l lg:from-transparent lg:via-[#002D5E]/35 lg:to-[#001428]/80"
+            className="absolute inset-0 bg-gradient-to-t from-[#0f172a]/90 via-[#0f172a]/25 to-transparent lg:bg-gradient-to-l lg:from-transparent lg:via-[#2563eb]/35 lg:to-[#0f172a]/80"
             aria-hidden
           />
         </div>

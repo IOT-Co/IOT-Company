@@ -8,7 +8,7 @@ const MotionLink = motion.create(Link);
 
 const variants = {
   primary:
-    "bg-brand text-white hover:bg-brand-dim border border-transparent shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_4px_18px_rgba(232,81,26,0.28)] duration-200",
+    "bg-brand text-white hover:bg-brand-dim border border-transparent shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_4px_18px_rgba(15,23,42,0.25)] hover:shadow-[0_4px_22px_rgba(15,23,42,0.32)] duration-200",
   outline:
     "border border-border bg-transparent text-foreground transition-[background-color,border-color] duration-200 hover:bg-surface-active hover:border-border-strong",
   ghost:

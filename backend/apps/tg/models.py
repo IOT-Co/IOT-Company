@@ -511,6 +511,9 @@ class TelemetryReading(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def __str__(self):
+        return f"Reading {self.device_id} @ {self.timestamp}"
+
     class Meta:
         ordering = ["-timestamp"]
         indexes = [
@@ -560,6 +563,9 @@ class ThresholdRule(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"ThresholdRule {self.measurement_key} {self.operator} {self.threshold_value} [{self.severity}]"
 
     class Meta:
         ordering = ["-created_at"]
@@ -616,6 +622,9 @@ class Alert(SoftDeleteModel):
         related_name="alerts_assigned",
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Alert [{self.severity}] {self.title} ({self.status})"
 
     class Meta:
         ordering = ["-created_at"]
@@ -711,6 +720,8 @@ class DeviceCommand(models.Model):
     sent_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField(
+        null=True,
+        blank=True,
         help_text="If not acknowledged by this time, mark timed_out.",
     )
     created_at = models.DateTimeField(auto_now_add=True)
@@ -798,6 +809,9 @@ class ScheduledReport(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def __str__(self):
+        return f"ScheduledReport {self.report_type} {self.frequency} — {self.project}"
+
     class Meta:
         ordering = ["-created_at"]
 
@@ -815,6 +829,9 @@ class MonitoringNote(models.Model):
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name="monitoring_notes")
     body = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Note by {self.author_id} on {self.project or self.asset}"
 
     class Meta:
         ordering = ["-created_at"]
@@ -841,6 +858,9 @@ class Report(models.Model):
     )
     error_message = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Report {self.report_type} [{self.status}] — {self.project}"
 
     class Meta:
         ordering = ["-created_at"]
@@ -886,6 +906,9 @@ class UploadedTelemetryFile(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def __str__(self):
+        return f"Upload {self.original_filename} [{self.parse_status}]"
+
     class Meta:
         ordering = ["-created_at"]
 
@@ -912,6 +935,9 @@ class ExportJob(models.Model):
     error_message = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def __str__(self):
+        return f"ExportJob {self.export_type} [{self.status}] user={self.user_id}"
+
     class Meta:
         ordering = ["-created_at"]
 
@@ -923,6 +949,9 @@ class AuditLog(models.Model):
     entity_id = models.CharField(max_length=64, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"AuditLog {self.action} {self.entity_type}#{self.entity_id}"
 
     class Meta:
         ordering = ["-created_at"]
@@ -966,6 +995,9 @@ class AnomalyEvent(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def __str__(self):
+        return f"AnomalyEvent {self.anomaly_type} [{self.severity}] device={self.device_id}"
+
     class Meta:
         ordering = ["-detected_at"]
         indexes = [
@@ -1003,6 +1035,9 @@ class PredictiveInsight(models.Model):
     explanation = models.TextField(blank=True)
     generated_at = models.DateTimeField(db_index=True)
 
+    def __str__(self):
+        return f"PredictiveInsight {self.measurement_key} {self.forecast_horizon} [{self.risk_level}]"
+
     class Meta:
         ordering = ["-generated_at"]
         indexes = [
@@ -1029,6 +1064,9 @@ class SmartAlertMetadata(models.Model):
     dedupe_key = models.CharField(max_length=256, blank=True, db_index=True)
     escalation_level = models.PositiveSmallIntegerField(default=0)
 
+    def __str__(self):
+        return f"SmartAlertMetadata {self.source_type} → alert={self.alert_id}"
+
     class Meta:
         verbose_name_plural = "Smart alert metadata"
 
@@ -1052,6 +1090,9 @@ class MonitoringSummary(models.Model):
     generated_text = models.TextField()
     created_by_system = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"MonitoringSummary {self.summary_type} {self.project} ({self.period_start:%Y-%m-%d})"
 
     class Meta:
         ordering = ["-created_at"]
@@ -1077,6 +1118,9 @@ class AssistantQueryLog(models.Model):
     )
     had_error = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"AssistantQuery user={self.user_id} [{self.feature or 'assistant'}]"
 
     class Meta:
         ordering = ["-created_at"]
@@ -1179,6 +1223,9 @@ class PasswordResetToken(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
+    def __str__(self):
+        return f"PasswordResetToken user={self.user_id} [{'used' if self.used else 'active'}]"
+
     @property
     def is_valid(self) -> bool:
         return not self.used and timezone.now() <= self.expires_at
@@ -1227,6 +1274,9 @@ class WebhookDelivery(models.Model):
     attempt = models.PositiveSmallIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def __str__(self):
+        return f"WebhookDelivery {self.event_type} [{self.status_code}] attempt={self.attempt}"
+
     class Meta:
         ordering = ["-created_at"]
 
@@ -1268,3 +1318,25 @@ class EmailVerificationToken(models.Model):
 
     def __str__(self):
         return f"EmailVerification for {self.user.email}"
+
+
+class DeviceEnrollmentToken(models.Model):
+    """One-time token exchanged by firmware on first boot for a permanent API key."""
+
+    device = models.ForeignKey(
+        Device, on_delete=models.CASCADE, related_name="enrollment_tokens"
+    )
+    token = models.CharField(max_length=128, unique=True, db_index=True)
+    used = models.BooleanField(default=False)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @property
+    def is_valid(self) -> bool:
+        return not self.used and timezone.now() <= self.expires_at
+
+    def __str__(self):
+        return f"EnrollmentToken device={self.device_id} [{'used' if self.used else 'active'}]"

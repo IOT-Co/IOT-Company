@@ -27,7 +27,7 @@ const stepIcons = [
 export const metadata: Metadata = {
   title: "Technology",
   description:
-    "Sensors, acquisition, logging, monitoring workflows, data visibility, and engineering interpretation—the TESTOGAUGE monitoring ecosystem.",
+    "Sensors, connectivity, data logging, monitoring workflows, and alert delivery—the EnviroWatch commercial monitoring ecosystem.",
 };
 
 export default function TechnologyPage() {

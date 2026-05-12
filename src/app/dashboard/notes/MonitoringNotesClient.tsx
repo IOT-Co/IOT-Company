@@ -168,9 +168,7 @@ export function MonitoringNotesClient() {
   if (!live) {
     return (
       <p className="mt-10 text-sm text-muted">
-        Sign in with Django JWT and set{" "}
-        <code className="text-xs">NEXT_PUBLIC_DJANGO_API_URL</code> to use
-        monitoring notes.
+        Sign in to your monitoring account to view and create monitoring notes.
       </p>
     );
   }
@@ -198,7 +196,7 @@ export function MonitoringNotesClient() {
             Filter by program
           </label>
           <select
-            className="mt-2 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm text-foreground"
+            className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
           >
@@ -227,7 +225,7 @@ export function MonitoringNotesClient() {
                 <label className="text-xs text-muted-foreground">Program</label>
                 <select
                   required
-                  className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                   value={formProject}
                   onChange={(e) => {
                     setFormProject(e.target.value);
@@ -247,7 +245,7 @@ export function MonitoringNotesClient() {
                   Asset (optional)
                 </label>
                 <select
-                  className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                   value={formAsset}
                   onChange={(e) => setFormAsset(e.target.value)}
                   disabled={!formProject}
@@ -264,14 +262,14 @@ export function MonitoringNotesClient() {
             <div>
               <label className="text-xs text-muted-foreground">Note</label>
               <textarea
-                className="mt-1 min-h-[120px] w-full rounded-sm border border-border bg-background px-3 py-2 text-sm text-foreground"
+                className="mt-1 min-h-[120px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="Site visit findings, instrumentation changes, stakeholder requests…"
               />
             </div>
             {formErr ? (
-              <p className="text-sm text-amber-900/90">{formErr}</p>
+              <p className="text-sm text-warning">{formErr}</p>
             ) : null}
             <Button type="submit" variant="primary" disabled={pending}>
               {pending ? "Saving…" : "Add note"}
@@ -367,7 +365,7 @@ export function MonitoringNotesClient() {
                             <Button
                               type="button"
                               variant="outline"
-                              className="text-xs text-rose-300/90"
+                              className="text-xs text-danger"
                               onClick={() => void remove(n.id)}
                             >
                               Delete
@@ -379,7 +377,7 @@ export function MonitoringNotesClient() {
                   </div>
                   {editingId === n.id ? (
                     <textarea
-                      className="mt-4 min-h-[100px] w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                      className="mt-4 min-h-[100px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                       value={editDraft}
                       onChange={(e) => setEditDraft(e.target.value)}
                     />

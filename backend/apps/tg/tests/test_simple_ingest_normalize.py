@@ -34,7 +34,9 @@ class SimpleIngestNormalizeTests(TestCase):
 
     def test_default_timestamp(self):
         out = normalize_simple_ingest_body({"device_serial": "z", "measurements": {"b": 2.0}})
-        self.assertIsInstance(out["timestamp"], datetime)
+        # Normalizer always uses server time as an ISO string (device clocks are unreliable)
+        self.assertIsInstance(out["timestamp"], str)
+        self.assertIn("T", out["timestamp"])  # valid ISO-8601
 
 
 @patch("apps.tg.services.telemetry_ingest_pipeline.analyze_telemetry_ai_task.delay")

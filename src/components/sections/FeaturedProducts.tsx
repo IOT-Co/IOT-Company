@@ -13,7 +13,7 @@ export function FeaturedProducts() {
         <SectionHeading
           eyebrow="Connected ecosystem"
           title="Multiple instruments. One monitoring fabric."
-          description="Piezometers, inclinometers, tiltmeters, strain, crack, and logging products are specified as a system—not isolated SKUs. Every channel is designed to register against the same dashboard core."
+          description="EnviroSense monitors, TempProbe WP sensors, ConnectHub gateways, and the cloud platform are specified as a system — every device registers against the same dashboard core."
         />
         <Product3DShowcase />
         <StaggerContainer className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

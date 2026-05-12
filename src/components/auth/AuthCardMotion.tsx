@@ -13,7 +13,7 @@ export function AuthCardMotion({ children }: { children: ReactNode }) {
     <div className="relative">
       {!reduce ? (
         <motion.div
-          className="pointer-events-none absolute -top-32 left-1/2 -z-10 h-[min(58vw,300px)] w-[min(58vw,300px)] -translate-x-1/2 rounded-full bg-[#5dcaa5]/18 blur-[88px]"
+          className="pointer-events-none absolute -top-32 left-1/2 -z-10 h-[min(58vw,300px)] w-[min(58vw,300px)] -translate-x-1/2 rounded-full bg-[#60a5fa]/18 blur-[88px]"
           animate={{
             opacity: [0.32, 0.48, 0.32],
             scale: [1, 1.07, 1],

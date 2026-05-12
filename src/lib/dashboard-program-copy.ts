@@ -1,7 +1,7 @@
-/** /dashboard/projects — program list intro */
+/** /dashboard/projects — location list intro */
 export const projectsHubIntro =
-  "Every program can mix device types. Detail views surface only the modules relevant to installed sensors. With the Django API configured, this list loads live data.";
+  "Each location groups the devices installed at that site. Detail views show live readings, alert history, and device health for that location. With the API configured, this list loads live data.";
 
-/** Project detail — adaptive chart / telemetry section (list wording adjusted for this page) */
+/** Location detail — adaptive chart / telemetry section */
 export const projectDetailModulesIntro =
-  "Every program can mix device types. This page surfaces only the modules relevant to installed sensors on this program. With the Django API configured, charts and tables use live telemetry.";
+  "This page shows all devices at this location with their live readings, status, and historical charts. With the API configured, charts and readings use live telemetry.";

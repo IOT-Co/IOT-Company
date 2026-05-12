@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Solutions",
   description:
-    "Structural health, geotechnical, construction risk, water pressure, and long-term asset monitoring programs for infrastructure and built environment.",
+    "Commercial environmental monitoring solutions for restaurants, pharmacies, cold storage, warehouses, server rooms, greenhouses, and commercial buildings.",
 };
 
 export default function SolutionsPage() {
@@ -18,15 +18,15 @@ export default function SolutionsPage() {
         variant="split"
         imageSrc={IOT_IMAGES.industrialWorkshop}
         imageAlt="Industrial workshop with monitoring and control equipment"
-        title="Solutions for critical assets"
-        description="Editorial programs that connect instrumentation to the decisions engineers and owners must make—without diluting technical seriousness."
+        title="Monitoring solutions for every business"
+        description="Commercial environmental monitoring programs designed around how your team actually reviews alerts, generates compliance reports, and answers auditors — not around generic dashboard widgets."
       />
       <ContentImageBand
         imageSrc={IOT_IMAGES.blueprintStructure}
         imageAlt="Structural engineering drawings and plans"
         imageRight={false}
-        title="From drawings to defensible field data"
-        description="Programs are designed around how your team actually reviews alarms, exports evidence, and answers regulators—not around generic dashboard widgets."
+        title="From sensor to action in under 5 minutes"
+        description="Every reading is transmitted to the cloud, evaluated against your thresholds, and — if needed — an alert is sent before you even have a chance to check the dashboard."
       />
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-20 lg:gap-24">

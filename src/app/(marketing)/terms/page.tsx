@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Terms of use",
   description:
-    "Terms of use for the TESTOGAUGE marketing site and dashboard demo environment.",
+    "Terms of use for the EnviroWatch marketing site and dashboard demo environment.",
 };
 
 export default function TermsPage() {
@@ -27,7 +27,7 @@ export default function TermsPage() {
             </h2>
             <p className="mt-3">
               By accessing the website or dashboard you agree to these terms.
-              If you use TESTOGAUGE under an order form, enterprise agreement,
+              If you use EnviroWatch under an order form, enterprise agreement,
               or other written contract, that document controls where it
               conflicts with this page.
             </p>
@@ -75,7 +75,7 @@ export default function TermsPage() {
               Intellectual property
             </h2>
             <p className="mt-3">
-              TESTOGAUGE branding, software, and documentation remain our
+              EnviroWatch branding, software, and documentation remain our
               property or that of our licensors. You receive a limited,
               non-exclusive right to use the service during your subscription or
               trial.

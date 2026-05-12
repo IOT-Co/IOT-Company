@@ -144,8 +144,7 @@ export function ThresholdsClient() {
   if (!live) {
     return (
       <p className="mt-10 text-sm text-muted">
-        Sign in with Django JWT to manage threshold rules. Rules drive alert
-        generation during telemetry ingest.
+        Sign in to manage alert threshold rules for your monitoring programs.
       </p>
     );
   }
@@ -179,7 +178,7 @@ export function ThresholdsClient() {
             onClick={() => setOpen(false)}
           />
           <div
-            className="relative z-10 w-full max-w-md rounded-sm border border-border bg-background p-6 shadow-xl"
+            className="relative z-10 w-full max-w-md rounded-xl border border-border bg-background p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="font-display text-lg font-semibold text-foreground">
@@ -194,7 +193,7 @@ export function ThresholdsClient() {
                   required
                   value={measurementKey}
                   onChange={(e) => setMeasurementKey(e.target.value)}
-                  className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -204,7 +203,7 @@ export function ThresholdsClient() {
                 <select
                   value={operator}
                   onChange={(e) => setOperator(e.target.value)}
-                  className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                 >
                   <option value="gt">&gt;</option>
                   <option value="gte">&gt;=</option>
@@ -223,7 +222,7 @@ export function ThresholdsClient() {
                   step="any"
                   value={thresholdValue}
                   onChange={(e) => setThresholdValue(e.target.value)}
-                  className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -233,7 +232,7 @@ export function ThresholdsClient() {
                 <select
                   value={severity}
                   onChange={(e) => setSeverity(e.target.value)}
-                  className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                 >
                   <option value="info">Info</option>
                   <option value="warning">Warning</option>
@@ -248,7 +247,7 @@ export function ThresholdsClient() {
                   value={projectId}
                   onChange={(e) => setProjectId(e.target.value)}
                   placeholder="Scope to one program"
-                  className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -261,12 +260,12 @@ export function ThresholdsClient() {
                   step="60"
                   value={dedupeWindow}
                   onChange={(e) => setDedupeWindow(e.target.value)}
-                  className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                 />
                 <p className="mt-1 text-xs text-muted">Suppress duplicate alerts within this window (default 900 = 15 min).</p>
               </div>
               {formError ? (
-                <p className="text-sm text-red-700">{formError}</p>
+                <p className="text-sm text-danger">{formError}</p>
               ) : null}
               <div className="flex justify-end gap-2 pt-2">
                 <Button
@@ -285,8 +284,8 @@ export function ThresholdsClient() {
         </div>
       ) : null}
 
-      {deleteError ? <p className="mt-4 text-sm text-red-700">{deleteError}</p> : null}
-      <div className="mt-10 overflow-x-auto rounded-sm border border-border">
+      {deleteError ? <p className="mt-4 text-sm text-danger">{deleteError}</p> : null}
+      <div className="mt-10 overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-muted">
@@ -373,7 +372,7 @@ export function ThresholdsClient() {
                     <td className="px-4 py-3">
                       <button
                         type="button"
-                        className="text-xs font-medium text-red-700 hover:text-red-600"
+                        className="text-xs font-medium text-danger hover:text-danger/80"
                         onClick={() => removeRule(r.id)}
                       >
                         Delete

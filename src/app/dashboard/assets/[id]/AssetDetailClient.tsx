@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/Button";
 import { mapAssetStatusToHealth } from "@/lib/api/fleet";
 import type { ApiAssetRow, ApiDeviceRow } from "@/lib/api/fleet";
 import { djangoApiBase, type Paginated } from "@/lib/api/django";
-import { fetchAnomalies } from "@/lib/api/aiMonitoring";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -21,12 +20,11 @@ export function AssetDetailClient({ assetId }: { assetId: number }) {
   const [asset, setAsset] = useState<ApiAssetRow | null>(null);
   const [projectName, setProjectName] = useState("");
   const [devices, setDevices] = useState<ApiDeviceRow[]>([]);
-  const [openAnomalies, setOpenAnomalies] = useState(0);
   const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
     if (!base || !token) return;
-    const [ar, pr, dr, anomalies] = await Promise.all([
+    const [ar, pr, dr] = await Promise.all([
       fetch(`${base}/api/assets/${assetId}/`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
@@ -42,10 +40,6 @@ export function AssetDetailClient({ assetId }: { assetId: number }) {
           cache: "no-store",
         },
       ),
-      fetchAnomalies(base, token, {
-        page_size: "200",
-        status: "open",
-      }),
     ]);
     if (!ar.ok) {
       setFailed(true);
@@ -66,11 +60,6 @@ export function AssetDetailClient({ assetId }: { assetId: number }) {
     } else {
       setDevices([]);
     }
-    let n = 0;
-    for (const e of anomalies) {
-      if (e.asset === assetId) n += 1;
-    }
-    setOpenAnomalies(n);
   }, [base, token, assetId]);
 
   useEffect(() => {
@@ -81,7 +70,7 @@ export function AssetDetailClient({ assetId }: { assetId: number }) {
   if (!live) {
     return (
       <p className="mt-6 text-sm text-muted">
-        Sign in with Django JWT to view asset details.
+        Sign in to your monitoring account to view asset details.
       </p>
     );
   }
@@ -123,12 +112,6 @@ export function AssetDetailClient({ assetId }: { assetId: number }) {
           <div className="mt-3">
             <ProjectStatusBadge status={health} />
           </div>
-          {openAnomalies > 0 ? (
-            <p className="mt-3 text-sm text-amber-900/90">
-              {openAnomalies} open anomaly event
-              {openAnomalies === 1 ? "" : "s"} linked to this asset.
-            </p>
-          ) : null}
         </div>
         <Button href="/dashboard/assets" variant="outline">
           Back to assets

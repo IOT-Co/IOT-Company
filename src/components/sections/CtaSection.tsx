@@ -27,7 +27,7 @@ export function CtaSection({
     <section className="relative overflow-hidden border-y border-border bg-gradient-to-b from-wash-mid to-transparent py-24 sm:py-28">
       {!reduce ? (
         <motion.div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(59,130,246,0.12),transparent_55%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(37,99,235,0.14),transparent_55%)]"
           animate={{
             opacity: [0.85, 1, 0.85],
             scale: [1, 1.03, 1],
@@ -39,7 +39,7 @@ export function CtaSection({
           }}
         />
       ) : (
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(59,130,246,0.12),transparent_55%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(37,99,235,0.14),transparent_55%)]" />
       )}
       <ScrollRevealFloat className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <FadeInView className="mx-auto max-w-3xl text-center">

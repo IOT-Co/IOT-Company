@@ -19,7 +19,7 @@ export function ProjectSwitcher() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="flex w-full max-w-md items-center justify-between gap-3 rounded-sm border border-border bg-surface-muted px-4 py-3 text-left text-sm transition-colors hover:border-border-strong"
+          className="flex w-full max-w-md items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-left text-sm transition-colors hover:border-accent/30 shadow-[0_1px_3px_rgba(15,23,42,0.05)]"
           aria-expanded={open}
           aria-haspopup="listbox"
         >
@@ -28,7 +28,7 @@ export function ProjectSwitcher() {
               Active program
             </p>
             {!ready ? (
-              <p className="mt-1 text-muted-foreground">Loading programs…</p>
+              <p className="mt-1 animate-pulse text-muted-foreground">Loading programs…</p>
             ) : current ? (
               <>
                 <p className="mt-1 font-medium text-foreground">{current.name}</p>
@@ -51,7 +51,7 @@ export function ProjectSwitcher() {
               onClick={() => setOpen(false)}
             />
             <ul
-              className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-auto rounded-sm border border-border bg-background py-1 shadow-lg"
+              className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-64 overflow-auto rounded-xl border border-border bg-background py-1 shadow-[0_4px_20px_rgba(15,23,42,0.12)]"
               role="listbox"
             >
               {projects.map((p) => (
@@ -92,16 +92,12 @@ export function ProjectSwitcher() {
   }
 
   return (
-    <div className="rounded-sm border border-border bg-surface-muted px-4 py-3 text-sm">
+    <div className="rounded-xl border border-border bg-surface px-4 py-3 text-sm shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
         Active program
       </p>
       <p className="mt-1 text-muted-foreground">
-        Sign in with Django (set{" "}
-        <span className="font-mono text-xs text-foreground/90">
-          NEXT_PUBLIC_DJANGO_API_URL
-        </span>
-        ) to load programs. No demo project list is shown here.
+        Sign in to your monitoring account to load your programs.
       </p>
       <Link
         href="/sign-in"

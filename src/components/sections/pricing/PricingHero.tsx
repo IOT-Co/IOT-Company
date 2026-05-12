@@ -19,7 +19,7 @@ export function PricingHero() {
         sizes="100vw"
       />
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-20%,rgba(59,130,246,0.14),transparent)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-20%,rgba(37,99,235,0.14),transparent)]"
         aria-hidden
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/75 via-background/90 to-background" aria-hidden />
@@ -34,11 +34,11 @@ export function PricingHero() {
             Pricing
           </p>
           <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-            Pricing for Precision Monitoring
+            Simple, Transparent Pricing
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-            Flexible plans for structural and geotechnical monitoring—from
-            pilot deployments to large-scale infrastructure programs.
+            From a single location to a multi-site portfolio — plans that scale
+            with your business, starting at $49/month.
           </p>
           <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
             <Button href="/contact?topic=quote" variant="primary">

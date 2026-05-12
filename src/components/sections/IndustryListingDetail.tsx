@@ -96,8 +96,8 @@ export function IndustryListingDetail({
       </div>
 
       <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-        You will leave TESTOGAUGE. Registration, pricing, and terms are managed
-        by the organization linked above—not by TESTOGAUGE.
+        You will leave EnviroWatch. Registration, pricing, and terms are managed
+        by the organization linked above—not by EnviroWatch.
       </p>
     </article>
   );

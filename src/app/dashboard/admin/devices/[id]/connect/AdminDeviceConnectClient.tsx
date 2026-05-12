@@ -253,7 +253,7 @@ export function AdminDeviceConnectClient() {
         </div>
         {keyReveal ? (
           <div className="rounded-sm border border-amber-500/40 bg-amber-500/10 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-900/90">
+            <p className="text-xs font-semibold uppercase tracking-wider text-warning">
               Save this key now
             </p>
             <pre className="mt-2 break-all font-mono text-sm text-foreground">{keyReveal}</pre>
@@ -308,7 +308,7 @@ export function AdminDeviceConnectClient() {
         {readings.length === 0 ? (
           <p className="text-sm text-muted">No readings yet for this device.</p>
         ) : (
-          <div className="overflow-x-auto rounded-sm border border-border">
+          <div className="overflow-x-auto rounded-xl border border-border">
             <table className="w-full min-w-[480px] text-left text-xs">
               <thead>
                 <tr className="border-b border-border bg-surface-muted">

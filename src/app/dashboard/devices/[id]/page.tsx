@@ -18,9 +18,14 @@ export default async function DeviceDetailPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-        Device
-      </h1>
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2563eb]">
+          Fleet
+        </p>
+        <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Device
+        </h1>
+      </div>
       <DeviceDetailClient deviceId={deviceId} />
     </div>
   );

@@ -90,44 +90,6 @@ function TiltmeterScene({ animate }: { animate: boolean }) {
   );
 }
 
-function StrainScene({ animate }: { animate: boolean }) {
-  return (
-    <RotatingGroup animate={animate}>
-      <mesh position={[0, 0, 0]} castShadow>
-        <boxGeometry args={[1.35, 0.1, 0.22]} />
-        <Metal color="#38383e" />
-      </mesh>
-      <mesh position={[0.25, 0.09, 0]} castShadow>
-        <boxGeometry args={[0.22, 0.02, 0.12]} />
-        <Metal emissive="#3b82f6" emissiveIntensity={0.55} color="#1e3a5f" />
-      </mesh>
-      <mesh position={[-0.35, -0.08, 0]} castShadow>
-        <boxGeometry args={[0.08, 0.06, 0.06]} />
-        <Metal color="#4a4a52" />
-      </mesh>
-    </RotatingGroup>
-  );
-}
-
-function CrackMeterScene({ animate }: { animate: boolean }) {
-  return (
-    <RotatingGroup animate={animate}>
-      <mesh position={[-0.32, 0, 0]} castShadow>
-        <boxGeometry args={[0.45, 0.35, 0.2]} />
-        <Metal color="#34343a" />
-      </mesh>
-      <mesh position={[0.32, 0, 0]} castShadow>
-        <boxGeometry args={[0.45, 0.35, 0.2]} />
-        <Metal color="#34343a" />
-      </mesh>
-      <mesh position={[0, 0, 0.12]} castShadow>
-        <cylinderGeometry args={[0.035, 0.035, 0.55, 12]} />
-        <Metal emissive="#2563eb" emissiveIntensity={0.35} color="#1e293b" />
-      </mesh>
-    </RotatingGroup>
-  );
-}
-
 function DataLoggerScene({ animate }: { animate: boolean }) {
   return (
     <RotatingGroup animate={animate}>
@@ -157,18 +119,14 @@ export function ProductScene({
   animate: boolean;
 }) {
   switch (productId) {
-    case "piezometer":
+    case "envirosense":
       return <PiezometerScene animate={animate} />;
-    case "inclinometer":
+    case "tempprobe-wp":
       return <InclinometerScene animate={animate} />;
-    case "tiltmeter":
-      return <TiltmeterScene animate={animate} />;
-    case "strain-gauges":
-      return <StrainScene animate={animate} />;
-    case "crack-meter":
-      return <CrackMeterScene animate={animate} />;
-    case "data-logger":
+    case "connecthub":
       return <DataLoggerScene animate={animate} />;
+    case "envirowatch-platform":
+      return <TiltmeterScene animate={animate} />;
     default:
       return <PiezometerScene animate={animate} />;
   }

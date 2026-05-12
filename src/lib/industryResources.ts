@@ -1,29 +1,31 @@
 /**
- * Curated third-party hubs for conferences, standards, and research —
- * used on /events and /resources (not affiliated with TESTOGAUGE).
+ * Curated third-party resources for commercial environmental monitoring —
+ * used on /resources.
  *
  * `addedAt` / `updatedAt` are ISO date strings (UTC). Sort by `addedAt` for
- * “recently added”; refresh `updatedAt` when you edit copy in this file.
+ * "recently added"; refresh `updatedAt` when you edit copy in this file.
  */
 
 /** Filter keys — labels in `INDUSTRY_TAG_LABELS`. */
 export type IndustryTag =
   | "general"
-  | "geotechnical"
-  | "structural"
-  | "transportation"
-  | "publisher"
+  | "food-safety"
+  | "pharmaceutical"
+  | "cold-chain"
+  | "it-infrastructure"
   | "standards"
+  | "compliance"
   | "search";
 
 export const INDUSTRY_TAG_LABELS: Record<IndustryTag, string> = {
-  general: "General civil",
-  geotechnical: "Geotechnical",
-  structural: "Structural",
-  transportation: "Transportation",
-  publisher: "Journals & databases",
+  general: "General monitoring",
+  "food-safety": "Food safety",
+  pharmaceutical: "Pharmaceutical",
+  "cold-chain": "Cold chain",
+  "it-infrastructure": "IT infrastructure",
   standards: "Standards & codes",
-  search: "Search & discovery",
+  compliance: "Compliance",
+  search: "Research & search",
 };
 
 export type IndustryCatalogItem = {
@@ -32,7 +34,7 @@ export type IndustryCatalogItem = {
   /** Primary site URL (overview, catalog home, etc.) */
   href: string;
   /**
-   * Registration / signup / checkout entry (events, accounts, store).
+   * Registration / signup / checkout entry.
    * Defaults to `href` when omitted.
    */
   registrationHref?: string;
@@ -76,148 +78,135 @@ export function registrationUrl(item: IndustryCatalogItem): string {
 
 export const INDUSTRY_EVENT_ITEMS: IndustryCatalogItem[] = [
   {
-    id: "asce-events",
-    href: "https://www.asce.org/events",
-    title: "ASCE — Events & conferences",
+    id: "haccp-training",
+    href: "https://www.fda.gov/food/hazard-analysis-critical-control-point-haccp",
+    title: "FDA — HACCP Guidance",
     description:
-      "Civil engineering programs including technical tracks relevant to structures, geotechnical practice, and infrastructure.",
+      "Official FDA guidance on Hazard Analysis and Critical Control Points for food businesses.",
     detail:
-      "The American Society of Civil Engineers publishes a broad calendar of conferences, institutes, and specialty workshops. Many events include sessions on instrumentation, monitoring, resilience, and asset management. Registration, pricing, and continuing-education credits are handled entirely on ASCE’s site—use the link below to browse upcoming dates and sign up.",
-    tags: ["general", "structural", "geotechnical"],
-    externalCta: "Go to site to register",
+      "The FDA provides comprehensive guidance on implementing HACCP programs. This includes temperature monitoring requirements for food storage, documentation standards, and corrective action procedures. Essential reading for any food service business looking to establish compliant temperature monitoring.",
+    tags: ["food-safety", "compliance", "standards"],
+    externalCta: "View FDA guidance",
     addedAt: "2025-08-12",
     updatedAt: "2026-01-08",
   },
   {
-    id: "geo-institute-events",
-    href: "https://www.geoinstitute.org/events",
-    title: "Geo-Institute (ASCE)",
+    id: "who-vaccines",
+    href: "https://www.who.int/teams/immunization-vaccines-and-biologicals/cold-chain",
+    title: "WHO — Vaccine Cold Chain",
     description:
-      "Geotechnical conferences, workshops, and webinars aligned with instrumentation and ground monitoring practice.",
+      "World Health Organization guidance on vaccine cold chain requirements and temperature monitoring.",
     detail:
-      "Geo-Institute focuses on geotechnical engineering, soil-structure interaction, and field performance. Their events often cover slope monitoring, embankments, foundations, and in-situ testing—topics that pair directly with piezometers, inclinometers, and other field programs. Open the official calendar to see calls for papers, early-bird deadlines, and attendee registration.",
-    tags: ["geotechnical"],
-    externalCta: "Go to site to browse & register",
+      "The WHO publishes detailed guidance on maintaining the vaccine cold chain, including storage temperature ranges, monitoring frequency, and documentation requirements. Critical reference for pharmacies, clinics, and healthcare facilities managing vaccine storage.",
+    tags: ["pharmaceutical", "cold-chain", "compliance"],
+    externalCta: "View WHO cold chain guidance",
     addedAt: "2025-09-03",
     updatedAt: "2026-01-08",
   },
   {
-    id: "issmge",
-    href: "https://www.issmge.org/",
-    title: "ISSMGE",
+    id: "ashrae-data-centers",
+    href: "https://www.ashrae.org/technical-resources/free-resources/ashrae-datacom-series",
+    title: "ASHRAE — Data Center Environmental Guidelines",
     description:
-      "International Society for Soil Mechanics and Geotechnical Engineering — congresses and regional events.",
+      "ASHRAE thermal guidelines for data processing environments — server room temperature and humidity ranges.",
     detail:
-      "ISSMGE coordinates international conferences, regional symposia, and technical committees across soil mechanics and geotechnical engineering. Large congresses rotate by host country; registration and visa information are published on their portal. Follow the link for the latest global and regional meeting announcements.",
-    tags: ["geotechnical", "general"],
-    externalCta: "Go to site for congress & event info",
+      "ASHRAE publishes widely adopted guidelines for data center and server room environmental conditions, including recommended temperature ranges (18–27°C), humidity levels, and equipment protection thresholds. Essential reference for IT facilities managers setting up environmental monitoring.",
+    tags: ["it-infrastructure", "standards"],
+    externalCta: "View ASHRAE guidelines",
     addedAt: "2025-10-18",
     updatedAt: "2026-01-20",
   },
   {
-    id: "trb-annual",
-    href: "https://www.trb.org/AnnualMeeting/AnnualMeeting.aspx",
-    title: "TRB Annual Meeting",
+    id: "food-safety-modernization",
+    href: "https://www.fda.gov/food/food-safety-modernization-act-fsma",
+    title: "FDA — Food Safety Modernization Act (FSMA)",
     description:
-      "Transportation Research Board — research exchange on bridges, tunnels, and infrastructure performance.",
+      "FSMA requirements including preventive controls and temperature monitoring for food facilities.",
     detail:
-      "The TRB Annual Meeting gathers researchers, agencies, and industry around transportation infrastructure, safety, and asset management. Sessions frequently address bridge monitoring, geotechnical risk, and data-driven maintenance. Attendee registration, hotel blocks, and workshop add-ons are managed on TRB’s website.",
-    tags: ["transportation", "structural"],
-    externalCta: "Register on TRB’s site",
+      "The Food Safety Modernization Act fundamentally changed food safety regulation in the US, shifting from reactive to preventive approaches. Temperature monitoring and documentation are core preventive control requirements under FSMA. Review the relevant rules for your type of food operation.",
+    tags: ["food-safety", "compliance", "standards"],
+    externalCta: "View FSMA guidance",
     addedAt: "2025-11-22",
     updatedAt: "2026-02-01",
-  },
-  {
-    id: "structure-magazine",
-    href: "https://structuremag.org/",
-    title: "STRUCTURE magazine (NCSEA)",
-    description:
-      "Structural engineering news and pointers to industry meetings and technical coverage.",
-    detail:
-      "STRUCTURE covers structural engineering practice, codes, and notable projects. While not a single conference site, it surfaces industry events, webinars, and partner organizations. Use it to discover relevant structural-focused programs, then complete registration on each organizer’s page.",
-    tags: ["structural"],
-    externalCta: "Open STRUCTURE magazine",
-    addedAt: "2026-01-28",
-    updatedAt: "2026-02-15",
   },
 ];
 
 export const INDUSTRY_RESOURCE_ITEMS: IndustryCatalogItem[] = [
   {
-    id: "asce-library",
-    href: "https://ascelibrary.org/",
-    title: "ASCE Library",
+    id: "cold-chain-guide",
+    href: "https://www.cdc.gov/vaccines/hcp/admin/storage/toolkit/storage-handling-toolkit.pdf",
+    title: "CDC Vaccine Storage & Handling Toolkit",
     description:
-      "Journals and proceedings on structural engineering, geotechnical topics, and infrastructure monitoring.",
+      "Comprehensive guide to vaccine cold chain management, temperature monitoring, and incident response.",
     detail:
-      "ASCE Library hosts journals, proceedings, and e-books from ASCE and related publishers. It is a primary source for peer-reviewed papers on bridges, geotechnics, and construction monitoring. Access may be institutional or pay-per-view; open the library to search, read abstracts, and obtain full text according to your subscription.",
-    tags: ["publisher", "structural", "geotechnical"],
-    externalCta: "Open ASCE Library",
+      "The CDC Vaccine Storage and Handling Toolkit is the definitive reference for healthcare providers managing vaccine cold storage. Covers temperature ranges, monitoring equipment requirements, documentation, and what to do when a temperature excursion occurs.",
+    tags: ["pharmaceutical", "cold-chain", "compliance"],
+    externalCta: "Download CDC toolkit",
     addedAt: "2025-07-20",
     updatedAt: "2025-12-01",
   },
   {
-    id: "trid",
-    href: "https://trid.trb.org/",
-    title: "TRID (TRB)",
+    id: "iso-cold-chain",
+    href: "https://www.iso.org/standard/66557.html",
+    title: "ISO 23412 — Ice-cold chain logistics",
     description:
-      "Transportation research database — papers and reports on bridges, pavements, and asset performance.",
+      "International standard for ice-cold chain logistics, temperature requirements, and monitoring.",
     detail:
-      "TRID combines the TRB’s Transportation Research Information Services with other catalogs. It indexes reports, journal articles, and grey literature on highways, transit, and infrastructure performance. Use filters for subject, author, and year; full text links out to publishers or agencies when available.",
-    tags: ["transportation", "publisher"],
-    externalCta: "Open TRID search",
+      "ISO 23412 provides international guidance on maintaining cold chain integrity, including temperature monitoring requirements, equipment specifications, and documentation practices. Relevant for food distributors, pharmaceutical logistics, and cold storage operators.",
+    tags: ["cold-chain", "standards", "compliance"],
+    externalCta: "View ISO standard",
     addedAt: "2025-08-30",
     updatedAt: "2026-01-05",
   },
   {
-    id: "iso-standards",
-    href: "https://www.iso.org/standards.html",
-    title: "ISO standards",
+    id: "restaurant-temp-logs",
+    href: "https://www.fda.gov/food/retail-food-protection",
+    title: "FDA — Retail Food Protection",
     description:
-      "International standards catalog — search for geotechnical monitoring, structural testing, and related series.",
+      "FDA guidance on temperature monitoring, recordkeeping, and compliance for retail food operations.",
     detail:
-      "ISO publishes international standards across industries. You can search by keyword (e.g. geotechnical instrumentation, structural tests) and purchase or access summaries through national bodies. Compliance language for projects often references ISO series alongside regional codes.",
-    tags: ["standards"],
-    externalCta: "Browse ISO catalog",
+      "The FDA's retail food protection resources cover temperature requirements for food storage, preparation, and display. Includes guidance on monitoring frequency, acceptable temperature ranges, corrective actions, and recordkeeping that satisfies health inspectors.",
+    tags: ["food-safety", "compliance"],
+    externalCta: "Open FDA retail food resources",
     addedAt: "2025-10-05",
     updatedAt: "2026-01-12",
   },
   {
-    id: "csa-store",
-    href: "https://www.csagroup.org/store/",
-    title: "CSA Group store",
+    id: "gmp-pharmaceutical",
+    href: "https://www.fda.gov/drugs/pharmaceutical-quality-resources/current-good-manufacturing-practice-cgmp-regulations",
+    title: "FDA — cGMP for Pharmaceutical Storage",
     description:
-      "Canadian standards including structural and geotechnical references used alongside field instrumentation.",
+      "Current Good Manufacturing Practice requirements for pharmaceutical storage conditions and monitoring.",
     detail:
-      "CSA Group offers Canadian standards for buildings, bridges, materials, and safety. Many Canadian projects reference CSA alongside owner specifications. The store supports purchase and subscription access; confirm the exact standard number with your project’s specification section.",
-    tags: ["standards", "structural", "geotechnical"],
-    externalCta: "Open CSA store",
+      "FDA cGMP regulations cover storage conditions for pharmaceutical products, including temperature and humidity requirements, monitoring systems, and documentation. Relevant for pharmacies, pharmaceutical distributors, and healthcare facilities managing drug storage.",
+    tags: ["pharmaceutical", "compliance", "standards"],
+    externalCta: "View cGMP resources",
     addedAt: "2025-11-08",
     updatedAt: "2026-01-18",
   },
   {
-    id: "google-scholar",
-    href: "https://scholar.google.com/",
-    title: "Google Scholar",
+    id: "warehouse-osha",
+    href: "https://www.osha.gov/warehousing",
+    title: "OSHA — Warehousing Safety",
     description:
-      "Open search for peer-reviewed papers — use terms like “structural health monitoring”, “geotechnical instrumentation”.",
+      "OSHA guidelines for warehouse safety including temperature and environmental conditions.",
     detail:
-      "Google Scholar indexes scholarly articles, theses, and patents across publishers. It is useful for quick literature scans and citation trails. Results may link to paywalled PDFs; use your library’s link resolver when available. No registration is required for basic search.",
-    tags: ["search", "publisher"],
-    externalCta: "Open Google Scholar",
+      "OSHA provides guidance on maintaining safe working conditions in warehouses, including temperature and humidity levels for worker safety. Also relevant for understanding regulatory requirements for stored goods and environmental conditions in distribution facilities.",
+    tags: ["general", "compliance"],
+    externalCta: "View OSHA warehousing guidance",
     addedAt: "2025-12-14",
     updatedAt: "2026-02-02",
   },
   {
-    id: "sciencedirect",
-    href: "https://www.sciencedirect.com/",
-    title: "ScienceDirect (Elsevier)",
+    id: "uptime-institute",
+    href: "https://uptimeinstitute.com/",
+    title: "Uptime Institute — Data Center Standards",
     description:
-      "Engineering journals covering sensors, SHM, and civil infrastructure — institutional access often available.",
+      "Tier standards and best practices for data center and server room environmental management.",
     detail:
-      "ScienceDirect hosts Elsevier journals and books in engineering and applied science. Titles cover sensors, structural health monitoring, and civil systems. Access typically requires institutional or personal subscription; open the site to search and follow each article’s access path.",
-    tags: ["publisher", "structural"],
-    externalCta: "Open ScienceDirect",
+      "The Uptime Institute publishes widely recognized Tier standards for data center infrastructure, including environmental monitoring requirements for temperature and humidity. Their research covers best practices for protecting IT infrastructure from environmental risks.",
+    tags: ["it-infrastructure", "standards"],
+    externalCta: "Open Uptime Institute",
     addedAt: "2026-01-10",
     updatedAt: "2026-02-08",
   },

@@ -15,7 +15,7 @@ const EVENT_IDS = INDUSTRY_EVENT_ITEMS.map((i) => i.id);
 export const metadata: Metadata = {
   title: "Events",
   description:
-    "Industry conferences and technical programs for civil, geotechnical, and structural monitoring — each listing has its own page with a link to register on the organizer’s site.",
+    "Industry conferences and technical programs for food safety, pharmaceutical cold chain, IoT, and commercial environmental monitoring — each listing has its own page with a link to register on the organizer’s site.",
 };
 
 export default function EventsPage() {
@@ -39,7 +39,7 @@ export default function EventsPage() {
           items={INDUSTRY_EVENT_ITEMS}
           footerSlot={
             <>
-              For TESTOGAUGE product questions or demos, use{" "}
+              For EnviroWatch product questions or demos, use{" "}
               <Link
                 href="/contact"
                 className="font-medium text-accent underline-offset-4 hover:underline"

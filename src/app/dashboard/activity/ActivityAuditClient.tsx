@@ -51,8 +51,7 @@ export function ActivityAuditClient() {
   if (!live) {
     return (
       <p className="mt-10 text-sm text-muted">
-        Activity feed requires Django JWT. Overview “activity” still uses
-        alerts and demo data when the API is offline.
+        Sign in to your monitoring account to view the full activity log.
       </p>
     );
   }
@@ -77,7 +76,7 @@ export function ActivityAuditClient() {
   }
 
   return (
-    <div className="mt-10 overflow-x-auto rounded-sm border border-border">
+    <div className="mt-10 overflow-x-auto rounded-xl border border-border">
       <table className="w-full min-w-[640px] text-left text-sm">
         <thead>
           <tr className="border-b border-border bg-surface-muted">

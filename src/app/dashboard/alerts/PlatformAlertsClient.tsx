@@ -11,7 +11,6 @@ import type {
 import { liveProjectLabel } from "@/lib/iot/projectDisplay";
 import { ALERT_SOURCE_LABELS } from "@/lib/iot/deviceTypeAIConfig";
 import { WORKFLOW_STATUS_LABEL } from "@/lib/iot/alertConfig";
-import { explainAlertAi } from "@/lib/api/aiMonitoring";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -80,11 +79,6 @@ export function PlatformAlertsClient({
   const [projectFilter, setProjectFilter] = useState<string>("all");
   const [groupByDedupe, setGroupByDedupe] = useState(false);
   const [detail, setDetail] = useState<PlatformAlert | null>(null);
-  const [explainBusy, setExplainBusy] = useState(false);
-  const [explainText, setExplainText] = useState<string | null>(null);
-  const [explainMeta, setExplainMeta] = useState<string | null>(null);
-  const [explainErr, setExplainErr] = useState<string | null>(null);
-
   // Comment thread state
   const [comments, setComments] = useState<AlertComment[]>([]);
   const [commentsLoading, setCommentsLoading] = useState(false);
@@ -166,8 +160,8 @@ export function PlatformAlertsClient({
   }, [filtered, groupByDedupe]);
 
   const sevColor = (s: AlertSeverity) => {
-    if (s === "critical") return "text-red-700";
-    if (s === "warning") return "text-amber-900";
+    if (s === "critical") return "text-danger";
+    if (s === "warning") return "text-warning";
     return "text-sky-300/95";
   };
 
@@ -187,7 +181,7 @@ export function PlatformAlertsClient({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by title…"
-            className="mt-2 w-full rounded-sm border border-border bg-background px-4 py-2.5 text-sm text-foreground focus:border-accent/50 focus:outline-none focus:ring-1 focus:ring-accent/40"
+            className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-2.5 text-sm text-foreground focus:border-accent/50 focus:outline-none focus:ring-1 focus:ring-accent/40"
           />
         </div>
       </div>
@@ -264,19 +258,9 @@ export function PlatformAlertsClient({
             <div
               role="button"
               tabIndex={0}
-              onClick={() => {
-                setDetail(a);
-                setExplainText(null);
-                setExplainMeta(null);
-                setExplainErr(null);
-              }}
+              onClick={() => { setDetail(a); }}
               onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  setDetail(a);
-                  setExplainText(null);
-                  setExplainMeta(null);
-                  setExplainErr(null);
-                }
+                if (e.key === "Enter" || e.key === " ") setDetail(a);
               }}
               className="tg-card w-full cursor-pointer p-4 text-left transition-colors hover:border-accent/30"
             >
@@ -291,12 +275,12 @@ export function PlatformAlertsClient({
               </span>
               {a.category ? <DeviceTypeBadge category={a.category} /> : null}
               {a.alertSource ? (
-                <span className="rounded-sm border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <span className="rounded border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                   {ALERT_SOURCE_LABELS[a.alertSource] ?? a.alertSource}
                 </span>
               ) : null}
               {a.escalationLevel != null && a.escalationLevel > 0 ? (
-                <span className="text-[10px] text-amber-900/90">
+                <span className="text-[10px] text-warning">
                   Escalation {a.escalationLevel}
                 </span>
               ) : null}
@@ -315,7 +299,7 @@ export function PlatformAlertsClient({
                 {a.workflowStatus === "new" && onAcknowledge ? (
                   <button
                     type="button"
-                    className="rounded-sm border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40"
+                    className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40"
                     onClick={(e) => { e.stopPropagation(); void onAcknowledge(a.id); }}
                   >
                     Acknowledge
@@ -324,7 +308,7 @@ export function PlatformAlertsClient({
                 {a.workflowStatus !== "resolved" && onResolve ? (
                   <button
                     type="button"
-                    className="rounded-sm border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40"
+                    className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40"
                     onClick={(e) => { e.stopPropagation(); void onResolve(a.id); }}
                   >
                     Resolve
@@ -332,7 +316,7 @@ export function PlatformAlertsClient({
                 ) : null}
                 {onAssign ? (
                   <select
-                    className="rounded-sm border border-border bg-background px-2 py-1.5 text-xs text-foreground"
+                    className="rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground"
                     defaultValue=""
                     onClick={(e) => e.stopPropagation()}
                     onChange={(e) => {
@@ -438,58 +422,6 @@ export function PlatformAlertsClient({
                   </div>
                 ) : null}
 
-                {djangoBase && djangoToken ? (
-                  <div className="mt-4 rounded-lg border border-border/80 bg-surface/30 p-3">
-                    <p className="text-xs font-semibold uppercase text-muted-foreground">
-                      AI explanation (OpenAI via API)
-                    </p>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
-                      Grounded in your telemetry and alert context. Not a replacement for engineering judgment.
-                    </p>
-                    <button
-                      type="button"
-                      disabled={explainBusy}
-                      className="mt-3 rounded-sm border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40 disabled:opacity-50"
-                      onClick={() => {
-                        if (!djangoBase || !djangoToken) return;
-                        setExplainBusy(true);
-                        setExplainErr(null);
-                        setExplainText(null);
-                        setExplainMeta(null);
-                        void (async () => {
-                          const res = await explainAlertAi(
-                            djangoBase,
-                            djangoToken,
-                            Number(detail.id),
-                          );
-                          setExplainBusy(false);
-                          if (res.error) {
-                            setExplainErr(res.error);
-                            return;
-                          }
-                          setExplainText(res.explanation ?? "");
-                          setExplainMeta(
-                            [res.model ? `Model: ${res.model}` : null, res.cached ? "Cached" : null]
-                              .filter(Boolean)
-                              .join(" · ") || null,
-                          );
-                        })();
-                      }}
-                    >
-                      {explainBusy ? "Generating…" : "Generate explanation"}
-                    </button>
-                    {explainErr ? (
-                      <p className="mt-2 text-xs text-amber-900/90">{explainErr}</p>
-                    ) : null}
-                    {explainText ? (
-                      <p className="mt-3 text-xs leading-relaxed text-muted">{explainText}</p>
-                    ) : null}
-                    {explainMeta ? (
-                      <p className="mt-2 text-[10px] text-muted-foreground">{explainMeta}</p>
-                    ) : null}
-                  </div>
-                ) : null}
-
                 <dl className="mt-6 space-y-3 text-xs">
                   <div>
                     <dt className="text-muted-foreground">Project</dt>
@@ -534,7 +466,7 @@ export function PlatformAlertsClient({
                     {detail.workflowStatus === "new" && onAcknowledge ? (
                       <button
                         type="button"
-                        className="rounded-sm border border-border bg-background px-3 py-2 text-xs font-medium"
+                        className="rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium"
                         onClick={() => {
                           void onAcknowledge(detail.id);
                           setDetail(null);
@@ -546,7 +478,7 @@ export function PlatformAlertsClient({
                     {detail.workflowStatus !== "resolved" && onResolve ? (
                       <button
                         type="button"
-                        className="rounded-sm border border-accent/40 bg-accent/15 px-3 py-2 text-xs font-medium"
+                        className="rounded-lg border border-accent/40 bg-accent/15 px-3 py-2 text-xs font-medium"
                         onClick={() => {
                           void onResolve(detail.id);
                           setDetail(null);
@@ -591,13 +523,13 @@ export function PlatformAlertsClient({
                           onChange={(e) => setCommentBody(e.target.value)}
                           placeholder="Add a comment…"
                           rows={3}
-                          className="w-full rounded-sm border border-border bg-background px-3 py-2 text-xs text-foreground placeholder-muted-foreground focus:border-accent/50 focus:outline-none focus:ring-1 focus:ring-accent/40"
+                          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder-muted-foreground focus:border-accent/50 focus:outline-none focus:ring-1 focus:ring-accent/40"
                         />
                         <button
                           type="button"
                           disabled={commentPosting || !commentBody.trim()}
                           onClick={() => void postComment()}
-                          className="rounded-sm border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40 disabled:opacity-50"
+                          className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40 disabled:opacity-50"
                         >
                           {commentPosting ? "Posting…" : "Post comment"}
                         </button>

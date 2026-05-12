@@ -12,7 +12,7 @@ export default async function DashboardOverviewPage() {
     <div className="mx-auto w-full max-w-6xl space-y-6">
       <DashboardPageIntro
         imageSrc={IOT_IMAGES.siteEngineeringThumb}
-        imageAlt="Field engineer with monitoring equipment"
+        imageAlt="Commercial environmental monitoring dashboard"
         title={`Good day, ${name}`}
         description="Here's your monitoring overview."
       />

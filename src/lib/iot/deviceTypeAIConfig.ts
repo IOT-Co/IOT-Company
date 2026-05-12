@@ -5,14 +5,13 @@
 import type { DeviceCategoryId } from "./types";
 
 export const ANOMALY_TYPE_LABELS: Record<string, string> = {
-  unusual_pressure_pattern: "Unusual pressure pattern",
-  tilt_trend_deviation: "Tilt trend deviation",
-  rapid_crack_change: "Rapid crack change",
+  temperature_trend_deviation: "Temperature trend deviation",
+  rapid_temperature_change: "Rapid temperature change",
+  humidity_anomaly: "Humidity anomaly",
   signal_stability_concern: "Signal stability concern",
-  strain_trend_deviation: "Strain trend deviation",
-  displacement_trend_deviation: "Displacement trend deviation",
+  threshold_breach: "Threshold breach",
   measurement_pattern_deviation: "Measurement pattern deviation",
-  vibration_anomaly: "Vibration anomaly",
+  sensor_offline: "Sensor offline",
   environmental_event_detected: "Environmental event detected",
 };
 
@@ -34,13 +33,12 @@ export const ALERT_SOURCE_LABELS: Record<string, string> = {
 };
 
 /** Primary chart measurement keys by category — for overlays (best-effort match to API keys). */
-export const DEFAULT_MEASUREMENT_KEYS_BY_CATEGORY: Record<DeviceCategoryId, string[]> = {
-  piezometer: ["pressure"],
-  inclinometer: ["displacement", "angle"],
-  tiltmeter: ["tilt_x", "tilt_y"],
-  strain_gauge: ["strain"],
-  crack_meter: ["crack_width"],
+export const DEFAULT_MEASUREMENT_KEYS_BY_CATEGORY: Partial<Record<DeviceCategoryId, string[]>> = {
+  env_monitor: ["temperature", "humidity"],
+  temp_probe: ["temperature"],
+  gateway: ["temperature", "humidity"],
+  humidity_sensor: ["humidity", "temperature"],
+  pressure_sensor: ["pressure"],
   data_logger: ["channel_a"],
-  accelerometer: ["acceleration_x", "acceleration_y", "acceleration_z"],
-  weather_station: ["wind_speed", "barometric_pressure"],
+  weather_station: ["temperature", "humidity", "barometric_pressure"],
 };

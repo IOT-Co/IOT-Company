@@ -154,6 +154,7 @@ type LiveState = {
   activity: DemoActivity[];
   avgBattery: string;
   avgSignal: string;
+  hasReadings: boolean;
 };
 
 export function useOverviewLiveData() {
@@ -235,7 +236,7 @@ export function useOverviewLiveData() {
         const open = sorted.filter((a) => a.workflowStatus !== "resolved");
         const critical = open.filter((a) => a.severity === "critical").length;
         const online = devices.filter((d) => d.status === "online").length;
-        let readingCount = devices.length * 1840 + 128400;
+        let readingCount = 0;
         if (rr.ok) {
           const rj = (await rr.json()) as { count?: number };
           if (typeof rj.count === "number") readingCount = rj.count;
@@ -272,6 +273,7 @@ export function useOverviewLiveData() {
           activity: act,
           avgBattery: avgBat != null ? `${avgBat}%` : "—",
           avgSignal: avgSig != null ? `${avgSig}%` : "—",
+          hasReadings: readingCount > 0,
         });
       } catch {
         if (!cancelled) {
@@ -307,5 +309,6 @@ export function useOverviewLiveData() {
     activityForFeed: hasLiveData ? liveState.activity : isDemo ? DEMO_ACTIVITY : [],
     avgBattery: hasLiveData ? liveState.avgBattery : isDemo ? "87%" : "—",
     avgSignal: hasLiveData ? liveState.avgSignal : isDemo ? "94%" : "—",
+    hasReadings: hasLiveData ? liveState.hasReadings : false,
   };
 }

@@ -16,10 +16,11 @@ export default function DashboardReportsPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <DashboardPageIntro
-        imageSrc={IOT_IMAGES.blueprintStructure}
-        imageAlt="Engineering documentation and structural drawings"
+        imageSrc={IOT_IMAGES.siteEngineeringThumb}
+        imageAlt="Environmental monitoring data and compliance reports"
+        eyebrow="Compliance"
         title="Reports & analysis"
-        description="Queue jobs, track delivery, and export deliverables from one hub."
+        description="Generate compliance reports, export telemetry data, and schedule automated deliverables — all from one hub."
       >
         <ReportsIntroClient />
       </DashboardPageIntro>

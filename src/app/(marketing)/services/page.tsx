@@ -17,21 +17,21 @@ export default function ServicesPage() {
     <>
       <B2BBreadcrumb items={[{ label: "Home", href: "/" }, { label: "Services" }]} />
 
-      <B2BSection variant="surface" pad="lg" className="relative overflow-hidden border-b border-[#04342c]/10">
+      <B2BSection variant="surface" pad="lg" className="relative overflow-hidden border-b border-[#0f172a]/10">
         <div
           className="pointer-events-none absolute inset-0 opacity-90"
           aria-hidden
           style={{
             backgroundImage:
-              "linear-gradient(to bottom, #ffffff 0%, transparent 55%), radial-gradient(circle at 72% 18%, rgba(93,202,165,0.2) 0, transparent 46%)",
+              "linear-gradient(to bottom, #ffffff 0%, transparent 55%), radial-gradient(circle at 72% 18%, rgba(96,165,250,0.2) 0, transparent 46%)",
           }}
         />
         <div className="relative">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0f6e56]">Services</p>
-          <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-b2b-display)] text-3xl font-semibold leading-tight tracking-tight text-[#04342c] sm:text-4xl lg:text-5xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#2563eb]">Services</p>
+          <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-b2b-display)] text-3xl font-semibold leading-tight tracking-tight text-[#0f172a] sm:text-4xl lg:text-5xl">
             Nine service lines, one accountable team
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#04342c]/75 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#0f172a]/75 sm:text-lg">
             Instrumentation, connectivity, software, field services, and compliance disciplines
             orchestrated under a single program manager—so accountability does not fragment at handoffs.
           </p>
@@ -42,11 +42,11 @@ export default function ServicesPage() {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {B2B_SERVICE_LINES.map((s) => (
             <B2BCard key={s.n}>
-              <p className="text-xs font-bold text-[#0f6e56]">{s.n}</p>
-              <h2 className="mt-2 font-[family-name:var(--font-b2b-display)] text-lg font-semibold text-[#04342c]">
+              <p className="text-xs font-bold text-[#2563eb]">{s.n}</p>
+              <h2 className="mt-2 font-[family-name:var(--font-b2b-display)] text-lg font-semibold text-[#0f172a]">
                 {s.title}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#04342c]/75">{s.body}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#0f172a]/75">{s.body}</p>
             </B2BCard>
           ))}
         </div>
@@ -62,14 +62,14 @@ export default function ServicesPage() {
           {B2B_SERVICE_LIFECYCLE.map((step, i) => (
             <li key={step.n}>
               <B2BCard className="relative h-full pt-2">
-                <span className="absolute right-4 top-4 font-[family-name:var(--font-b2b-display)] text-3xl font-bold text-[#04342c]/10">
+                <span className="absolute right-4 top-4 font-[family-name:var(--font-b2b-display)] text-3xl font-bold text-[#0f172a]/10">
                   {step.n}
                 </span>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#0f6e56]">Step {i + 1}</p>
-                <h3 className="mt-2 font-[family-name:var(--font-b2b-display)] text-base font-semibold text-[#04342c]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#2563eb]">Step {i + 1}</p>
+                <h3 className="mt-2 font-[family-name:var(--font-b2b-display)] text-base font-semibold text-[#0f172a]">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#04342c]/72">{step.body}</p>
+                <p className="mt-2 text-xs leading-relaxed text-[#0f172a]/72">{step.body}</p>
               </B2BCard>
             </li>
           ))}
@@ -83,13 +83,12 @@ export default function ServicesPage() {
             title="Management consulting for monitoring governance"
             description="We help owners align accountability, data quality, and regulator expectations before capital hits the field."
           />
-          <B2BCard className="border-[#0f6e56]/25 bg-[#e1f5ee]/40 lg:mt-2">
-            <p className="text-sm italic leading-relaxed text-[#04342c]/85">
-              “The value was not more sensors—it was a decision rights map and a data contract our board could
-              defend in the same breath as our dam safety case.”
+          <B2BCard className="border-[#2563eb]/25 bg-[#dbeafe]/40 lg:mt-2">
+            <p className="text-sm italic leading-relaxed text-[#0f172a]/85">
+              &ldquo;The EnviroWatch team configured alerts for all our locations in an afternoon. We went from zero visibility to full coverage with automated daily reports our compliance officer actually reads.&rdquo;
             </p>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-[#0f6e56]">
-              VP Engineering, confidential owner
+            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-[#2563eb]">
+              Operations Manager, multi-location grocery chain
             </p>
           </B2BCard>
         </div>

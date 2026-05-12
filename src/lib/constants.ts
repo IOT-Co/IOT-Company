@@ -13,11 +13,11 @@ import type {
 } from "./types";
 
 export const SITE = {
-  name: "TESTOGAUGE",
-  tagline: "Precision Monitoring for Critical Structures",
+  name: "ENVIROWATCH",
+  tagline: "Real-Time Environmental Monitoring for Commercial Spaces",
   description:
-    "Advanced instrumentation and real-time monitoring for geotechnical, structural, and infrastructure applications.",
-  email: "contact@testogauge.com",
+    "Monitor temperature, humidity, and environmental conditions across your locations to prevent product loss, reduce risk, and stay informed.",
+  email: "contact@envirowatch.io",
 } as const;
 
 /** Client app entry (not shown in main nav). */
@@ -35,10 +35,10 @@ export const NAV_LINKS: NavItem[] = [
   { href: "/contact", label: "Contact" },
 ];
 
-/** Industry calendars & research hubs (footer → /events, /resources). */
+/** Resource and company links (footer → /resources). */
 export const FOOTER_INDUSTRY_LINKS: NavItem[] = [
-  { href: "/events", label: "Events" },
   { href: "/resources", label: "Resources" },
+  { href: "/docs", label: "Documentation" },
 ];
 
 /** Product & company links (footer). */
@@ -50,223 +50,358 @@ export const FOOTER_RESOURCE_LINKS: NavItem[] = [
 ];
 
 export const PRODUCT_CATEGORY_LABELS: Record<ProductCategoryId, string> = {
-  geotechnical: "Geotechnical & subsurface",
-  structural: "Structural & civil",
-  environmental: "Environmental & water",
-  construction: "Construction & adjacent works",
-  acquisition: "Data acquisition",
+  environmental: "Environmental sensors",
+  hardware: "Hardware & devices",
+  connectivity: "Connectivity & gateways",
+  software: "Software & platform",
+  accessories: "Accessories & probes",
 };
 
 export const PRODUCT_CATEGORY_ORDER: readonly ProductCategoryId[] = [
-  "geotechnical",
-  "structural",
   "environmental",
-  "construction",
-  "acquisition",
+  "hardware",
+  "connectivity",
+  "software",
+  "accessories",
 ] as const;
 
 export const PRODUCTS: Product[] = [
   {
-    id: "piezometer",
-    name: "Piezometer",
+    id: "envirosense",
+    name: "EnviroSense Monitor",
     shortDescription:
-      "Measures pressure, groundwater levels, pore water pressure, and related geotechnical conditions.",
+      "All-in-one temperature, humidity, and pressure sensor for indoor commercial environments.",
     description:
-      "Monitors groundwater pressure, pore water pressure, and subsurface conditions for geotechnical and civil engineering applications.",
+      "The EnviroSense Monitor measures temperature, humidity, and barometric pressure in a compact, wall-mountable unit. Designed for restaurants, pharmacies, cold rooms, server rooms, and warehouses.",
     applications:
-      "Dams, embankments, deep excavations, tunnels, landfill liners, and groundwater control programs.",
+      "Restaurants, grocery stores, pharmacies, cold storage rooms, server rooms, warehouses, greenhouses, and commercial buildings.",
     capability:
-      "Reliable pore pressure and hydraulic head visibility for stability assessment and drainage design validation.",
-    icon: "droplets",
-    categories: ["geotechnical", "environmental", "construction"],
-    standards: ["CSA-S832", "ISO 18674-4"],
-    accuracy: "±0.05% to ±0.1% FS",
-    connectivity: ["LoRaWAN", "LTE", "NB-IoT"],
-    specifications: [
-      { label: "Accuracy", value: "±0.05% to ±0.1% FS" },
-      { label: "Standards", value: "CSA-S832, ISO 18674-4" },
-      { label: "Wireless", value: "LoRaWAN / LTE / NB-IoT preferred" },
-      { label: "Environment", value: "Corrosion-resistant, multi-year deployment lifecycle" },
-      { label: "Typical quantities", value: "Pore pressure, hydraulic head, uplift" },
-      { label: "Install contexts", value: "Borehole, standpipe, vibrating wire & digital families" },
-      { label: "Outputs", value: "mV/V, 4–20 mA, SDI-12 / serial (product-specific)" },
-      { label: "Companion sensing", value: "Temperature, optional conductivity" },
-    ],
-    highlights: [
-      "CSA-S832 and ISO 18674-4 compliant for Canadian and international geotechnical programs",
-      "±0.05% to ±0.1% FS accuracy with long-term stability for multi-year embankment and dam programs",
-      "Wireless LoRaWAN / LTE / NB-IoT connectivity for remote or harsh site conditions",
-      "Corrosion-resistant construction rated for multi-year deployment lifecycles",
-      "Threshold templates aligned to geotechnical rate-of-change review",
-    ],
-    platformIntegration:
-      "Registers as piezometer family channels in TESTOGAUGE with pore pressure and derived level visualizations, exportable readings, and alert playbooks shared with inclinometer and environmental sensors in the same project.",
-    datasheetHref: "/contact?topic=datasheet&product=piezometer",
-    datasheetLabel: "Request datasheet",
-    faqs: [
-      {
-        q: "Which standards does the piezometer comply with?",
-        a: "The piezometer family is designed to meet CSA-S832 (Canadian geotechnical monitoring standard) and ISO 18674-4 (geotechnical investigation and testing — monitoring by field instrumentation, piezometers). Confirm compliance documentation with your distributor.",
-      },
-      {
-        q: "Can piezometers share a project with inclinometers and loggers?",
-        a: "Yes. Projects are mixed-instrument by design: each device type keeps its schema while charts, data explorer, and reports stay unified.",
-      },
-      {
-        q: "How are thresholds typically set?",
-        a: "Engineers scope rules to project, asset, or device with measurement keys from the device type—after ingest, breaches create alerts in the same workflow as structural sensors.",
-      },
-    ],
-  },
-  {
-    id: "inclinometer",
-    name: "Inclinometer",
-    shortDescription:
-      "Measures slope, tilt, and angular movement of structures or ground.",
-    description:
-      "Measures angular movement, slope variation, and structural displacement in the ground and built environment.",
-    applications:
-      "Retaining walls, slopes, deep foundations, adjacent structures, and lateral movement monitoring programs.",
-    capability:
-      "High-resolution profiles of deflection over depth to catch accelerating movement early.",
-    icon: "axis",
-    categories: ["geotechnical", "structural", "construction"],
-    standards: ["CSA-S832", "ISO 18674-3"],
-    accuracy: "±0.05 mm/m to ±0.1 mm/m",
-    ipRating: "IP68",
-    connectivity: ["Wireless preferred"],
-    specifications: [
-      { label: "Precision", value: "±0.05 mm/m to ±0.1 mm/m" },
-      { label: "Standards", value: "CSA-S832, ISO 18674-3" },
-      { label: "IP rating", value: "IP68 waterproof & dustproof" },
-      { label: "Temperature", value: "High stability in extreme temperatures" },
-      { label: "Survey modes", value: "In-place probe, fixed IPI chains, MEMS tilt segments" },
-      { label: "Depth referencing", value: "Borehole or casing with repeatable survey intervals" },
-      { label: "Outputs", value: "Digital profiles, segment angles, cumulative displacement" },
-      { label: "Wireless", value: "Wireless monitoring capability preferred" },
-    ],
-    highlights: [
-      "CSA-S832 and ISO 18674-3 compliant for geotechnical displacement monitoring programs",
-      "±0.05 mm/m to ±0.1 mm/m precision for reliable lateral movement trend analysis",
-      "IP68 rated for fully waterproof and dustproof operation in harsh field conditions",
-      "High stability across extreme temperature ranges for long-term structural monitoring",
-      "Deflection profiles suited to deep excavation and slope observational methods",
-      "Pairs with piezometers for groundwater–movement correlation studies",
-    ],
-    platformIntegration:
-      "Inclinometer-derived displacements map to device-type charts and anomaly cues alongside alerts from the same retaining wall or slope assets.",
-    datasheetHref: "/contact?topic=datasheet&product=inclinometer",
-    datasheetLabel: "Request datasheet",
-    faqs: [
-      {
-        q: "Which standards does the inclinometer comply with?",
-        a: "The inclinometer family is designed to meet CSA-S832 and ISO 18674-3 (geotechnical investigation and testing — monitoring by field instrumentation, measurement of displacements along a line). Confirm compliance documentation with your distributor.",
-      },
-      {
-        q: "Is raw probe data preserved?",
-        a: "Telemetry is stored as time-series readings tied to device and project; exports support engineering review outside the dashboard.",
-      },
-      {
-        q: "Does the platform support baseline resets after major construction stages?",
-        a: "Operational notes, monitoring notes, and report parameters are intended to document phase changes; pair with your SOP for formal baselines.",
-      },
-    ],
-  },
-  {
-    id: "tiltmeter",
-    name: "Tiltmeter",
-    shortDescription:
-      "Monitors small changes in tilt or rotation to detect structural integrity issues.",
-    description:
-      "Detects subtle rotation and tilt changes in structures and terrain to identify developing instability.",
-    applications:
-      "Buildings, bridge piers, towers, historic structures, and sensitive equipment foundations.",
-    capability:
-      "Long-baseline stability tracking with repeatable readings suitable for trend analysis.",
-    icon: "tilt",
-    categories: ["structural", "construction"],
-    standards: ["CSA S6"],
-    accuracy: "±0.005° to ±0.02° resolution",
-    connectivity: ["Wireless preferred"],
-    specifications: [
-      { label: "Resolution", value: "±0.005° to ±0.02°" },
-      { label: "Standards", value: "CSA S6 (Structural Monitoring)" },
-      { label: "Temperature", value: "Temperature-compensated sensors" },
-      { label: "Environment", value: "Submersible options available, high corrosion resistance" },
-      { label: "Mounting", value: "Surface, embeddable, and beam-style configurations" },
-      { label: "Typical range", value: "Biaxial tilt; product-specific degrees / microradians" },
-      { label: "Outputs", value: "Analog or digital; integrates via logger or gateway" },
-      { label: "Wireless", value: "Continuous monitoring with wireless connectivity preferred" },
-    ],
-    highlights: [
-      "CSA S6 compliant for structural monitoring of bridges and critical civil infrastructure",
-      "±0.005° to ±0.02° resolution for detecting subtle structural rotation early",
-      "Temperature-compensated sensors eliminate thermal drift from precision readings",
-      "Submersible options with high corrosion resistance for marine and exposed structures",
-      "Ideal for pier bearing rotation and tall building verticality programs",
-      "Complements strain and crack sensing on the same structural asset",
-    ],
-    platformIntegration:
-      "Tilt channels appear with structural dashboards: live charts, attention summaries, and thresholds comparable to other structural device families.",
-    datasheetHref: "/contact?topic=datasheet&product=tiltmeter",
-    datasheetLabel: "Request datasheet",
-    faqs: [
-      {
-        q: "Which standards does the tiltmeter comply with?",
-        a: "The tiltmeter family is designed to meet CSA S6 requirements for structural monitoring of bridges and civil infrastructure in Canada. Confirm compliance documentation with your distributor.",
-      },
-      {
-        q: "How does tilt relate to crack meter data in one view?",
-        a: "Both attach to assets and projects; reviewers can correlate tilt trends with crack width time series in data explorer and reports.",
-      },
-    ],
-  },
-  {
-    id: "strain-gauges",
-    name: "Strain Gauges & Strain Meters",
-    shortDescription:
-      "Measure deformation and strain in steel, concrete, and structural elements under load.",
-    description:
-      "Track material deformation and load-induced strain in steel, concrete, and structural elements.",
-    applications:
-      "Bridges, post-tensioned members, steel frames, temporary works, and load testing campaigns.",
-    capability:
-      "Quantifies how structures respond to live load, temperature cycles, and creep over time.",
+      "Continuous real-time environmental readings with onboard WiFi and instant dashboard reporting.",
     icon: "gauge",
-    categories: ["structural", "construction"],
-    standards: ["CSA S6", "ISO 376"],
-    accuracy: "±0.05% to ±0.1% FS",
-    connectivity: ["Wireless preferred"],
+    categories: ["environmental", "hardware"],
+    accuracy: "±0.3°C temperature, ±2% RH humidity",
+    ipRating: "IP54",
+    connectivity: ["WiFi 2.4GHz", "MQTT", "REST API"],
     specifications: [
-      { label: "Accuracy", value: "±0.05% to ±0.1% FS" },
-      { label: "Standards", value: "CSA S6, ISO 376" },
-      { label: "Technology", value: "Vibrating wire technology preferred" },
-      { label: "Materials", value: "Suitable for steel & concrete structures" },
-      { label: "Durability", value: "Long-term rated for bridges, dams, tunnels" },
-      { label: "Sensor families", value: "Vibrating wire, foil, fiber, and embeddable meters" },
-      { label: "Compensation", value: "Temperature and nulling strategies per installation SOP" },
-      { label: "Wireless", value: "Wireless data transmission preferred" },
+      { label: "Temperature range", value: "-40°C to +85°C" },
+      { label: "Temperature accuracy", value: "±0.3°C" },
+      { label: "Humidity range", value: "0–100% RH" },
+      { label: "Humidity accuracy", value: "±2% RH" },
+      { label: "Pressure range", value: "300–1100 hPa" },
+      { label: "Connectivity", value: "WiFi 2.4GHz / MQTT / REST" },
+      { label: "Power", value: "USB-C or 5V adapter" },
+      { label: "IP rating", value: "IP54 splash-resistant" },
     ],
     highlights: [
-      "CSA S6 and ISO 376 compliant for traceable structural deformation monitoring",
-      "±0.05% to ±0.1% FS accuracy for load testing and long-term creep programs",
-      "Vibrating wire technology preferred for long-term stability and noise immunity",
-      "Suitable for steel and concrete in bridges, dams, and tunnel linings",
-      "Supports bridge rating and forensic investigations with traceable histories",
-      "Works with unified export jobs for stakeholder PDF and spreadsheet packages",
+      "Measures temperature, humidity, and atmospheric pressure in one compact device",
+      "±0.3°C accuracy for reliable cold chain and environment compliance monitoring",
+      "WiFi-connected — no hubs or gateways required for most deployments",
+      "IP54 rated for kitchen, cold room, and commercial environments",
+      "Plug-and-play setup — online and reporting within minutes",
     ],
     platformIntegration:
-      "Strain enters the platform as normalized readings with structural chart presets and alert semantics consistent with tilt and crack monitoring on shared assets.",
-    datasheetHref: "/contact?topic=datasheet&product=strain-gauges",
+      "EnviroSense devices register automatically in EnviroWatch as environmental monitor channels. Temperature, humidity, and pressure readings appear in live charts, trigger configurable alerts, and feed into daily and weekly reports.",
+    datasheetHref: "/contact?topic=datasheet&product=envirosense",
     datasheetLabel: "Request datasheet",
     faqs: [
       {
-        q: "Which standards does the strain gauge comply with?",
-        a: "The strain gauge and strain meter family is designed to meet CSA S6 (Canadian highway bridge design) and ISO 376 (force transducer calibration) requirements. Confirm compliance documentation with your distributor.",
+        q: "How does the EnviroSense connect to the dashboard?",
+        a: "The device connects over WiFi and sends readings to the EnviroWatch platform via MQTT. No additional gateway is required for standard WiFi-enabled locations.",
       },
       {
-        q: "Can we mix vibrating wire and analog strain in one project?",
-        a: "Yes, provided each maps to a supported device type; the UI groups by asset and project rather than by vendor protocol.",
+        q: "Can I set temperature alerts?",
+        a: "Yes. You can configure warning and critical thresholds for temperature, humidity, and pressure. Alerts are delivered by email, SMS, or in-app notification.",
+      },
+      {
+        q: "Is it suitable for walk-in freezers?",
+        a: "The EnviroSense operates down to -40°C. For probe-based monitoring inside freezer coils or submerged environments, we recommend pairing with the TempProbe WP.",
+      },
+    ],
+  },
+  {
+    id: "tempprobe-wp",
+    name: "TempProbe WP",
+    shortDescription:
+      "Waterproof temperature probe for immersive, contact, or cold chain monitoring.",
+    description:
+      "The TempProbe WP is a stainless-steel waterproof temperature probe designed for direct contact with liquids, food surfaces, soil, or submerged environments. Compatible with EnviroSense and ConnectHub devices.",
+    applications:
+      "Freezer and cold room air probes, liquid temperature monitoring, food surface contact, refrigerator coil monitoring, greenhouse soil temperature.",
+    capability:
+      "Accurate contact or immersive temperature readings in environments where standard sensors cannot be directly exposed.",
+    icon: "droplets",
+    categories: ["environmental", "accessories"],
+    accuracy: "±0.5°C",
+    ipRating: "IP68",
+    connectivity: ["1-Wire (DS18B20-compatible)", "3.5mm sensor port"],
+    specifications: [
+      { label: "Temperature range", value: "-55°C to +125°C" },
+      { label: "Accuracy", value: "±0.5°C" },
+      { label: "Probe material", value: "Stainless steel 316L" },
+      { label: "Cable length", value: "1m, 3m, 5m options" },
+      { label: "IP rating", value: "IP68 fully waterproof" },
+      { label: "Protocol", value: "1-Wire / DS18B20-compatible" },
+      { label: "Connector", value: "3.5mm sensor jack" },
+    ],
+    highlights: [
+      "IP68 fully waterproof and food-safe stainless steel construction",
+      "±0.5°C accuracy from -55°C to +125°C — covers deep freeze to hot-hold",
+      "Plug directly into EnviroSense or ConnectHub sensor ports",
+      "Available in 1m, 3m, and 5m cable lengths",
+      "Suitable for liquid, air, surface, and soil contact measurements",
+    ],
+    platformIntegration:
+      "TempProbe WP readings appear as a secondary temperature channel on the connected EnviroSense or ConnectHub device in the EnviroWatch dashboard, with independent alert thresholds.",
+    datasheetHref: "/contact?topic=datasheet&product=tempprobe-wp",
+    datasheetLabel: "Request datasheet",
+    faqs: [
+      {
+        q: "Can the probe be submerged in liquids?",
+        a: "Yes. The IP68-rated stainless steel probe can be fully submerged in water, cleaning solutions, and food-safe liquids.",
+      },
+      {
+        q: "Is it compatible with the EnviroSense Monitor?",
+        a: "Yes. The TempProbe WP connects to the sensor port on the EnviroSense Monitor and ConnectHub gateway.",
+      },
+    ],
+  },
+  {
+    id: "connecthub",
+    name: "ConnectHub Gateway",
+    shortDescription:
+      "WiFi and multi-sensor gateway for connecting multiple devices across a single location.",
+    description:
+      "The ConnectHub is a compact IoT gateway that connects up to 8 sensor inputs and transmits data over WiFi to the EnviroWatch platform. Ideal for locations with multiple monitoring points or where a dedicated connection point is needed.",
+    applications:
+      "Large cold rooms, multi-zone warehouses, server rooms with multiple racks, greenhouse zones, pharmacy cold storage with multiple units.",
+    capability:
+      "Aggregates up to 8 sensor channels into a single WiFi-connected device, reducing installation complexity and cost.",
+    icon: "wifi",
+    categories: ["connectivity", "hardware"],
+    connectivity: ["WiFi 2.4GHz", "MQTT", "REST API", "1-Wire bus"],
+    specifications: [
+      { label: "Sensor inputs", value: "Up to 8 sensor ports (1-Wire bus)" },
+      { label: "Connectivity", value: "WiFi 2.4GHz / MQTT" },
+      { label: "Power", value: "USB-C 5V or 12V DC" },
+      { label: "Onboard storage", value: "Local buffer — 72 hours offline storage" },
+      { label: "Enclosure", value: "IP44 rated, wall-mountable" },
+      { label: "Operating temp", value: "-20°C to +60°C" },
+      { label: "Status LEDs", value: "Power, WiFi, sensor activity" },
+    ],
+    highlights: [
+      "Connects up to 8 TempProbe WP or compatible sensor inputs",
+      "72-hour offline data buffer — no readings lost during WiFi outages",
+      "Single device covers a large cold room, warehouse zone, or server rack area",
+      "Easy wall-mount installation with compact form factor",
+      "Status LEDs provide instant on-device health feedback",
+    ],
+    platformIntegration:
+      "ConnectHub registers in EnviroWatch as a gateway device with one channel per connected sensor. All connected probes appear as individual device channels with independent charts, thresholds, and alerts.",
+    datasheetHref: "/contact?topic=datasheet&product=connecthub",
+    datasheetLabel: "Request datasheet",
+    faqs: [
+      {
+        q: "How many sensors can one ConnectHub support?",
+        a: "Up to 8 TempProbe WP or 1-Wire compatible sensors can be connected to a single ConnectHub via the sensor bus.",
+      },
+      {
+        q: "What happens if the WiFi goes down?",
+        a: "The ConnectHub stores up to 72 hours of readings locally and syncs automatically when connectivity is restored. No readings are lost.",
+      },
+    ],
+  },
+  {
+    id: "envirowatch-platform",
+    name: "EnviroWatch Platform",
+    shortDescription:
+      "Cloud dashboard for real-time monitoring, alerts, reports, and multi-location management.",
+    description:
+      "The EnviroWatch Platform is the cloud software layer that ties all devices together. Monitor every location and device in one place, configure alerts, view historical trends, and generate reports — from any device, anywhere.",
+    applications:
+      "Any business using EnviroSense or ConnectHub devices. Supports single-location and multi-location monitoring programs.",
+    capability:
+      "Central visibility across all locations and devices, with configurable alerts and automated reporting.",
+    icon: "monitor",
+    categories: ["software"],
+    connectivity: ["Web browser", "iOS", "Android", "REST API", "Webhooks"],
+    specifications: [
+      { label: "Access", value: "Web, iOS, Android" },
+      { label: "Data retention", value: "Up to 2 years (plan-dependent)" },
+      { label: "Alert channels", value: "Email, SMS, in-app, webhook" },
+      { label: "Reports", value: "Daily, weekly, monthly — PDF and CSV" },
+      { label: "Multi-location", value: "Unlimited locations (plan-dependent)" },
+      { label: "User roles", value: "Admin, Manager, Viewer" },
+      { label: "API access", value: "REST API with API key authentication" },
+    ],
+    highlights: [
+      "Live dashboard with temperature, humidity, and device status across all locations",
+      "Configurable alert thresholds with email, SMS, and webhook notifications",
+      "Daily and weekly automated reports with CSV and PDF export",
+      "Multi-location and multi-user support with role-based access",
+      "Historical trend charts and anomaly detection",
+    ],
+    platformIntegration:
+      "The EnviroWatch Platform is the central hub — all EnviroSense and ConnectHub devices report here. No additional integration required.",
+    datasheetHref: "/contact?topic=demo",
+    datasheetLabel: "Request a demo",
+    faqs: [
+      {
+        q: "Is the platform included with device purchase?",
+        a: "Platform access is included with every monitoring kit. Paid plans unlock additional locations, devices, historical data retention, and advanced reporting.",
+      },
+      {
+        q: "Can I monitor multiple locations from one account?",
+        a: "Yes. The Professional and Enterprise plans support unlimited locations, each with their own devices, alerts, and reports.",
+      },
+      {
+        q: "Does EnviroWatch offer an API?",
+        a: "Yes. A REST API is available on Professional and Enterprise plans for integrating EnviroWatch data into your own systems or BI tools.",
+      },
+    ],
+  },
+  {
+    id: "freezeguard",
+    name: "FreezeGuard Sensor",
+    shortDescription:
+      "Low-temperature specialist sensor rated to −40°C for deep-freeze and blast-chiller monitoring.",
+    description:
+      "The FreezeGuard Sensor is built for the harshest cold environments — blast chillers, deep-freeze vaults, and walk-in freezers operating below −20°C. Unlike general-purpose sensors, it maintains calibration accuracy throughout its full rated range.",
+    applications:
+      "Commercial blast chillers, deep-freeze storage vaults, ice cream display cases, cryogenic adjacent environments, and walk-in freezers requiring low-range accuracy.",
+    capability:
+      "Accurate deep-freeze temperature monitoring down to −40°C with no recalibration required at the extremes of its range.",
+    icon: "thermometer",
+    categories: ["environmental", "hardware"],
+    accuracy: "±0.4°C from −40°C to +20°C",
+    ipRating: "IP55",
+    connectivity: ["WiFi 2.4GHz", "MQTT"],
+    standards: ["HACCP", "NSF/ANSI 7"],
+    specifications: [
+      { label: "Temperature range", value: "−40°C to +60°C" },
+      { label: "Accuracy", value: "±0.4°C" },
+      { label: "Humidity range", value: "0–100% RH (non-condensing)" },
+      { label: "Connectivity", value: "WiFi 2.4GHz / MQTT" },
+      { label: "Power", value: "USB-C or 5V adapter" },
+      { label: "IP rating", value: "IP55 splash and dust resistant" },
+      { label: "Operating range", value: "−40°C to +60°C" },
+      { label: "Enclosure", value: "ABS with stainless trim — food-environment safe" },
+    ],
+    highlights: [
+      "Rated to −40°C — purpose-built for deep-freeze and blast-chill environments",
+      "±0.4°C accuracy maintained across the full temperature range",
+      "IP55 enclosure withstands condensation during defrost cycles",
+      "WiFi-connected — no gateway or hub required",
+      "Automatic reconnect after power cycling or defrost interruptions",
+    ],
+    platformIntegration:
+      "FreezeGuard registers in EnviroWatch as a temperature-only channel. Alert thresholds, defrost-cycle exclusion windows, and compliance log export are all configured from the standard dashboard.",
+    datasheetHref: "/contact?topic=datasheet&product=freezeguard",
+    datasheetLabel: "Request datasheet",
+    faqs: [
+      {
+        q: "Does the sensor stay accurate through a defrost cycle?",
+        a: "Yes. The FreezeGuard is calibrated across its full range including the temperature swings that occur during automatic defrost cycles. You can also configure defrost-window exclusions in the platform.",
+      },
+      {
+        q: "Can it be used inside a blast chiller?",
+        a: "Yes. The IP55 enclosure and −40°C minimum rating make it suitable for blast-chiller environments, including the rapid cool-down phase.",
+      },
+    ],
+  },
+  {
+    id: "airquality-node",
+    name: "AirQuality Node",
+    shortDescription:
+      "Compact CO₂, VOC, PM2.5, temperature, and humidity sensor for indoor air quality monitoring.",
+    description:
+      "The AirQuality Node monitors five environmental parameters in a single compact unit — CO₂ concentration, volatile organic compounds, fine particulate matter (PM2.5), temperature, and humidity. Designed for offices, labs, food production areas, and any environment where indoor air quality affects health or product integrity.",
+    applications:
+      "Office buildings, clean rooms, food production floors, school classrooms, healthcare waiting rooms, server rooms, and indoor farms.",
+    capability:
+      "Multi-parameter air quality monitoring in a single device, with CO₂ trending, VOC index, and particulate counts reported to the dashboard in real time.",
+    icon: "wind",
+    categories: ["environmental", "hardware"],
+    accuracy: "±50 ppm CO₂, ±5% RH humidity, ±0.5°C temperature",
+    connectivity: ["WiFi 2.4GHz", "MQTT", "REST API"],
+    ipRating: "IP40",
+    specifications: [
+      { label: "CO₂ range", value: "400–5000 ppm (NDIR sensor)" },
+      { label: "CO₂ accuracy", value: "±50 ppm ±3% of reading" },
+      { label: "VOC index", value: "1–500 (Sensirion algorithm)" },
+      { label: "PM2.5 range", value: "0–1000 µg/m³" },
+      { label: "Temperature range", value: "−10°C to +60°C" },
+      { label: "Temperature accuracy", value: "±0.5°C" },
+      { label: "Humidity range", value: "0–100% RH" },
+      { label: "Humidity accuracy", value: "±5% RH" },
+      { label: "Connectivity", value: "WiFi 2.4GHz / MQTT / REST" },
+      { label: "Power", value: "USB-C" },
+    ],
+    highlights: [
+      "Five parameters in one device — CO₂, VOC, PM2.5, temperature, and humidity",
+      "NDIR CO₂ sensor for accurate ppm readings (not estimated from VOC proxy)",
+      "Live air quality score visible on device LED indicator",
+      "WiFi-native — registers in EnviroWatch with no gateway",
+      "Trend charts show ventilation effectiveness over time",
+    ],
+    platformIntegration:
+      "AirQuality Node appears in EnviroWatch as a multi-channel device. Each parameter (CO₂, VOC, PM2.5, temperature, humidity) has its own chart, configurable alert thresholds, and is included in scheduled reports.",
+    datasheetHref: "/contact?topic=datasheet&product=airquality-node",
+    datasheetLabel: "Request datasheet",
+    faqs: [
+      {
+        q: "Is the CO₂ sensor a true NDIR sensor?",
+        a: "Yes. The AirQuality Node uses a non-dispersive infrared (NDIR) CO₂ sensor — not a metal-oxide proxy estimate — for reliable and stable ppm readings.",
+      },
+      {
+        q: "Can I use it in a food production environment?",
+        a: "Yes. The IP40 enclosure is suitable for dry production areas. The sensor reports both temperature and CO₂, making it useful for fermentation, storage, and processing space monitoring.",
+      },
+    ],
+  },
+  {
+    id: "connecthub-lte",
+    name: "ConnectHub LTE",
+    shortDescription:
+      "LTE-M cellular gateway for locations without reliable WiFi — includes SIM card and onboard storage.",
+    description:
+      "The ConnectHub LTE brings ConnectHub reliability to sites where WiFi is absent, unstable, or not permitted on the monitoring network. Built-in LTE-M cellular connectivity with a pre-activated SIM provides a standalone data path, completely independent of site WiFi or ethernet.",
+    applications:
+      "Remote cold storage facilities, shipping containers, outdoor plant enclosures, retail sites with restrictive IT policies, and any location where site WiFi is unavailable.",
+    capability:
+      "Cellular-primary data transmission with local 72-hour buffer, so monitoring continues uninterrupted even if the cellular link drops temporarily.",
+    icon: "signal",
+    categories: ["connectivity", "hardware"],
+    connectivity: ["LTE-M (Cat-M1)", "2G fallback", "1-Wire bus", "MQTT"],
+    ipRating: "IP44",
+    specifications: [
+      { label: "Cellular bands", value: "LTE-M (Cat-M1) + 2G fallback" },
+      { label: "SIM", value: "Pre-activated eSIM — included" },
+      { label: "Sensor inputs", value: "Up to 8 sensor ports (1-Wire bus)" },
+      { label: "Onboard storage", value: "72-hour local buffer" },
+      { label: "Power", value: "12V DC or USB-C (5V)" },
+      { label: "Enclosure", value: "IP44 wall-mountable" },
+      { label: "Operating temp", value: "−20°C to +60°C" },
+      { label: "Antenna", value: "Internal LTE antenna + external port" },
+    ],
+    highlights: [
+      "LTE-M cellular connectivity — no site WiFi required",
+      "Pre-activated SIM included — data plan covered in monitoring subscription",
+      "72-hour offline buffer syncs automatically when connectivity is restored",
+      "Connects up to 8 TempProbe WP or compatible sensors",
+      "2G fallback ensures coverage in low-signal areas",
+    ],
+    platformIntegration:
+      "ConnectHub LTE registers in EnviroWatch identically to the standard ConnectHub — same device management, alerts, and reporting. Cellular signal strength is reported as a device health metric.",
+    datasheetHref: "/contact?topic=datasheet&product=connecthub-lte",
+    datasheetLabel: "Request datasheet",
+    faqs: [
+      {
+        q: "Is cellular data included in the monitoring plan?",
+        a: "Yes. The data plan for ConnectHub LTE is bundled into your EnviroWatch monitoring subscription. There are no separate SIM or data charges.",
+      },
+      {
+        q: "Can it connect sensors the same way as the standard ConnectHub?",
+        a: "Yes. ConnectHub LTE supports the same 1-Wire sensor bus as the standard ConnectHub, accepting up to 8 TempProbe WP or compatible inputs.",
       },
     ],
   },
@@ -274,275 +409,276 @@ export const PRODUCTS: Product[] = [
 
 export const HOME_SOLUTIONS: HomeSolution[] = [
   {
-    id: "bridges",
-    title: "Bridges and Infrastructure",
+    id: "restaurants",
+    title: "Restaurants & Food Service",
     description:
-      "Deck movements, bearing rotations, pier tilt, and member strain tell the story of how a bridge carries load over decades.",
+      "Food safety depends on maintaining proper temperatures across fridges, freezers, prep areas, and storage. EnviroWatch gives kitchen managers real-time visibility before an issue becomes a health code violation.",
     bullets: [
-      "Tilt and displacement monitoring at critical connections",
-      "Strain verification under traffic and thermal cycles",
-      "Long-term records for maintenance and capital planning",
+      "Walk-in fridge and freezer temperature monitoring",
+      "Instant alerts when temps exceed safe thresholds",
+      "Compliance-ready temperature logs for health inspections",
     ],
   },
   {
-    id: "buildings",
-    title: "Buildings and High-Rise Structures",
+    id: "cold-storage",
+    title: "Cold Storage & Grocery",
     description:
-      "High-rise and complex buildings require disciplined monitoring of verticality, differential movement, and crack response.",
+      "Product loss from equipment failure is one of the most preventable costs in food retail. Continuous monitoring means you know the moment a unit fails — not hours later when the damage is done.",
     bullets: [
-      "Tilt and vertical alignment tracking",
-      "Crack width trends across seasons and occupancy changes",
-      "Sensor logging for performance baselines after remediation",
+      "Multi-unit monitoring across display cases and back-of-house",
+      "Overnight and weekend alerting when staff are off-site",
+      "Automated reports for HACCP and food safety compliance",
     ],
   },
   {
-    id: "retaining",
-    title: "Retaining Walls and Excavations",
+    id: "pharmacies",
+    title: "Pharmacies & Clinics",
     description:
-      "Excavations change stress paths in the ground. Monitoring reveals when support systems and adjacent structures need attention.",
+      "Medication and vaccine storage requires strict temperature control. EnviroWatch provides the audit trail and real-time alerts that regulatory compliance demands.",
     bullets: [
-      "Inclinometer profiles for lateral ground movement",
-      "Piezometers for pore pressure and groundwater response",
-      "Surface tilt to catch wall rotation early",
+      "Medication fridge and vaccine storage monitoring",
+      "Continuous logging for regulatory compliance and audits",
+      "Critical temperature alerts delivered immediately",
     ],
   },
   {
-    id: "tunnels",
-    title: "Tunnels and Underground Works",
+    id: "server-rooms",
+    title: "Server Rooms & Data Centers",
     description:
-      "Underground structures respond to convergence, lining strain, and groundwater conditions. Monitoring reduces uncertainty.",
+      "Overheating is the primary cause of server failure. Monitor temperature and humidity across server racks and raise an alert before hardware damage occurs.",
     bullets: [
-      "Strain and crack monitoring in linings and joints",
-      "Groundwater pressure visibility at sensitive horizons",
-      "Logged datasets for construction and operations teams",
+      "Rack-level temperature and humidity monitoring",
+      "Alerts before hardware damage thresholds are reached",
+      "Historical data for capacity planning and maintenance",
     ],
   },
   {
-    id: "dams",
-    title: "Dams and Water Systems",
+    id: "warehouses",
+    title: "Warehouses & Distribution",
     description:
-      "Water infrastructure depends on understanding uplift, seepage-related pressures, and structural deformation over time.",
+      "Whether storing food, chemicals, electronics, or pharmaceuticals — environmental control directly affects product integrity. Know when conditions drift outside specification.",
     bullets: [
-      "Piezometric monitoring for embankments and foundations",
-      "Crack and movement tracking in concrete structures",
-      "Long-term archives for safety reviews",
+      "Zone-based monitoring across large warehouse floor plans",
+      "Humidity and temperature control for sensitive goods",
+      "Multi-location management from a single dashboard",
     ],
   },
   {
-    id: "construction",
-    title: "Construction Site Monitoring",
+    id: "greenhouses",
+    title: "Greenhouses & Horticulture",
     description:
-      "Construction introduces vibration, dewatering, and load transfers. Instrumentation provides an objective record of impact.",
+      "Plant growth depends on precise environmental control. Monitor temperature, humidity, and soil conditions across zones to protect crops and reduce waste.",
     bullets: [
-      "Adjacent building tilt and crack monitoring",
-      "Ground movement programs around deep support of excavation",
-      "Real-time visibility during critical activities",
+      "Zone-based temperature and humidity monitoring",
+      "Soil temperature probes for root zone control",
+      "Historical trends to optimize growing conditions",
     ],
   },
 ];
 
 export const TECH_PREVIEW_PILLARS: TechPillar[] = [
   {
-    title: "Field instrumentation",
+    title: "Compact sensor hardware",
     description:
-      "Rugged sensors and instruments engineered for harsh environments and long installation life.",
+      "Small, WiFi-connected devices that install in minutes and report continuously without IT infrastructure.",
   },
   {
-    title: "Sensor-based monitoring",
+    title: "Real-time environmental sensing",
     description:
-      "Distributed measurements that capture movement, pressure, strain, and crack response where it matters.",
+      "Temperature, humidity, and pressure measurements delivered to the cloud within seconds of each reading.",
   },
   {
     title: "Reliable data logging",
     description:
-      "Time-stamped records with dependable storage so teams can trust the history, not just the latest reading.",
+      "Time-stamped records with local offline buffering so no readings are lost during connectivity interruptions.",
   },
   {
-    title: "Real-time analysis",
+    title: "Configurable alert engine",
     description:
-      "Live visibility for critical events, thresholds, and operational decision-making when windows are tight.",
+      "Define warning and critical thresholds per device or location. Alerts go to email, SMS, or webhook immediately.",
   },
   {
-    title: "Engineering visibility",
+    title: "Business-ready reporting",
     description:
-      "Clear reporting workflows that connect field data to the judgments engineers already make.",
+      "Daily summaries, weekly environmental reports, and compliance-ready logs exportable to PDF and CSV.",
   },
 ];
 
 export const TRUST_METRICS: TrustItem[] = [
   {
-    title: "High-precision instrumentation",
+    title: "Prevent product loss",
     description:
-      "Measurement-grade hardware and installation discipline for defensible monitoring programs.",
+      "Know the moment a fridge, freezer, or storage unit fails — before stock is damaged.",
   },
   {
     title: "Real-time monitoring",
     description:
-      "Live streams and alerts when the asset, the public, or the schedule cannot wait.",
+      "Live temperature and humidity data from every location, on any device, 24/7.",
   },
   {
-    title: "Critical asset visibility",
+    title: "Stay compliant",
     description:
-      "A structured view of performance across structures, ground, and water systems.",
+      "Continuous logs and automated reports make health and safety audits straightforward.",
   },
   {
-    title: "Long-term structural insight",
+    title: "Multi-location visibility",
     description:
-      "Trends, baselines, and archives that support decades of safe operation.",
+      "Manage all your locations and devices from a single dashboard, with no IT overhead.",
   },
 ];
 
 export const SOLUTIONS_PILLARS: SolutionsPillar[] = [
   {
-    title: "Structural Health Monitoring",
+    title: "Food Safety & Cold Chain",
     description:
-      "Instrumented structures provide repeatable evidence of performance: tilt, strain, crack response, and key displacements.",
+      "Restaurants, grocery stores, and food businesses depend on consistent cold chain performance. EnviroWatch provides the continuous temperature logs and instant alerts that food safety requires.",
     points: [
-      "Baseline establishment after commissioning or retrofit",
-      "Event-based checks following storms, seismic activity, or incidents",
-      "Maintenance prioritization backed by measured change",
+      "HACCP-aligned temperature logging for compliance audits",
+      "Walk-in fridge, freezer, and display case monitoring",
+      "Automated daily and weekly food safety reports",
     ],
   },
   {
-    title: "Geotechnical Monitoring",
+    title: "Pharmaceutical & Healthcare Compliance",
     description:
-      "Ground behavior is rarely visible at the surface alone. Monitoring connects subsurface pressures and movements to engineering models.",
+      "Medication and vaccine storage requires accurate, uninterrupted monitoring. EnviroWatch delivers the audit trail and real-time alerting that regulators expect.",
     points: [
-      "Pore pressure and groundwater response tracking",
-      "Lateral movement profiles along critical sections",
-      "Validation of stabilization measures over time",
+      "Continuous pharmaceutical cold storage monitoring",
+      "Tamper-evident digital logs for regulatory review",
+      "Critical alerts with escalation to on-call staff",
     ],
   },
   {
-    title: "Construction Risk Monitoring",
+    title: "Server Room & IT Infrastructure",
     description:
-      "Construction changes load paths quickly. Monitoring gives owners and contractors a shared, objective record of effects on neighbors and assets.",
+      "Hardware failure from overheating is preventable. Monitor temperature and humidity across server rooms and data closets to protect critical infrastructure.",
     points: [
-      "Adjacent structure monitoring during excavation and piling",
-      "Instrumentation tied to method statements and hold points",
-      "Documentation suitable for dispute reduction and compliance",
+      "Rack-level and room-level temperature monitoring",
+      "Humidity tracking to prevent condensation and static buildup",
+      "Alerts before hardware damage thresholds are reached",
     ],
   },
   {
-    title: "Water Pressure and Ground Movement Monitoring",
+    title: "Warehouse & Supply Chain",
     description:
-      "Water drives much of geotechnical risk. Combining pressure measurements with movement data reduces false confidence and surprises.",
+      "Goods stored in improper conditions can be damaged, spoiled, or rendered non-compliant. EnviroWatch gives warehouse operators zone-by-zone visibility across large facilities.",
     points: [
-      "Piezometric networks aligned to geology and drainage",
-      "Correlation with inclinometer and surface monitoring",
-      "Early warning when rates of change accelerate",
+      "Multi-zone warehouse temperature and humidity monitoring",
+      "Automated alerts for out-of-spec conditions",
+      "Multi-location portfolio management from one account",
     ],
   },
   {
-    title: "Long-Term Asset Performance Tracking",
+    title: "Greenhouses & Controlled Environments",
     description:
-      "Infrastructure is a long-duration asset. Monitoring archives become part of the engineering record for renewals, ratings, and insurance.",
+      "Plant health depends on environmental precision. Monitor growing zones, soil temperatures, and humidity levels to optimize conditions and reduce crop loss.",
     points: [
-      "Stable logging architectures for multi-year programs",
-      "Trend analysis for slow-moving mechanisms",
-      "Handover packages that future teams can interpret",
+      "Zone-based environmental monitoring across greenhouse sections",
+      "Soil temperature probes for root zone management",
+      "Historical trend analysis for growing condition optimization",
     ],
   },
 ];
 
 export const TECH_ECOSYSTEM: TechEcosystemStep[] = [
   {
-    title: "Connected field devices",
+    title: "WiFi-connected sensor devices",
     description:
-      "Heterogeneous instruments—piezometric, displacement, tilt, strain, crack, and logging—commissioned as a coherent measurement network.",
+      "Compact monitors that measure temperature, humidity, and pressure — installed in minutes, no cabling or IT setup required.",
   },
   {
-    title: "Data acquisition and logging",
+    title: "Secure cloud data ingestion",
     description:
-      "Time-synchronized capture, edge buffering, and channel routing engineered for noise, cable runs, and remote power realities.",
+      "Every reading is transmitted over encrypted WiFi to the EnviroWatch cloud within seconds, with local offline buffering as backup.",
   },
   {
-    title: "Unified dashboard monitoring",
+    title: "Unified location dashboard",
     description:
-      "One platform shell: projects, assets, devices, and adaptive visualizations keyed to the sensor types actually installed.",
+      "One platform for all your locations — live readings, device status, and alert history in a clean, commercial interface.",
   },
   {
     title: "Threshold-based alerting",
     description:
-      "Alarm logic respects sensor physics—rates, bands, and escalation paths differ between pore pressure, tilt, and crack kinematics.",
+      "Configurable warning and critical thresholds per device, with instant delivery via email, SMS, or webhook.",
   },
   {
-    title: "Historical data review",
+    title: "Historical data and trends",
     description:
-      "Long-horizon archives for trend forensics, calibration drift checks, and defensible records for owners and regulators.",
+      "Searchable history with trend charts, anomaly detection, and time-range filtering for root cause analysis.",
   },
   {
-    title: "Reporting and engineering visibility",
+    title: "Automated reporting",
     description:
-      "Exportable summaries, annotated events, and stakeholder views that align with how serious infrastructure programs are governed.",
+      "Daily summaries and weekly environmental reports generated automatically and exportable to PDF or CSV.",
   },
   {
-    title: "Modular platform architecture",
+    title: "Scalable multi-location management",
     description:
-      "Device-type configuration drives charts, widgets, and rules—new TESTOGAUGE product lines extend the same core without a ground-up UI rewrite.",
+      "Add new locations and devices without IT overhead. Manage a single site or a portfolio of commercial properties from one account.",
   },
 ];
 
 export const ABOUT_PULL_QUOTE = {
-  text: "The structure was always talking—we just needed a way to listen without losing the signal in the noise.",
-  attribution: "How we describe the work, in one sentence",
+  text: "Businesses lose thousands to equipment failures they never saw coming — because nobody was watching.",
+  attribution: "The problem we built EnviroWatch to solve",
 } as const;
 
 export const ABOUT_VALUES: AboutValuePillar[] = [
   {
-    title: "Defensible data",
-    body: "Readings that survive scrutiny: traceable time, honest uncertainty, and archives a future engineer can interpret without guessing what happened on site.",
+    title: "Simple by design",
+    body: "Monitoring should not require an IT team or an engineering degree. We build hardware and software that non-technical staff can deploy, understand, and act on.",
   },
   {
-    title: "Field and screen, together",
-    body: "Hardware without workflow is a souvenir. Software without discipline in the ground is a dashboard of doubt. We design for both sides of the cable.",
+    title: "Reliability you can count on",
+    body: "An alert that arrives late is almost as bad as no alert at all. We engineer for consistent, timely data delivery — with offline buffering and redundant notification paths.",
   },
   {
-    title: "Long horizons",
-    body: "Most of what matters in infrastructure unfolds slowly. We build for programs that measure in seasons and decades—not just commissioning week.",
+    title: "Practical business value",
+    body: "Every feature we build has a direct business outcome: prevented product loss, avoided fines, faster incident response, or time saved on compliance paperwork.",
   },
 ];
 
 export const ABOUT_SECTIONS: AboutSection[] = [
   {
-    eyebrow: "Chapter 01 — The quiet signal",
-    title: "It began with a gap between installation and understanding",
+    eyebrow: "Chapter 01 — The problem",
+    title: "It began with a fridge that failed overnight",
     paragraphs: [
-      "Every serious project eventually asks the same uncomfortable question: do we actually know what the asset is doing, or do we only know what we hoped it would do?",
-      "TESTOGAUGE grew out of that friction—late nights reconciling spreadsheets, field notes that did not quite match the chart, and the feeling that the structure was already telling a story in millimeters and kilopascals if only the data could hold its shape long enough to be trusted.",
-      "We are not here to decorate a drawing set with sensor icons. We are here to help teams turn measurements into decisions that hold up when stakes are high.",
+      "A restaurant owner loses $2,000 of stock because a walk-in fridge failed at 2am and nobody noticed until morning prep. A pharmacy discovers a vaccine fridge has been running warm for 48 hours. A server room overheats on a holiday weekend.",
+      "These are not rare events. They happen every day to businesses that have no real-time visibility into the environments their products and equipment depend on.",
+      "EnviroWatch was built to close that gap — to give commercial businesses the same real-time environmental awareness that large enterprises have had for years, in a package that is affordable and simple enough for any business to deploy.",
     ],
   },
   {
     eyebrow: "Chapter 02 — What we build",
-    title: "An ecosystem, not a catalog line",
+    title: "Hardware, software, and alerts — as one complete system",
     paragraphs: [
-      "We build monitoring ecosystems: instruments chosen for the failure modes that matter, acquisition that respects noise and power reality, and a platform that keeps projects, assets, and devices coherent when the program grows.",
-      "Piezometers, inclinometers, tiltmeters, strain sensing, logging, and alerts—each family has its own physics, but the same obligation to clarity. The portfolio is broad on purpose; critical infrastructure rarely presents a single-variable problem.",
+      "We build WiFi-connected temperature and humidity monitors, waterproof probes for contact environments, and the cloud platform that ties them together.",
+      "The platform gives you live readings from every device, configurable alert thresholds, historical trend charts, and automated daily and weekly reports — all accessible from a web browser or mobile app.",
+      "From a single location to a portfolio of commercial properties, EnviroWatch scales without requiring IT infrastructure or specialist setup.",
     ],
   },
   {
-    eyebrow: "Chapter 03 — Why precision is non-negotiable",
-    title: "Small drift, early; large consequence, late",
+    eyebrow: "Chapter 03 — Who we serve",
+    title: "The businesses that cannot afford to find out too late",
     paragraphs: [
-      "In geotechnical and structural work, the path from “nothing to worry about” to “how did we miss that?” is often a gentle curve until it is not. Precision is how you catch the curve while there is still room to act.",
-      "That is why we treat calibration intent, installation discipline, and validated logging as part of professional duty—not premium packaging. Marketing superlatives do not protect the public; repeatable measurements do.",
+      "Our customers are restaurants, grocery stores, pharmacies, clinics, warehouses, server rooms, greenhouses, and commercial buildings — any business where temperature, humidity, or equipment health directly affects product quality, compliance, or safety.",
+      "They are typically not large enterprises with dedicated facilities teams. They are owner-operators and managers who need a monitoring system that works without constant attention, and alerts them the moment something goes wrong.",
     ],
   },
   {
-    eyebrow: "Chapter 04 — How we partner",
-    title: "Built with the people who sign the sheets",
+    eyebrow: "Chapter 04 — Our approach",
+    title: "Plug in, connect, and monitor — within minutes",
     paragraphs: [
-      "We work best with owners, consultants, and contractors who need monitoring to be durable, legible, and aligned to real risk—not a checkbox afterthought.",
-      "Excellence, for us, means sensor selection that matches the mechanism you are worried about, reporting that respects an engineer’s time, and handover that the next team can actually use when the original crew has moved on.",
+      "We believe monitoring should be invisible when everything is fine and unmissable when something goes wrong.",
+      "That means hardware that installs without tools, software that configures in a browser without training, and alerts that reach the right person immediately — whether they are on-site, at home, or on the other side of the world.",
     ],
   },
   {
     eyebrow: "Chapter 05 — Forward",
-    title: "The record outlives the ribbon cutting",
+    title: "Protecting every commercial space, one location at a time",
     paragraphs: [
-      "The most valuable monitoring programs are the ones still telling the truth years later—through freeze-thaw, traffic growth, changed loads, and new questions nobody wrote into the original scope.",
-      "TESTOGAUGE is oriented toward that longer arc: archives you can trust, alerts that respect how structures actually move, and a platform culture that treats infrastructure as a living asset—not a finished photograph.",
+      "Product loss is preventable. Equipment failures are detectable before they become crises. Compliance paperwork does not have to be a burden.",
+      "EnviroWatch is oriented toward making real-time environmental monitoring the standard for every commercial space — not just the ones that can afford enterprise infrastructure.",
     ],
   },
 ];
@@ -551,26 +687,26 @@ export const ABOUT_TEAM: AboutTeamMember[] = [
   {
     name: "Omid Kheirizadeh",
     role: "Co-founder & Engineering Director",
-    bio: "Leads engineering execution across instrumentation, field deployment, and how hardware behavior maps to reliable site data.",
+    bio: "Leads hardware engineering and firmware development, ensuring every device delivers accurate, reliable readings in commercial environments.",
     imageSrc: "/images/team/omid-kheirizadeh.png",
   },
   {
     name: "Ali Mirzaasgari",
     role: "Co-founder & CEO",
-    bio: "Sets company direction and partnerships, aligning product vision with how owners and engineers run critical monitoring programs.",
+    bio: "Sets product direction and go-to-market strategy, focused on making real-time environmental monitoring accessible to every commercial business.",
     imageSrc: "/images/team/ali-mirzaasgari.png",
   },
   {
     name: "Matin Movahedi",
     role: "Co-founder & CTO",
-    bio: "Drives platform architecture, data pipelines, and the software stack that turns field measurements into actionable visibility.",
+    bio: "Drives platform architecture and data pipelines, building the cloud software that turns sensor readings into actionable business intelligence.",
     imageSrc: "/images/team/matin-movahedi.png",
   },
 ];
 
 export const TAGLINES = [
-  "Precision Monitoring for Critical Structures",
-  "Measure. Monitor. Prevent.",
-  "Engineering Intelligence for Structural Safety",
-  "Real-Time Insight for Infrastructure Integrity",
+  "Real-Time Environmental Monitoring for Commercial Spaces",
+  "Monitor. Alert. Prevent.",
+  "Know Before It Costs You",
+  "Environmental Intelligence for Every Business",
 ] as const;

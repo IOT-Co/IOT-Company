@@ -55,14 +55,24 @@ export type ApiDeviceRow = {
 
 export function slugToDeviceCategory(slug: string): DeviceCategoryId | null {
   const m: Record<string, DeviceCategoryId> = {
+    env_monitor: "env_monitor",
+    envirosense: "env_monitor",
+    temp_probe: "temp_probe",
+    tempprobe: "temp_probe",
+    gateway: "gateway",
+    connecthub: "gateway",
+    humidity_sensor: "humidity_sensor",
+    pressure_sensor: "pressure_sensor",
+    data_logger: "data_logger",
+    temp_humidity_sensor: "env_monitor",
+    multi_sensor_node: "gateway",
+    weather_station: "weather_station",
+    // legacy geotechnical slugs retained for backward-compatibility
     piezometer: "piezometer",
     inclinometer: "inclinometer",
     tiltmeter: "tiltmeter",
     strain_gauge: "strain_gauge",
     crack_meter: "crack_meter",
-    data_logger: "data_logger",
-    temp_humidity_sensor: "data_logger",
-    multi_sensor_node: "data_logger",
   };
   return m[slug] ?? null;
 }

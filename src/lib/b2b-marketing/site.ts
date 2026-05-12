@@ -1,53 +1,55 @@
-/** B2B industrial marketing — site-wide copy and navigation. */
+/** EnviroWatch — site-wide copy and navigation. */
 
 export const B2B_BRAND = {
-  name: "Testogauge",
-  tagline: "Sensing the world's critical infrastructure",
+  name: "EnviroWatch",
+  tagline: "Real-time environmental monitoring for commercial spaces",
   utility: {
-    badges: ["ISO 9001", "ISO 17025", "Helpdesk 24/7"],
+    badges: ["99.9% Uptime", "24/7 Alerts", "Easy Setup"],
     links: [
       { label: "Sign in", href: "/sign-in" },
       { label: "Sign up", href: "/sign-up" },
-      { label: "Helpdesk", href: "/contact?topic=helpdesk" },
       { label: "Support", href: "/contact?topic=support" },
     ],
-    locales: ["EN", "FR", "AR"] as const,
+    locales: ["EN"] as const,
   },
   nav: [
-    { label: "Sectors", href: "/industries" },
+    { label: "Industries", href: "/industries" },
     { label: "Products", href: "/products/sensors" },
     { label: "Solutions", href: "/solutions" },
     { label: "Services", href: "/services" },
-    { label: "Projects", href: "/projects" },
+    { label: "Pricing", href: "/pricing" },
     { label: "Company", href: "/company" },
   ],
-  ctaQuote: { label: "Request a quote", href: "/contact?topic=quote" },
+  ctaQuote: { label: "Start monitoring", href: "/sign-up" },
 } as const;
 
 export const B2B_FOOTER = {
   columns: [
     {
-      title: "Sectors",
+      title: "Industries",
       links: [
-        { label: "Mining & tailings", href: "/sectors/mining-tailings" },
-        { label: "Energy & renewable", href: "/industries/energy-renewable" },
-        { label: "Oil & gas", href: "/industries/oil-gas" },
-        { label: "All sectors", href: "/industries" },
+        { label: "Restaurants & Food Service", href: "/industries/restaurants" },
+        { label: "Pharmacies & Clinics", href: "/industries/pharmacies" },
+        { label: "Cold Storage", href: "/industries/cold-storage" },
+        { label: "Server Rooms", href: "/industries/server-rooms" },
+        { label: "All industries", href: "/industries" },
       ],
     },
     {
       title: "Products",
       links: [
-        { label: "Sensors catalog", href: "/products/sensors" },
-        { label: "Product families", href: "/products" },
-        { label: "Technology", href: "/technology" },
+        { label: "EnviroSense Monitor", href: "/products/envirosense" },
+        { label: "TempProbe WP", href: "/products/tempprobe-wp" },
+        { label: "ConnectHub Gateway", href: "/products/connecthub" },
+        { label: "All products", href: "/products/sensors" },
       ],
     },
     {
-      title: "Services",
+      title: "Platform",
       links: [
-        { label: "Service lines", href: "/services" },
-        { label: "Projects", href: "/projects" },
+        { label: "Dashboard", href: "/dashboard" },
+        { label: "Pricing", href: "/pricing" },
+        { label: "Documentation", href: "/docs" },
         { label: "Contact", href: "/contact" },
       ],
     },
@@ -56,7 +58,6 @@ export const B2B_FOOTER = {
       links: [
         { label: "About", href: "/about" },
         { label: "Careers", href: "/careers" },
-        { label: "Resources", href: "/resources" },
         { label: "Privacy", href: "/privacy" },
         { label: "Sign in", href: "/sign-in" },
         { label: "Sign up", href: "/sign-up" },
@@ -64,16 +65,16 @@ export const B2B_FOOTER = {
     },
   ],
   social: [
-    { label: "LinkedIn", href: "https://www.linkedin.com/company/testogauge" },
-    { label: "YouTube", href: "https://www.youtube.com" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/envirowatch" },
   ],
-  legal: "© 2026 Testogauge Ltd. All rights reserved.",
+  legal: "© 2026 EnviroWatch. All rights reserved.",
 } as const;
 
 export const B2B_CERTS = [
-  "ISO 9001:2015",
-  "ISO 17025",
-  "ISO 14001",
-  "ISO 45001",
-  "ATEX / IECEx",
+  "WiFi Connected",
+  "Cloud Dashboard",
+  "24/7 Alerts",
+  "PDF & CSV Reports",
+  "Multi-Location",
+  "API Access",
 ] as const;

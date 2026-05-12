@@ -34,21 +34,21 @@ export function computeReportsExportGate(input: {
     return {
       live: false,
       exportBlockedReason:
-        "The Django API URL is not configured. Add NEXT_PUBLIC_DJANGO_API_URL (for example http://localhost:8000) to .env.local and restart the Next.js dev server. The export hub only works when the app can reach your Django backend.",
+        "The monitoring service is not configured for this environment. Contact your workspace administrator to enable report exports.",
     };
   }
   if (!token) {
     return {
       live: false,
       exportBlockedReason:
-        "You are signed in, but this session has no Django API token. Sign out, then sign in again with email and password so Next.js can call your backend’s login endpoint and store access/refresh tokens. Local-only (Prisma) accounts never receive a Django token.",
+        "Your session does not have monitoring API access. Sign out and sign back in with your workspace credentials to enable report exports.",
     };
   }
   if (isViewer) {
     return {
       live: false,
       exportBlockedReason:
-        "Your account has the viewer role. Exports require engineer or owner access in Django.",
+        "Your account has the viewer role. Exports require engineer or owner access.",
     };
   }
   return { live: false, exportBlockedReason: null };

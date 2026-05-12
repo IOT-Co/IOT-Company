@@ -3,12 +3,10 @@ import { DEVICE_TYPE_CONFIG } from "@/lib/iot/deviceTypeConfig";
 import type { DeviceCategoryId } from "@/lib/iot/types";
 
 const idMap: Record<string, DeviceCategoryId> = {
-  piezometer: "piezometer",
-  inclinometer: "inclinometer",
-  tiltmeter: "tiltmeter",
-  "strain-gauges": "strain_gauge",
-  "crack-meter": "crack_meter",
-  "data-logger": "data_logger",
+  envirosense: "env_monitor",
+  "tempprobe-wp": "temp_probe",
+  connecthub: "gateway",
+  "envirowatch-platform": "data_logger",
 };
 
 export function ProductsUnifiedDashboard() {
@@ -19,10 +17,10 @@ export function ProductsUnifiedDashboard() {
           Unified dashboard compatibility
         </h2>
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
-          Every TESTOGAUGE product family is designed to register against the
-          same platform core. Charts, thresholds, and alert templates resolve
-          from device type—so mixed fleets appear in one command center without
-          siloed vendor UIs.
+          Every EnviroWatch device is designed to work with the same platform
+          core. Charts, thresholds, and alert templates resolve from device
+          type—so all your sensors appear in one dashboard without fragmented
+          vendor apps.
         </p>
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           {PRODUCTS.map((product) => {

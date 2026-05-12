@@ -1,7 +1,6 @@
 "use client";
 
 import { DeviceCommandPanel } from "@/components/dashboard/DeviceCommandPanel";
-import { DeviceReadingsAiPanel } from "@/components/dashboard/ai/DeviceReadingsAiPanel";
 import { DeviceLiveSocket } from "@/components/dashboard/DeviceLiveSocket";
 import { HealthBadge } from "@/components/dashboard/HealthBadge";
 import { LiveSensorChart } from "@/components/dashboard/LiveSensorChart";
@@ -44,6 +43,23 @@ export function DeviceDetailClient({ deviceId }: { deviceId: number }) {
   const [conn, setConn] = useState<ConnectionInstructions | null>(null);
   const [telemetryRange, setTelemetryRange] =
     useState<ReadingsRangePreset>("7d");
+  const [latestPayload, setLatestPayload] = useState<unknown>(null);
+
+  const chartReading = useMemo(() => {
+    if (!latestPayload || typeof latestPayload !== "object") return undefined;
+    const p = latestPayload as Record<string, unknown>;
+    const measurements =
+      (p.measurements as Record<string, number> | undefined) ??
+      ((p.device_update as { data?: { measurements?: Record<string, number> } } | undefined)
+        ?.data?.measurements);
+    if (!measurements) return undefined;
+    return {
+      ts: typeof p.timestamp === "string" ? p.timestamp : new Date().toISOString(),
+      measurements,
+      battery: typeof p.battery === "number" ? p.battery : null,
+      signal: typeof p.signal_strength === "number" ? p.signal_strength : null,
+    };
+  }, [latestPayload]);
 
   const load = useCallback(async () => {
     if (!base || !token) return;
@@ -118,7 +134,7 @@ export function DeviceDetailClient({ deviceId }: { deviceId: number }) {
   if (!live) {
     return (
       <p className="mt-6 text-sm text-muted">
-        Sign in with Django JWT to view device details.
+        Sign in to your monitoring account to view device details.
       </p>
     );
   }
@@ -197,7 +213,7 @@ export function DeviceDetailClient({ deviceId }: { deviceId: number }) {
       device.onboarding_state !== "active" &&
       device.onboarding_state !== "retired" ? (
         <section className="rounded-xl border border-amber-500/25 bg-amber-500/5 px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-900/90">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-warning">
             Provisioning
           </p>
           <p className="mt-2 text-sm text-foreground">
@@ -324,20 +340,13 @@ export function DeviceDetailClient({ deviceId }: { deviceId: number }) {
                       y_axis_label: s.y_axis_label,
                       color_rgb: s.color_rgb,
                     }}
+                    latestReading={chartReading}
                   />
                 </div>
               </div>
             ))}
           </div>
         </section>
-      ) : null}
-
-      {base && token ? (
-        <DeviceReadingsAiPanel
-          deviceId={deviceId}
-          base={base}
-          token={token}
-        />
       ) : null}
 
       {device.health ? (
@@ -413,7 +422,7 @@ export function DeviceDetailClient({ deviceId }: { deviceId: number }) {
         </section>
       ) : null}
 
-      <DeviceLiveSocket deviceId={deviceId} />
+      <DeviceLiveSocket deviceId={deviceId} onTelemetry={setLatestPayload} />
 
       {canMutate ? (
         <section className="tg-card p-6">
@@ -445,7 +454,7 @@ export function DeviceDetailClient({ deviceId }: { deviceId: number }) {
             </div>
           ) : null}
           {rotateErr ? (
-            <p className="mt-3 text-sm text-red-700">{rotateErr}</p>
+            <p className="mt-3 text-sm text-danger">{rotateErr}</p>
           ) : null}
           <Button
             type="button"

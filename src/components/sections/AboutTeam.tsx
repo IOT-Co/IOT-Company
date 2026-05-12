@@ -10,7 +10,7 @@ export function AboutTeam() {
         <SectionHeading
           eyebrow="Leadership"
           title="The co-founders"
-          description="The team behind TESTOGAUGE — bridging field instrumentation, engineering rigor, and product."
+          description="The team behind EnviroWatch — bridging hardware, software, and commercial operations."
           align="center"
         />
         {/* One column on phones (CEO reads between the other two). From `md`, three

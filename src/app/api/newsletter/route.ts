@@ -50,7 +50,7 @@ export async function POST(request: Request) {
           from,
           to: [to],
           reply_to: email,
-          subject: "[TESTOGAUGE] New newsletter subscription",
+          subject: "[EnviroWatch] New newsletter subscription",
           text: `New subscriber: ${email}\nReceived: ${new Date().toISOString()}`,
         }),
       });

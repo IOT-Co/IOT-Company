@@ -136,12 +136,10 @@ export async function POST(request: Request) {
               res.status >= 400 && res.status < 600 ? res.status : 502,
           },
         );
-      } catch (netErr) {
-        const hint =
-          netErr instanceof Error ? netErr.message : String(netErr);
+      } catch {
         return NextResponse.json(
           {
-            error: `Cannot reach the API at ${django}: ${hint}. Start Django (e.g. cd backend && python manage.py runserver 8000) or fix NEXT_PUBLIC_DJANGO_API_URL.`,
+            error: `The registration service is temporarily unavailable. Please try again later or contact support.`,
           },
           { status: 503 },
         );
@@ -187,7 +185,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             error:
-              "Database is not ready or unreachable. From the project root run: npx prisma db push",
+              "The service is temporarily unavailable. Please try again later or contact support.",
           },
           { status: 503 },
         );
@@ -197,7 +195,7 @@ export async function POST(request: Request) {
         {
           error: dev
             ? `Database error (${e.code}): ${e.message}`
-            : "Registration failed due to a database error. Run npx prisma db push and try again.",
+            : "Registration failed due to a service error. Please try again later or contact support.",
         },
         { status: 503 },
       );
@@ -219,7 +217,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Database connection failed. Set DATABASE_URL in .env.local (see .env.example) and run: npx prisma db push",
+            "A service configuration error occurred. Please contact support.",
         },
         { status: 503 },
       );
@@ -245,7 +243,7 @@ export async function POST(request: Request) {
       {
         error: dev
           ? `Registration failed: ${message}`
-          : "Registration failed. With Django: start the API and check NEXT_PUBLIC_DJANGO_API_URL. Without Django: run npx prisma db push from the project root, then try again.",
+          : "Registration failed. Please try again or contact support if the issue persists.",
       },
       { status: 500 },
     );

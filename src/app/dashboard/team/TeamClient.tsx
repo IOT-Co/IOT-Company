@@ -109,7 +109,7 @@ export function TeamClient() {
   return (
     <>
       {inviteSent ? (
-        <div className="mt-6 rounded-sm border border-green-500/30 bg-green-500/5 px-4 py-3 text-sm text-green-400">
+        <div className="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-500/8 px-4 py-3 text-sm text-[#2563eb]">
           Invitation sent.
         </div>
       ) : null}
@@ -144,7 +144,7 @@ export function TeamClient() {
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
                 placeholder="colleague@company.com"
-                className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -152,14 +152,14 @@ export function TeamClient() {
               <select
                 value={inviteRole}
                 onChange={(e) => setInviteRole(e.target.value)}
-                className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               >
                 {ROLES.map((r) => (
                   <option key={r.value} value={r.value}>{r.label}</option>
                 ))}
               </select>
             </div>
-            {inviteError ? <p className="text-sm text-red-700">{inviteError}</p> : null}
+            {inviteError ? <p className="text-sm text-danger">{inviteError}</p> : null}
             <div className="flex gap-2">
               <Button type="submit" variant="primary" disabled={invitePending}>
                 {invitePending ? "Sending…" : "Send invite"}
@@ -169,7 +169,7 @@ export function TeamClient() {
         ) : null}
       </section>
 
-      <div className="mt-8 overflow-x-auto rounded-sm border border-border">
+      <div className="mt-8 overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[480px] text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-muted">

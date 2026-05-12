@@ -4,7 +4,6 @@ import { KpiGrid } from "@/components/dashboard/KpiGrid";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/Button";
 import { djangoApiBase } from "@/lib/api/django";
-import { DASHBOARD_DEMO } from "@/lib/dashboard-demo";
 import { PRICING_TIERS } from "@/lib/pricing-data";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -39,7 +38,7 @@ function usageBarPct(used: number, limit: number): number {
 function NonOwnerBilling() {
   return (
     <>
-      <p className="mt-6 rounded-sm border border-border bg-surface px-4 py-3 text-sm text-muted">
+      <p className="mt-6 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-muted">
         Subscription usage and invoices are visible to{" "}
         <strong className="text-foreground">organization owners</strong> (and
         Django superusers). Ask an owner to review billing or contact sales for
@@ -57,7 +56,7 @@ function NonOwnerBilling() {
           {PRICING_TIERS.map((tier) => (
             <div
               key={tier.id}
-              className="rounded-sm border border-border bg-surface p-5"
+              className="rounded-xl border border-border bg-surface p-5"
             >
               <p className="font-display text-sm font-semibold text-foreground">
                 {tier.name}
@@ -75,52 +74,26 @@ function NonOwnerBilling() {
   );
 }
 
-function DemoFallbackBilling({ reason }: { reason: string }) {
-  const demo = DASHBOARD_DEMO;
+function BillingUnavailable({ reason }: { reason: string }) {
   return (
-    <>
-      <p className="mt-4 rounded-sm border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-muted">
-        {reason}
-      </p>
-      <KpiGrid className="mt-8">
-        <StatCard
-          label="Monthly software"
-          value={demo.subscription.monthly}
-          sublabel="Sample figure"
-        />
-        <StatCard
-          label="Next invoice"
-          value={demo.subscription.nextInvoice}
-          sublabel="Sample figure"
-        />
-        <StatCard
-          label="Open alarms"
-          value={String(demo.kpis.activeAlarms)}
-          sublabel="From demo KPIs"
-        />
-        <StatCard
-          label="Plan"
-          value={demo.plan.name}
-          sublabel={demo.plan.status}
-        />
-      </KpiGrid>
-      <p className="mt-6 text-xs text-muted-foreground">
-        Connect the Django API and sign in as an owner to see live usage, or keep
-        Prisma-only mode for UI prototyping.
-      </p>
-    </>
+    <div className="mt-6 rounded-xl border border-border/80 bg-surface/30 px-8 py-12 text-center">
+      <p className="text-sm font-medium text-foreground">Billing unavailable</p>
+      <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">{reason}</p>
+      <Button href="/dashboard/settings" variant="outline" className="mt-6">
+        Check API settings
+      </Button>
+    </div>
   );
 }
 
 function ApiBillingBody({ data }: { data: BillingPlanPayload }) {
-  const demo = DASHBOARD_DEMO;
   const usage = data.usage;
   const sub = data.subscription;
 
   return (
     <>
       {data.message ? (
-        <div className="mt-6 rounded-sm border border-accent/30 bg-accent/5 px-4 py-3 text-sm">
+        <div className="mt-6 rounded-xl border border-accent/30 bg-accent/5 px-4 py-3 text-sm">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
             Billing
           </p>
@@ -152,7 +125,7 @@ function ApiBillingBody({ data }: { data: BillingPlanPayload }) {
       </KpiGrid>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-5">
-        <div className="rounded-sm border border-accent/35 bg-gradient-to-b from-accent/10 to-surface p-6 lg:col-span-2">
+        <div className="rounded-xl border border-accent/35 bg-gradient-to-b from-accent/10 to-surface p-6 lg:col-span-2">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
             Current subscription
           </p>
@@ -274,7 +247,7 @@ function ApiBillingBody({ data }: { data: BillingPlanPayload }) {
           {PRICING_TIERS.map((tier) => (
             <div
               key={tier.id}
-              className={`rounded-sm border p-5 ${
+              className={`rounded-xl border p-5 ${
                 tier.id === data.plan
                   ? "border-accent/40 bg-accent/[0.06]"
                   : "border-border bg-surface"
@@ -304,7 +277,7 @@ function ApiBillingBody({ data }: { data: BillingPlanPayload }) {
           <code className="text-foreground/80">Company.billing_meta</code>, or
           edit JSON in Django admin.
         </p>
-        <div className="mt-6 overflow-x-auto rounded-sm border border-border">
+        <div className="mt-6 overflow-x-auto rounded-xl border border-border">
           <table className="w-full min-w-[480px] text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-surface-muted">
@@ -359,7 +332,7 @@ function ApiBillingBody({ data }: { data: BillingPlanPayload }) {
         </div>
       </div>
 
-      <div className="mt-12 rounded-sm border border-border bg-gradient-to-br from-wash-mid to-transparent p-6">
+      <div className="mt-12 rounded-xl border border-border bg-gradient-to-br from-wash-mid to-transparent p-6">
         <p className="font-display text-lg font-semibold text-foreground">
           Enterprise programs
         </p>
@@ -373,12 +346,6 @@ function ApiBillingBody({ data }: { data: BillingPlanPayload }) {
         </Button>
       </div>
 
-      <p className="mt-8 text-xs text-muted-foreground">
-        Prefer sample figures for screenshots? Demo reference:{" "}
-        <span className="text-foreground">{demo.plan.name}</span> with{" "}
-        {demo.usage.devices.used} devices (static{" "}
-        <code className="text-foreground/80">DASHBOARD_DEMO</code>).
-      </p>
     </>
   );
 }
@@ -435,7 +402,17 @@ export function BillingOverviewClient() {
 
   if (status === "loading") {
     return (
-      <p className="mt-6 text-sm text-muted">Loading billing…</p>
+      <div className="mt-6 space-y-4 animate-pulse">
+        <div className="h-4 w-32 rounded bg-border/60" />
+        <div className="grid gap-4 sm:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="tg-card px-5 py-5">
+              <div className="h-3 w-20 rounded bg-border/60" />
+              <div className="mt-4 h-7 w-16 rounded bg-border/50" />
+            </div>
+          ))}
+        </div>
+      </div>
     );
   }
 
@@ -445,19 +422,51 @@ export function BillingOverviewClient() {
 
   if (!base || !token) {
     return (
-      <DemoFallbackBilling reason="Django API URL or session token is not available. Showing static demo KPIs for layout reference." />
+      <BillingUnavailable reason="The billing service is temporarily unavailable. Please try again or contact support." />
     );
   }
 
   if (loading) {
     return (
-      <p className="mt-6 text-sm text-muted">Loading plan and usage from the API…</p>
+      <div className="mt-6 space-y-4 animate-pulse">
+        <div className="grid gap-4 sm:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="tg-card px-5 py-5">
+              <div className="h-3 w-20 rounded bg-border/60" />
+              <div className="mt-4 h-7 w-16 rounded bg-border/50" />
+              <div className="mt-2 h-2.5 w-24 rounded bg-border/40" />
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 grid gap-8 lg:grid-cols-5">
+          <div className="tg-card p-6 lg:col-span-2">
+            <div className="h-3 w-28 rounded bg-border/60" />
+            <div className="mt-4 h-6 w-40 rounded bg-border/50" />
+            <div className="mt-6 space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="h-3 rounded bg-border/40" />
+              ))}
+            </div>
+          </div>
+          <div className="tg-card p-6 lg:col-span-3">
+            <div className="h-3 w-24 rounded bg-border/60" />
+            <div className="mt-6 space-y-6">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="space-y-2">
+                  <div className="h-3 w-full rounded bg-border/40" />
+                  <div className="h-1.5 w-full rounded-full bg-border/30" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     );
   }
 
   if (err || !data) {
     return (
-      <DemoFallbackBilling reason="Could not load /api/billing/plan/. Showing static demo KPIs." />
+      <BillingUnavailable reason="Could not load billing data from /api/billing/plan/. Check the API connection and try again." />
     );
   }
 

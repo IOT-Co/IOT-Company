@@ -54,6 +54,21 @@ def acknowledge_device_credentials(device: "Device", user: "User | None"):
     return device
 
 
+def generate_enrollment_token(device: "Device") -> str:
+    """Create a one-time 24-hour enrollment token for firmware first-boot key exchange."""
+    import secrets
+    from datetime import timedelta
+    from apps.tg.models import DeviceEnrollmentToken
+
+    raw = secrets.token_urlsafe(16)
+    DeviceEnrollmentToken.objects.create(
+        device=device,
+        token=raw,
+        expires_at=timezone.now() + timedelta(hours=24),
+    )
+    return raw
+
+
 def retire_device(device: "Device", user: "User | None"):
     device.onboarding_state = "retired"
     device.status = "offline"

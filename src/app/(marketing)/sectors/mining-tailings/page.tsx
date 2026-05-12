@@ -29,10 +29,10 @@ const catLabel: Record<B2BInstrumentCategory, string> = {
 };
 
 const catStyle: Record<B2BInstrumentCategory, string> = {
-  sensor: "bg-[#0f6e56]/12 text-[#0f6e56] border-[#0f6e56]/25",
-  connectivity: "bg-[#04342c]/10 text-[#04342c] border-[#04342c]/20",
-  software: "bg-[#5dcaa5]/20 text-[#04342c] border-[#5dcaa5]/40",
-  solution: "bg-[#f1efe8] text-[#04342c] border-[#04342c]/15",
+  sensor: "bg-[#2563eb]/12 text-[#2563eb] border-[#2563eb]/25",
+  connectivity: "bg-[#0f172a]/10 text-[#0f172a] border-[#0f172a]/20",
+  software: "bg-[#60a5fa]/20 text-[#0f172a] border-[#60a5fa]/40",
+  solution: "bg-[#f1f5f9] text-[#0f172a] border-[#0f172a]/15",
 };
 
 function MountainHeroSvg() {
@@ -45,12 +45,12 @@ function MountainHeroSvg() {
     >
       <defs>
         <linearGradient id="b2bMtn1" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#0f6e56" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#04342c" stopOpacity="0.95" />
+          <stop offset="0%" stopColor="#2563eb" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#0f172a" stopOpacity="0.95" />
         </linearGradient>
       </defs>
       <path d="M0 400 L0 220 L200 120 L420 200 L620 80 L900 160 L1200 100 L1200 400 Z" fill="url(#b2bMtn1)" />
-      <path d="M0 400 L0 260 L280 180 L520 260 L760 140 L1200 200 L1200 400 Z" fill="#04342c" opacity="0.55" />
+      <path d="M0 400 L0 260 L280 180 L520 260 L760 140 L1200 200 L1200 400 Z" fill="#0f172a" opacity="0.55" />
     </svg>
   );
 }
@@ -70,19 +70,19 @@ export default function MiningTailingsSectorPage() {
         variant="surface"
         pad="lg"
         contain={false}
-        className="relative overflow-hidden border-b border-[#04342c]/10"
+        className="relative overflow-hidden border-b border-[#0f172a]/10"
       >
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white via-[#f4faf7] to-[#e1f5ee]/80"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white via-[#f4faf7] to-[#dbeafe]/80"
           aria-hidden
         />
         <MountainHeroSvg />
         <B2BContainer className="relative z-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0f6e56]">Sector</p>
-          <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-b2b-display)] text-3xl font-semibold leading-tight tracking-tight text-[#04342c] sm:text-4xl lg:text-5xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#2563eb]">Sector</p>
+          <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-b2b-display)] text-3xl font-semibold leading-tight tracking-tight text-[#0f172a] sm:text-4xl lg:text-5xl">
             Mining & tailings monitoring
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#04342c]/75 sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#0f172a]/75 sm:text-lg">
             Instrumentation and software for tailings storage facilities, open pits, and underground
             environments—designed for consequence-class assets and regulator-ready records.
           </p>
@@ -101,12 +101,12 @@ export default function MiningTailingsSectorPage() {
               {B2B_MINING_CHALLENGES.map((c) => (
                 <div
                   key={c.title}
-                  className="b2b-card rounded-[0.625rem] border-l-[3px] border-l-[#0f6e56] bg-[#f1efe8]/50 p-5 sm:p-6"
+                  className="b2b-card rounded-[0.625rem] border-l-[3px] border-l-[#2563eb] bg-[#f1f5f9]/50 p-5 sm:p-6"
                 >
-                  <h3 className="font-[family-name:var(--font-b2b-display)] text-base font-semibold text-[#04342c]">
+                  <h3 className="font-[family-name:var(--font-b2b-display)] text-base font-semibold text-[#0f172a]">
                     {c.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#04342c]/75">{c.body}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[#0f172a]/75">{c.body}</p>
                 </div>
               ))}
             </div>
@@ -125,8 +125,8 @@ export default function MiningTailingsSectorPage() {
                   >
                     {catLabel[i.category]}
                   </span>
-                  <h3 className="mt-3 text-sm font-semibold text-[#04342c]">{i.name}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#04342c]/70">{i.blurb}</p>
+                  <h3 className="mt-3 text-sm font-semibold text-[#0f172a]">{i.name}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#0f172a]/70">{i.blurb}</p>
                 </B2BCard>
               ))}
             </div>
@@ -135,10 +135,10 @@ export default function MiningTailingsSectorPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-3">
               {B2B_MINING_SERVICES.map((s) => (
                 <B2BCard key={s.title}>
-                  <h3 className="font-[family-name:var(--font-b2b-display)] text-base font-semibold text-[#04342c]">
+                  <h3 className="font-[family-name:var(--font-b2b-display)] text-base font-semibold text-[#0f172a]">
                     {s.title}
                   </h3>
-                  <p className="mt-2 text-sm text-[#04342c]/72">{s.body}</p>
+                  <p className="mt-2 text-sm text-[#0f172a]/72">{s.body}</p>
                 </B2BCard>
               ))}
             </div>
@@ -146,8 +146,8 @@ export default function MiningTailingsSectorPage() {
 
           <aside className="lg:col-span-4">
             <div className="sticky top-28 space-y-4">
-              <B2BCard className="border-[#0f6e56]/20 bg-[#e1f5ee]/45">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#0f6e56]">At a glance</p>
+              <B2BCard className="border-[#2563eb]/20 bg-[#dbeafe]/45">
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#2563eb]">At a glance</p>
                 <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-5">
                   {B2B_MINING_STATS.map((s) => (
                     <B2BStat key={s.label} value={s.value} label={s.label} className="text-left sm:text-center" />
@@ -155,7 +155,7 @@ export default function MiningTailingsSectorPage() {
                 </div>
                 <Link
                   href="/contact?topic=mining"
-                  className="mt-6 inline-flex text-sm font-semibold text-[#0f6e56] underline-offset-4 hover:underline"
+                  className="mt-6 inline-flex text-sm font-semibold text-[#2563eb] underline-offset-4 hover:underline"
                 >
                   Speak with sector lead →
                 </Link>

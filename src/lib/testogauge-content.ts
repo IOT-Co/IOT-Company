@@ -1,24 +1,20 @@
-/** All brand/product content extracted from the Testogauge marketing website */
+/** All brand/product content for the EnviroWatch marketing website */
 
 export const BRAND = {
-  name: "testogauge",
-  tagline: "Measure. Optimize. Perform.",
-  subtagline: "Science-Backed Hormonal Health",
+  name: "EnviroWatch",
+  tagline: "Monitor. Alert. Prevent.",
+  subtagline: "Real-Time Environmental Monitoring for Commercial Spaces",
   description:
-    "Testogauge delivers clinical-grade testosterone testing, intelligent health tracking, and science-backed supplementation — putting precision hormonal health in your hands.",
-  ticker: "TGGE",
-  exchange: "NASDAQ",
-  sharePrice: "$24.80",
-  priceChange: "+2.4%",
-  copyright: "© 2026 Testogauge Ltd. All rights reserved. ABN 12 345 678 901",
-  sustainabilityProgress: 80,
+    "EnviroWatch delivers real-time temperature and humidity monitoring for restaurants, pharmacies, cold storage, warehouses, server rooms, and commercial buildings — helping businesses prevent product loss before it happens.",
+  copyright: "© 2026 EnviroWatch. All rights reserved.",
+  sustainabilityProgress: 0,
 };
 
 export const STATS = [
-  { value: "500K+", label: "Tests Processed", target: 500000 },
-  { value: "98%",   label: "Lab Accuracy Rating", target: 98 },
-  { value: "42",    label: "Countries Served", target: 42 },
-  { value: "15+",   label: "Years of Research", target: 15 },
+  { value: "500+", label: "Locations monitored", target: 500 },
+  { value: "99.9%",  label: "Platform uptime", target: 99.9 },
+  { value: "8",    label: "Industries served", target: 8 },
+  { value: "24/7", label: "Alert coverage", target: 24 },
 ] as const;
 
 export type Pillar = {
@@ -32,258 +28,260 @@ export type Pillar = {
 
 export const PILLARS: Pillar[] = [
   {
-    id: "testing",
-    title: "Testing Solutions",
+    id: "monitoring",
+    title: "Real-Time Monitoring",
     description:
-      "Clinical-grade at-home and lab testosterone panels with results in 48 hours. Biomarker accuracy you can trust — processed in CLIA-certified laboratories.",
-    cta: "Explore Testing",
-    color: "from-[#1A4080] via-[#002D5E] to-[#E8511A]",
+      "Live temperature and humidity readings from every device, delivered to your dashboard within seconds. Know what is happening across all your locations at any moment.",
+    cta: "Explore Monitoring",
+    color: "from-[#0f172a] via-[#2563eb] to-[#2563eb]",
   },
   {
-    id: "digital",
-    title: "Digital Health Platform",
+    id: "alerts",
+    title: "Instant Alerts",
     description:
-      "Your personal hormonal health dashboard. Track trends, receive AI-driven insights, and share data securely with your healthcare provider — all in one place.",
-    cta: "Explore Platform",
-    color: "from-[#003366] via-[#0055A5] to-[#0080FF]",
+      "Configurable warning and critical thresholds with immediate notifications via email, SMS, or webhook. Be the first to know — not the last.",
+    cta: "Explore Alerts",
+    color: "from-[#2563eb] via-[#2563eb] to-[#60a5fa]",
     featured: true,
   },
   {
-    id: "supplements",
-    title: "Supplement Science",
+    id: "reports",
+    title: "Automated Reports",
     description:
-      "Clinically formulated testosterone support backed by peer-reviewed research. Ingredients dosed for efficacy, third-party tested for purity and potency.",
-    cta: "Explore Supplements",
+      "Daily summaries and weekly environmental reports generated automatically. Compliance-ready logs for food safety, pharmaceutical, and regulatory audits.",
+    cta: "Explore Reports",
     color: "from-[#1A3A1A] via-[#0D4A1A] to-[#2E8B3A]",
   },
 ];
 
 export const FEATURES = [
   {
-    id: "precision-testing",
-    tag: "Precision Testing",
-    title: "Clinical Accuracy, From Home",
+    id: "live-monitoring",
+    tag: "Live Monitoring",
+    title: "See Every Location in Real Time",
     description:
-      "Testogauge's at-home testing kits use the same immunoassay technology trusted by hospitals worldwide. Simply collect your sample, mail it to our CLIA-certified partner lab, and receive a comprehensive hormonal report within 48 hours — complete with physician-reviewed interpretation.",
+      "EnviroWatch gives you a live view of temperature, humidity, and device status across all your commercial locations. Whether you manage one restaurant or a portfolio of pharmacies, every reading is visible in a single dashboard — updated continuously, accessible from any device.",
     bullets: [
-      "Total & Free Testosterone",
-      "SHBG, LH, FSH, Estradiol",
-      "DHEA-S, Cortisol, Thyroid panel",
-      "Physician-reviewed results",
+      "Temperature and humidity from every device",
+      "Device online/offline status",
+      "Location-by-location overview",
+      "Mobile and desktop access",
     ],
-    cta: "View Testing Kits",
+    cta: "View Dashboard Demo",
   },
   {
-    id: "digital-platform",
-    tag: "Digital Intelligence",
-    title: "Your Hormonal Health, Intelligently Tracked",
+    id: "alert-engine",
+    tag: "Smart Alerts",
+    title: "Get Notified Before It Becomes a Problem",
     description:
-      "The Testogauge digital platform transforms raw biomarker data into actionable health intelligence. Monitor trends over time, receive personalized recommendations powered by machine learning, and collaborate with your clinician through our secure provider portal.",
+      "Define safe ranges for each device and let EnviroWatch watch around the clock. When a reading crosses a warning or critical threshold — or a device goes offline — you receive an immediate notification. No manual checking required.",
     bullets: [
-      "Longitudinal trend analysis",
-      "AI-powered health recommendations",
-      "Secure clinician data sharing",
-      "iOS & Android apps",
+      "High and low temperature alerts",
+      "High humidity alerts",
+      "Device offline notifications",
+      "Email, SMS, and webhook delivery",
     ],
-    cta: "Explore the Platform",
+    cta: "Configure Your Alerts",
   },
   {
-    id: "supplements",
-    tag: "Supplement Science",
-    title: "Formulated for Real Results",
+    id: "reports",
+    tag: "Reporting",
+    title: "Compliance Reports Without the Manual Work",
     description:
-      "Every Testogauge supplement is developed by our in-house scientific advisory board, manufactured in FDA-registered, GMP-certified facilities, and independently verified by third-party testing. No proprietary blends. No hidden fillers. Just transparency.",
+      "EnviroWatch generates daily and weekly environmental reports automatically. Every reading is logged with a timestamp and exportable to PDF or CSV — giving you the audit trail that food safety, pharmaceutical, and building compliance requires.",
     bullets: [
-      "Peer-reviewed ingredient selection",
-      "Clinically effective dosages",
-      "Third-party purity verified",
-      "Subscription & free shipping",
+      "Daily temperature summary reports",
+      "Weekly environmental overview",
+      "Alert history and incident log",
+      "PDF and CSV export",
     ],
-    cta: "Shop Supplements",
+    cta: "Explore Reports",
   },
 ] as const;
 
 export const RESEARCH_STATS = [
-  { value: "23", label: "Published Studies" },
-  { value: "8",  label: "Patents Filed" },
-  { value: "12", label: "Clinical Trials" },
+  { value: "2–4°C", label: "Fridge drift before damage" },
+  { value: "15 min", label: "Avg time to alert" },
+  { value: "90%", label: "Loss events preventable" },
 ] as const;
 
 export const TESTIMONIALS = [
   {
-    id: "james-m",
+    id: "sarah-m",
     quote:
-      "Testogauge gave me a complete picture of my hormonal health I never had before. The dashboard is intuitive and the results were life-changing.",
-    author: "James M.",
-    role: "Verified Customer, USA",
-    initials: "JM",
-    color: "#E8511A",
+      "We had a walk-in fridge fail on a Friday night. EnviroWatch sent an alert at 11pm and we had someone there before we lost $3,000 of stock. It paid for itself in one incident.",
+    author: "Sarah M.",
+    role: "Restaurant Owner, Toronto",
+    initials: "SM",
+    color: "#2563eb",
   },
   {
-    id: "dr-rachel",
+    id: "dr-patel",
     quote:
-      "As a physician, I recommend Testogauge to patients who want data-driven insight into their testosterone health between clinic visits. The clinician portal is excellent.",
-    author: "Dr. Rachel T., MD",
-    role: "Endocrinologist, Toronto",
-    initials: "DR",
-    color: "#002D5E",
+      "As a pharmacy, medication storage compliance is non-negotiable. EnviroWatch gives us continuous logs and automated reports that satisfy every audit requirement without any manual work.",
+    author: "Dr. Patel",
+    role: "Pharmacy Manager, Vancouver",
+    initials: "DP",
+    color: "#0f172a",
   },
   {
-    id: "alex-p",
+    id: "mark-r",
     quote:
-      "I've tried every testosterone supplement on the market. Testogauge is the only brand that showed me real numbers alongside the product — and they worked.",
-    author: "Alex P.",
-    role: "Verified Customer, UK",
-    initials: "AP",
-    color: "#1A6E3C",
+      "We monitor 12 locations from one dashboard. Setting up each site took about 10 minutes. The alerts have caught two fridge failures and one HVAC issue that would have been expensive to miss.",
+    author: "Mark R.",
+    role: "Facilities Manager, Metro Grocery",
+    initials: "MR",
+    color: "#2563eb",
   },
 ] as const;
 
 export const NEWS = [
   {
-    id: "cognitive-study",
-    tag: "Research",
-    title:
-      "New Study Links Optimized Testosterone to Improved Cognitive Function in Men Over 40",
+    id: "cold-chain-guide",
+    tag: "Guide",
+    title: "How to Build a Food Safety Temperature Monitoring Program for Your Restaurant",
     excerpt:
-      "Our research team published findings in the Journal of Clinical Endocrinology showing a 34% improvement in executive function scores among men with optimized T levels.",
+      "A practical guide for restaurant owners and managers on setting up continuous temperature monitoring, configuring alerts, and generating HACCP-aligned reports.",
     date: "Apr 2026",
     featured: true,
   },
   {
-    id: "15-biomarker-panel",
-    tag: "Product",
-    title: "Testogauge Launches Comprehensive 15-Biomarker Executive Panel",
+    id: "pharmacy-compliance",
+    tag: "Compliance",
+    title: "Pharmaceutical Cold Storage Monitoring: What Regulators Expect in 2026",
     date: "Mar 2026",
   },
   {
-    id: "apac-expansion",
-    tag: "Company",
-    title:
-      "Testogauge Expands Operations to 12 New Countries in Asia-Pacific Region",
+    id: "server-room-guide",
+    tag: "IT Operations",
+    title: "Server Room Temperature Monitoring: Preventing Hardware Failure Before It Happens",
     date: "Feb 2026",
   },
 ] as const;
 
 export const SUSTAINABILITY = {
-  heading: "Health for People. Care for the Planet.",
+  heading: "Built to Last, Designed to Reduce Waste",
   description:
-    "Testogauge is committed to sustainable operations — from compostable test kit packaging and carbon-neutral shipping to fair-trade ingredient sourcing and transparent supply chains.",
+    "By helping businesses catch equipment failures early, EnviroWatch reduces food waste, prevents unnecessary equipment replacement, and supports energy-efficient operations through better environmental data.",
   goals: [
     {
       icon: "🌿",
-      title: "Carbon Neutral by 2028",
-      desc: "Across all operations and logistics",
+      title: "Reduce Food Waste",
+      desc: "Prevent spoilage from undetected cold chain failures",
+    },
+    {
+      icon: "⚡",
+      title: "Energy Efficiency",
+      desc: "Use environmental data to optimize HVAC and refrigeration",
     },
     {
       icon: "♻️",
-      title: "100% Recyclable Packaging",
-      desc: "Plastic-free test kits by 2026",
-    },
-    {
-      icon: "🤝",
-      title: "Ethical Sourcing",
-      desc: "Fair-trade verified ingredient partners",
+      title: "Long Device Life",
+      desc: "Durable hardware designed for years of continuous operation",
     },
   ],
-  progress: 80,
+  progress: 0,
 } as const;
 
 export const NAV = {
   products: {
-    label: "Products & Solutions",
+    label: "Products",
     sections: {
-      "Testing Kits": [
-        "At-Home Testosterone Test",
-        "Comprehensive Hormone Panel",
-        "Executive Health Screen",
+      "Monitoring Devices": [
+        "EnviroSense Monitor",
+        "TempProbe WP",
+        "ConnectHub Gateway",
       ],
-      Supplements: [
-        "Testosterone Support Formula",
-        "Performance Stack",
-        "Recovery Blend",
+      Platform: [
+        "EnviroWatch Dashboard",
+        "Alerts & Notifications",
+        "Reports & Compliance",
       ],
-      "Digital Solutions": [
-        "Testogauge App",
-        "Health Dashboard",
-        "Clinician Portal",
+      "By Industry": [
+        "Restaurants & Food Service",
+        "Pharmacies & Clinics",
+        "Warehouses & Cold Storage",
       ],
     },
   },
-  digital: {
-    label: "Digital Health",
+  solutions: {
+    label: "Solutions",
     sections: {
-      Platform: ["Health Analytics", "Trend Monitoring", "AI Insights"],
+      Industries: [
+        "Food Service",
+        "Healthcare",
+        "Logistics",
+        "Commercial Buildings",
+      ],
     },
   },
-  topLinks: ["About Us", "Investors", "Careers", "Contact"],
-  mainLinks: ["Science", "Sustainability", "Investors", "Careers"],
+  topLinks: ["About Us", "Pricing", "Careers", "Contact"],
+  mainLinks: ["Products", "Solutions", "Industries", "Pricing"],
 };
 
 export const FOOTER = {
-  tagline: "Precision hormonal health for performance-driven individuals.",
-  copyright: "© 2026 Testogauge Ltd. All rights reserved. ABN 12 345 678 901",
+  tagline: "Real-time environmental monitoring for commercial spaces.",
+  copyright: "© 2026 EnviroWatch. All rights reserved.",
   columns: {
     Products: [
-      "At-Home Test Kits",
-      "Hormone Panel",
-      "Executive Screen",
-      "Testosterone Support",
-      "Performance Stack",
+      "EnviroSense Monitor",
+      "TempProbe WP",
+      "ConnectHub Gateway",
+      "EnviroWatch Platform",
     ],
-    "Digital Health": [
-      "Testogauge App",
-      "Health Dashboard",
-      "Clinician Portal",
-      "API Access",
+    Solutions: [
+      "Restaurants & Food Service",
+      "Pharmacies & Clinics",
+      "Cold Storage",
+      "Server Rooms",
+      "Warehouses",
+      "Greenhouses",
     ],
     Company: [
       "About Us",
-      "Science & Research",
-      "Sustainability",
-      "Investors",
-      "Newsroom",
+      "Pricing",
       "Careers",
+      "Changelog",
+      "Contact",
     ],
     Support: [
-      "Contact Us",
-      "FAQ",
-      "How It Works",
-      "Shipping & Returns",
+      "Documentation",
+      "FAQs",
+      "Getting Started",
       "Privacy Policy",
+      "Terms of Service",
     ],
   },
   newsletter: {
     heading: "Stay informed",
     subtext:
-      "Subscribe to our newsletter for research updates, product launches, and health insights.",
+      "Product updates, monitoring guides, and best practices for commercial environmental monitoring.",
   },
-  legal: ["Privacy Policy", "Terms of Use", "Cookie Settings", "Accessibility"],
+  legal: ["Privacy Policy", "Terms of Use", "Cookie Settings"],
 };
 
 export const PARTNERS = [
-  "MayoClinic",
-  "Cleveland Clinic",
-  "Johns Hopkins",
-  "NHS",
-  "Cedars Sinai",
-  "Mount Sinai",
+  "Food Safety Alliance",
+  "National Restaurant Association",
+  "Cold Chain Federation",
+  "Pharmacy Guild",
+  "Data Centre Alliance",
+  "Greenhouse Growers Association",
 ];
 
 export const INVESTOR = {
-  heading: "Creating Long-Term Value",
+  heading: "Building the Standard for Commercial Environmental Monitoring",
   description:
-    "Testogauge is listed on the NASDAQ. We are committed to transparent reporting and delivering sustainable shareholder value through innovation in precision health.",
+    "EnviroWatch is building the monitoring infrastructure that commercial businesses depend on to protect products, meet compliance requirements, and prevent avoidable losses.",
   links: [
-    "Annual Reports",
-    "ASX Announcements",
-    "Financial Calendar",
-    "Investor Day 2026",
+    "Company Overview",
+    "Market Opportunity",
+    "Contact Investors",
   ],
 };
 
 export const CAREERS = {
-  heading: "Join the Team Shaping the Future of Men's Health",
+  heading: "Help Us Protect Every Commercial Space",
   subtext:
-    "We're hiring across science, engineering, clinical, and business roles globally.",
+    "We are hiring across engineering, product, sales, and customer success roles.",
 };

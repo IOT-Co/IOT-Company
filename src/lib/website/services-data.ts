@@ -16,229 +16,150 @@ export interface ServiceCategory {
 
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {
-    id: "monitoring",
-    name: "Monitoring & Data",
+    id: "setup",
+    name: "Setup & Onboarding",
     description:
-      "End-to-end monitoring programs—from sensor installation through continuous data acquisition, visualization, and reporting.",
+      "Get your devices online and your locations configured — guided or self-service, within minutes of unboxing.",
     services: [
       {
-        id: "monitoring-programs",
-        name: "Monitoring Programs",
-        category: "monitoring",
+        id: "device-setup",
+        name: "Device Setup",
+        category: "setup",
         description:
-          "Bespoke short-term, medium-term, and long-term monitoring programs designed to your asset type, risk profile, and regulatory requirements.",
+          "Plug-in configuration guides to get EnviroSense and ConnectHub devices connected to your WiFi network and reporting to the dashboard.",
         icon: "📡",
         items: [
-          "Short-term monitoring (construction phase)",
-          "Real-time continuous monitoring",
-          "Mid-term / periodic monitoring",
-          "Long-term infrastructure surveillance",
-          "Overall monitoring program management",
+          "WiFi network pairing",
+          "Device registration in dashboard",
+          "Location and area assignment",
+          "First reading confirmation",
+          "Remote setup support available",
         ],
       },
       {
-        id: "data-visualization",
-        name: "Data Visualization & Collection",
-        category: "monitoring",
+        id: "dashboard-config",
+        name: "Dashboard Configuration",
+        category: "setup",
         description:
-          "Custom dashboards, automated data collection, and reporting workflows that turn sensor streams into engineering decisions.",
+          "Location setup, device naming, area grouping, and layout configuration tailored to your business structure.",
         icon: "📊",
         items: [
-          "Live dashboard design and deployment",
-          "Automated data quality control",
-          "Threshold alert configuration",
-          "Scheduled report generation",
-          "CSV / XLSX data export",
+          "Location and area setup",
+          "Device naming and labelling",
+          "User account creation",
+          "Role-based access configuration",
+          "Multi-location account structure",
         ],
       },
     ],
   },
   {
-    id: "engineering",
-    name: "Engineering Services",
+    id: "alerts",
+    name: "Alerts & Monitoring",
     description:
-      "Structural, geotechnical, and process engineering expertise to complement our monitoring technology.",
+      "Configure safe thresholds and notification contacts so alerts reach the right person at the right time.",
     services: [
       {
-        id: "structural-engineering",
-        name: "Structural Engineering",
-        category: "engineering",
+        id: "alert-config",
+        name: "Alert Configuration",
+        category: "alerts",
         description:
-          "Structural analysis, load assessments, and SHM program design for bridges, buildings, dams, and industrial structures.",
-        icon: "🏗️",
-      },
-      {
-        id: "municipal-engineering",
-        name: "Municipal Engineering",
-        category: "engineering",
-        description:
-          "Infrastructure condition assessment and monitoring program design for municipal assets—roads, utilities, and public buildings.",
-        icon: "🏙️",
-      },
-      {
-        id: "construction-inspection",
-        name: "Construction Inspection",
-        category: "engineering",
-        description:
-          "Third-party inspection and instrumentation services during construction to verify design assumptions and protect adjacent assets.",
-        icon: "🔍",
-      },
-      {
-        id: "management-consulting",
-        name: "Management Consulting",
-        category: "engineering",
-        description:
-          "Monitoring strategy, technology selection, and program governance consulting for asset owners and operators.",
-        icon: "💼",
-      },
-    ],
-  },
-  {
-    id: "connectivity",
-    name: "Connectivity",
-    description:
-      "IoT network design, installation, and management for remote and industrial sensor deployments.",
-    services: [
-      {
-        id: "iot-connectivity",
-        name: "IoT Network Design",
-        category: "connectivity",
-        description:
-          "LoRaWAN, LTE-M, cellular, and satellite network design and deployment for distributed sensor systems.",
-        icon: "📶",
+          "Define warning and critical thresholds for temperature and humidity at each device. Configure email, SMS, and webhook notification contacts.",
+        icon: "🔔",
         items: [
-          "LoRaWAN gateway installation",
-          "LTE-M / NB-IoT device configuration",
-          "Satellite IoT for remote assets",
-          "Wired Ethernet and fiber backbone",
-          "Edge computing node deployment",
+          "Temperature warning and critical thresholds",
+          "Humidity warning and critical thresholds",
+          "Device offline alerts",
+          "Notification contact setup",
+          "Alert escalation configuration",
         ],
       },
-    ],
-  },
-  {
-    id: "testing-calibration",
-    name: "Testing, Calibration & Repairs",
-    description:
-      "Instrument calibration, sensor repair, and performance testing to NIST-traceable standards.",
-    services: [
       {
-        id: "calibration",
-        name: "Calibration Services",
-        category: "testing-calibration",
+        id: "multi-location",
+        name: "Multi-Location Monitoring",
+        category: "alerts",
         description:
-          "NIST-traceable calibration for pressure, temperature, flow, level, and structural monitoring instruments.",
-        icon: "⚖️",
+          "Expand monitoring across multiple sites with consistent configuration, managed from one account.",
+        icon: "📍",
         items: [
-          "On-site field calibration",
-          "Laboratory calibration with certificates",
-          "Calibration management programs",
-          "Pre-deployment testing",
+          "New location onboarding",
+          "Per-location threshold configuration",
+          "Portfolio-level alert overview",
+          "Location health dashboard",
         ],
-      },
-      {
-        id: "repairs",
-        name: "Instrument Repairs",
-        category: "testing-calibration",
-        description:
-          "Factory and field repair services for sensors, transmitters, data loggers, and communication equipment.",
-        icon: "🔧",
       },
     ],
   },
   {
-    id: "inspection-ndt",
-    name: "Inspection & NDT",
+    id: "reporting",
+    name: "Reporting & Compliance",
     description:
-      "Non-destructive testing and inspection services using industry-standard techniques and certified personnel.",
+      "Automated reports and compliance-ready documentation for food safety, pharmaceutical, and regulatory requirements.",
     services: [
       {
-        id: "pipe-inspection",
-        name: "Pipe Inspection",
-        category: "inspection-ndt",
+        id: "compliance-reports",
+        name: "Compliance Reporting",
+        category: "reporting",
         description:
-          "Internal and external pipeline inspection using CCTV, ultrasonic, and corrosion-mapping techniques.",
-        icon: "🔎",
-      },
-      {
-        id: "ndt-services",
-        name: "NDT Services",
-        category: "inspection-ndt",
-        description:
-          "Comprehensive non-destructive testing using certified Level II and Level III technicians.",
-        icon: "🧪",
+          "Daily and weekly environmental reports configured for HACCP, pharmaceutical cold chain, or building compliance requirements.",
+        icon: "📋",
         items: [
-          "Eddy Current Testing (ET)",
-          "Magnetic Testing (MT)",
-          "Penetrant Testing (PT)",
-          "Radiographic Testing (RT)",
-          "Ultrasonic Testing (UT)",
-          "Visual Testing (VT)",
+          "Daily temperature summary reports",
+          "Weekly environmental reports",
+          "Alert history and incident log",
+          "HACCP-aligned log formats",
+          "PDF and CSV export",
+        ],
+      },
+      {
+        id: "data-history",
+        name: "Historical Data & Trends",
+        category: "reporting",
+        description:
+          "Access and analyze historical environmental data with trend charts, anomaly detection, and time-range filtering.",
+        icon: "📈",
+        items: [
+          "Time-range data review",
+          "Temperature and humidity trend charts",
+          "Anomaly detection",
+          "Data export for external systems",
         ],
       },
     ],
   },
   {
-    id: "industrial-automation",
-    name: "Industrial Automation",
+    id: "support",
+    name: "Support & Maintenance",
     description:
-      "Process control, instrumentation panels, and automation systems for industrial facilities.",
+      "Ongoing technical support, device troubleshooting, firmware updates, and account management.",
     services: [
       {
-        id: "process-control",
-        name: "Process Control",
-        category: "industrial-automation",
+        id: "technical-support",
+        name: "Technical Support",
+        category: "support",
         description:
-          "PLC programming, SCADA configuration, and distributed control system integration for industrial processes.",
-        icon: "⚙️",
+          "Device troubleshooting, connectivity issues, and platform support via email and live chat.",
+        icon: "🛠️",
+        items: [
+          "Device connectivity troubleshooting",
+          "Platform support",
+          "Firmware updates",
+          "Replacement device coordination",
+        ],
       },
       {
-        id: "machine-control",
-        name: "Industrial Machine Control",
-        category: "industrial-automation",
+        id: "account-management",
+        name: "Account Management",
+        category: "support",
         description:
-          "Motion control, drives configuration, and machine automation for manufacturing and processing equipment.",
-        icon: "🤖",
-      },
-      {
-        id: "control-panels",
-        name: "Control & Relay Panels",
-        category: "industrial-automation",
-        description:
-          "Custom design, build, and FAT testing of electrical control, relay protection, and MCC panels.",
-        icon: "🔌",
-      },
-      {
-        id: "instrumentation-panels",
-        name: "Instrumentation Panels",
-        category: "industrial-automation",
-        description:
-          "Loop wiring, marshalling panel design, junction box fabrication, and field instrument installation.",
-        icon: "🎛️",
-      },
-    ],
-  },
-  {
-    id: "training",
-    name: "Training",
-    description:
-      "Operator and engineer training programs to maximise the value of monitoring systems and NDT capabilities.",
-    services: [
-      {
-        id: "monitoring-training",
-        name: "Monitoring Systems Training",
-        category: "training",
-        description:
-          "Platform administration, alert configuration, and data interpretation training for engineering and operations teams.",
-        icon: "📚",
-      },
-      {
-        id: "ndt-training",
-        name: "NDT Training & Certification",
-        category: "training",
-        description:
-          "PCN and ASNT-aligned NDT training courses for ET, MT, PT, RT, UT, and VT techniques.",
-        icon: "🎓",
+          "Dedicated account management for Professional and Enterprise customers, including quarterly reviews and expansion planning.",
+        icon: "👤",
+        items: [
+          "Quarterly account reviews",
+          "Expansion planning",
+          "Priority support escalation",
+          "Custom reporting assistance",
+        ],
       },
     ],
   },

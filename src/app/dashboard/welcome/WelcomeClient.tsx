@@ -87,7 +87,7 @@ export function WelcomeClient() {
           eyebrow="Welcome"
           imageSrc={IOT_IMAGES.dataCenterThumb}
           imageAlt="Data center and telemetry pipelines"
-          title={isNew ? "Your workspace is ready" : "Get productive with TESTOGAUGE"}
+          title={isNew ? "Your workspace is ready" : "Get productive with EnviroWatch"}
           description="Follow the steps below to connect instrumentation, validate telemetry, and configure alerting. You can load sample data instantly if hardware is not on site yet."
         />
       </motion.div>
@@ -127,7 +127,7 @@ export function WelcomeClient() {
                   {i + 1}. {step.label}
                 </p>
                 {done ? (
-                  <p className="text-xs text-emerald-800">Completed</p>
+                  <p className="text-xs text-success">Completed</p>
                 ) : (
                   <Link
                     href={step.href}

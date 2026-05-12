@@ -17,41 +17,41 @@ export function CaseStudyCard({ project, index = 0, featured = false, variant = 
   const isLight = variant === "light";
 
   const shell = isLight
-    ? "group flex h-full flex-col overflow-hidden b2b-card border border-[#04342c]/12 bg-white transition-all duration-300 hover:border-[#0f6e56]/35"
+    ? "group flex h-full flex-col overflow-hidden b2b-card border border-[#0f172a]/12 bg-white transition-all duration-300 hover:border-[#2563eb]/35"
     : "group flex h-full flex-col overflow-hidden border border-white/8 bg-white/[0.025] transition-all duration-300 hover:border-white/18 hover:bg-white/[0.045]";
 
   const topBar = isLight
-    ? "flex items-center justify-between border-b border-[#04342c]/10 px-5 py-3"
+    ? "flex items-center justify-between border-b border-[#0f172a]/10 px-5 py-3"
     : "flex items-center justify-between border-b border-white/6 px-5 py-3";
 
   const industry = isLight
-    ? "text-xs font-semibold uppercase tracking-[0.15em] text-[#0f6e56]"
+    ? "text-xs font-semibold uppercase tracking-[0.15em] text-[#2563eb]"
     : "text-xs font-semibold uppercase tracking-[0.15em] text-brand/80";
 
-  const location = isLight ? "text-xs text-[#04342c]/50" : "text-xs text-white/25";
+  const location = isLight ? "text-xs text-[#0f172a]/50" : "text-xs text-white/25";
 
   const title = isLight
-    ? `font-display font-semibold leading-snug text-[#04342c] transition-colors group-hover:text-[#0f6e56] ${
+    ? `font-display font-semibold leading-snug text-[#0f172a] transition-colors group-hover:text-[#2563eb] ${
         featured ? "text-xl lg:text-2xl" : "text-base"
       }`
     : `font-display font-semibold leading-snug text-white/88 transition-colors group-hover:text-white ${
         featured ? "text-xl lg:text-2xl" : "text-base"
       }`;
 
-  const body = isLight ? "mt-3 flex-1 text-sm leading-relaxed text-[#04342c]/70" : "mt-3 flex-1 text-sm leading-relaxed text-white/40";
+  const body = isLight ? "mt-3 flex-1 text-sm leading-relaxed text-[#0f172a]/70" : "mt-3 flex-1 text-sm leading-relaxed text-white/40";
 
   const tag = isLight
-    ? "rounded-md bg-[#e1f5ee]/80 px-2 py-0.5 text-[10px] text-[#04342c]/65"
+    ? "rounded-md bg-[#dbeafe]/80 px-2 py-0.5 text-[10px] text-[#0f172a]/65"
     : "rounded-md bg-white/5 px-2 py-0.5 text-[10px] text-white/35";
 
-  const divider = isLight ? "mt-4 border-t border-[#04342c]/10 pt-4" : "mt-4 border-t border-white/6 pt-4";
+  const divider = isLight ? "mt-4 border-t border-[#0f172a]/10 pt-4" : "mt-4 border-t border-white/6 pt-4";
 
-  const highlight = isLight ? "text-xs font-medium text-[#0f6e56]" : "text-xs font-medium text-brand/80";
+  const highlight = isLight ? "text-xs font-medium text-[#2563eb]" : "text-xs font-medium text-brand/80";
 
-  const meta = isLight ? "text-xs text-[#04342c]/45" : "text-xs text-white/25";
+  const meta = isLight ? "text-xs text-[#0f172a]/45" : "text-xs text-white/25";
 
   const arrow = isLight
-    ? "h-3.5 w-3.5 text-[#04342c]/30 transition-transform group-hover:translate-x-1 group-hover:text-[#0f6e56]"
+    ? "h-3.5 w-3.5 text-[#0f172a]/30 transition-transform group-hover:translate-x-1 group-hover:text-[#2563eb]"
     : "h-3.5 w-3.5 text-white/20 transition-transform group-hover:translate-x-1 group-hover:text-brand";
 
   return (

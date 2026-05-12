@@ -18,8 +18,8 @@ const CONTACT_INFO = [
   {
     icon: Phone,
     label: "Phone",
-    value: "+1 (800) TESTO-GAUGE",
-    href: "tel:+18008378064",
+    value: "+1 (800) ENV-WATCH",
+    href: "tel:+18003683224",
   },
   {
     icon: MapPin,
@@ -54,7 +54,7 @@ export default function ContactPage() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1 }}
-          className="mt-5 max-w-3xl font-display text-4xl font-bold tracking-tight text-[#04342c] sm:text-5xl lg:text-6xl"
+          className="mt-5 max-w-3xl font-display text-4xl font-bold tracking-tight text-[#0f172a] sm:text-5xl lg:text-6xl"
         >
           Talk to our engineers
         </motion.h1>
@@ -62,21 +62,20 @@ export default function ContactPage() {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.22 }}
-          className="mt-5 max-w-xl text-lg leading-relaxed text-[#04342c]/75"
+          className="mt-5 max-w-xl text-lg leading-relaxed text-[#0f172a]/75"
         >
           Share your asset type, risk drivers, and monitoring goals. We&apos;ll align sensor strategy and data
           delivery to the decisions you must make.
         </motion.p>
       </MarketingDarkHero>
 
-      <section className="border-t border-[#04342c]/10 bg-white py-20">
+      <section className="border-t border-[#0f172a]/10 bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <h2 className="font-display text-2xl font-bold text-[#04342c]">Get in touch</h2>
-              <p className="mt-3 text-base leading-relaxed text-[#04342c]/70">
-                TESTOGAUGE supports owners, engineers, and contractors who need defensible monitoring — not dashboard
-                theater.
+              <h2 className="font-display text-2xl font-bold text-[#0f172a]">Get in touch</h2>
+              <p className="mt-3 text-base leading-relaxed text-[#0f172a]/70">
+                EnviroWatch supports business owners, facility managers, and operations teams who need reliable environmental monitoring — not guesswork.
               </p>
 
               <div className="mt-8 space-y-5">
@@ -89,30 +88,30 @@ export default function ContactPage() {
                     transition={{ duration: 0.4, delay: i * 0.08 }}
                     className="flex items-start gap-4"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#04342c]/10 bg-[#f7faf9]">
-                      <item.icon className="h-4 w-4 text-[#0f6e56]" />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#0f172a]/10 bg-[#f8fafc]">
+                      <item.icon className="h-4 w-4 text-[#2563eb]" />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#04342c]/50">
+                      <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#0f172a]/50">
                         {item.label}
                       </p>
                       {item.href ? (
                         <a
                           href={item.href}
-                          className="mt-0.5 block text-sm font-medium text-[#0f6e56] transition-colors hover:text-[#04342c]"
+                          className="mt-0.5 block text-sm font-medium text-[#2563eb] transition-colors hover:text-[#0f172a]"
                         >
                           {item.value}
                         </a>
                       ) : (
-                        <p className="mt-0.5 text-sm text-[#04342c]/80">{item.value}</p>
+                        <p className="mt-0.5 text-sm text-[#0f172a]/80">{item.value}</p>
                       )}
                     </div>
                   </motion.div>
                 ))}
               </div>
 
-              <div className="mt-10 border-t border-[#04342c]/10 pt-10">
-                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#04342c]/50">
+              <div className="mt-10 border-t border-[#0f172a]/10 pt-10">
+                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#0f172a]/50">
                   Global offices
                 </p>
                 <div className="space-y-2">
@@ -123,16 +122,16 @@ export default function ContactPage() {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.4, delay: i * 0.07 }}
-                      className="flex items-center justify-between rounded-lg border border-[#04342c]/10 bg-[#f7faf9] px-4 py-3"
+                      className="flex items-center justify-between rounded-lg border border-[#0f172a]/10 bg-[#f8fafc] px-4 py-3"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-xs font-bold text-[#04342c]/45">{office.code}</span>
+                        <span className="font-mono text-xs font-bold text-[#0f172a]/45">{office.code}</span>
                         <div>
-                          <p className="text-sm font-medium text-[#04342c]">{office.city}</p>
-                          <p className="text-xs text-[#04342c]/55">{office.country}</p>
+                          <p className="text-sm font-medium text-[#0f172a]">{office.city}</p>
+                          <p className="text-xs text-[#0f172a]/55">{office.country}</p>
                         </div>
                       </div>
-                      <span className="rounded bg-[#e1f5ee] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#0f6e56]">
+                      <span className="rounded bg-[#dbeafe] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#2563eb]">
                         {office.role}
                       </span>
                     </motion.div>
@@ -154,17 +153,17 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="border-t border-[#04342c]/10 bg-[#f7faf9] py-12">
+      <section className="border-t border-[#0f172a]/10 bg-[#f8fafc] py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div
-            className="rounded-xl border border-[#04342c]/10 bg-white"
+            className="rounded-xl border border-[#0f172a]/10 bg-white"
             style={{ height: 280 }}
           >
             <div className="flex h-full items-center justify-center">
               <div className="text-center">
-                <MapPin className="mx-auto h-8 w-8 text-[#0f6e56]/60" />
-                <p className="mt-3 text-sm font-medium text-[#04342c]/70">Global office locations</p>
-                <p className="mt-1 text-xs text-[#04342c]/50">Calgary · Dubai · Perth · London</p>
+                <MapPin className="mx-auto h-8 w-8 text-[#2563eb]/60" />
+                <p className="mt-3 text-sm font-medium text-[#0f172a]/70">Global office locations</p>
+                <p className="mt-1 text-xs text-[#0f172a]/50">Calgary · Dubai · Perth · London</p>
               </div>
             </div>
           </div>

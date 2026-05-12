@@ -5,7 +5,13 @@ import { useDeviceTelemetryWithPoll } from "@/lib/realtime/useDeviceTelemetryWit
 import { useSession } from "next-auth/react";
 
 /** Optional: append <code>?liveDevice=123</code> on the devices page to stream that device group. */
-export function DeviceLiveSocket({ deviceId }: { deviceId: number }) {
+export function DeviceLiveSocket({
+  deviceId,
+  onTelemetry,
+}: {
+  deviceId: number;
+  onTelemetry?: (payload: unknown) => void;
+}) {
   const { data: session, status } = useSession();
   const token = session?.accessToken;
   const live = status === "authenticated";
@@ -13,6 +19,7 @@ export function DeviceLiveSocket({ deviceId }: { deviceId: number }) {
     deviceId,
     token,
     live,
+    onTelemetry,
   );
 
   if (!deviceId) return null;

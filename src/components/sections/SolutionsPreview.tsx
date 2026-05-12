@@ -9,7 +9,7 @@ export function SolutionsPreview() {
         <SectionHeading
           eyebrow="Solutions"
           title="Where monitoring changes outcomes"
-          description="From transportation networks to underground works, TESTOGAUGE systems support deformation tracking, water pressure insight, and long-term structural confidence."
+          description="From walk-in fridges to server rooms, EnviroWatch systems support temperature monitoring, humidity control, and environmental compliance across commercial spaces."
         />
         <div className="mt-20 flex flex-col gap-24 lg:gap-28">
           {HOME_SOLUTIONS.map((solution, index) => (

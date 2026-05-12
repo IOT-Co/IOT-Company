@@ -4,7 +4,6 @@ export const DASHBOARD_LAYOUT_VERSION = 1;
 
 export const DASHBOARD_WIDGET_IDS = [
   "project_switcher",
-  "ai_insights",
   "kpi_strip",
   "sensor_charts",
   "fleet_metrics",
@@ -21,7 +20,6 @@ export type DashboardLayout = {
 
 export const DASHBOARD_WIDGET_LABELS: Record<DashboardWidgetId, string> = {
   project_switcher: "Project focus",
-  ai_insights: "AI & anomalies",
   kpi_strip: "KPI summary",
   sensor_charts: "Live sensor charts",
   fleet_metrics: "Battery, signal & map",
@@ -36,7 +34,7 @@ export const DEFAULT_DASHBOARD_LAYOUT: DashboardLayout = {
   hidden: [],
 };
 
-export const LOCAL_STORAGE_DASHBOARD_LAYOUT_KEY = "tg-dashboard-layout-v1";
+export const LOCAL_STORAGE_DASHBOARD_LAYOUT_KEY = "ew-dashboard-layout-v1";
 
 export function normalizeDashboardLayout(raw: unknown): DashboardLayout {
   if (!raw || typeof raw !== "object") {

@@ -1,23 +1,26 @@
 export type ProductIconName =
+  | "thermometer"
   | "droplets"
-  | "axis"
-  | "tilt"
+  | "wifi"
   | "gauge"
-  | "ruler"
-  | "database";
+  | "monitor"
+  | "database"
+  | "wind"
+  | "signal"
+  | "zap";
 
 export type NavItem = {
   href: string;
   label: string;
 };
 
-/** Job / discipline filters for the marketing catalog (not dashboard device types). */
+/** Product category filters for the marketing catalog. */
 export type ProductCategoryId =
-  | "geotechnical"
-  | "structural"
   | "environmental"
-  | "construction"
-  | "acquisition";
+  | "hardware"
+  | "connectivity"
+  | "software"
+  | "accessories";
 
 export type ProductSpec = { label: string; value: string };
 

@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
-const STORAGE_KEY = "tg-hide-jwt-data-plane-banner";
+const STORAGE_KEY = "ew-hide-data-plane-banner";
 
 /**
  * When the user is signed in without a Django access token (e.g. Prisma-only
@@ -52,12 +52,12 @@ export function JwtDataPlaneBanner() {
     >
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 md:flex-row md:items-start md:justify-between md:gap-3">
         <p className="max-w-3xl leading-snug">
-          <span className="font-semibold text-sky-100">Fleet APIs need a Django JWT.</span>{" "}
-          Sign out and sign in with Django running (or use{" "}
+          <span className="font-semibold text-sky-100">Live monitoring data is not available.</span>{" "}
+          Sign out and sign back in with full workspace access, or visit{" "}
           <Link href="/dashboard/settings" className="font-medium underline-offset-2 hover:underline">
             Settings
           </Link>
-          ). Prisma-only sign-in won&apos;t load API data.
+          {" "}to configure your connection.
         </p>
         <div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
           <Button href="/sign-in" variant="outline" className="min-h-9 text-xs">

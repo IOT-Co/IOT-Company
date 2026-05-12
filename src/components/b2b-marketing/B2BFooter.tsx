@@ -20,14 +20,14 @@ function IconYouTube({ className }: { className?: string }) {
 
 export function B2BFooter() {
   return (
-    <footer className="mt-auto border-t border-[#04342c]/10 bg-white text-[#04342c]">
+    <footer className="mt-auto border-t border-[#0f172a]/10 bg-white text-[#0f172a]">
       <B2BContainer className="py-14 sm:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
-            <p className="font-[family-name:var(--font-b2b-display)] text-lg font-semibold tracking-tight text-[#04342c]">
+            <p className="font-[family-name:var(--font-b2b-display)] text-lg font-semibold tracking-tight text-[#0f172a]">
               {B2B_BRAND.name}
             </p>
-            <p className="mt-2 max-w-xs text-sm leading-relaxed text-[#04342c]/65">
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-[#0f172a]/60">
               {B2B_BRAND.tagline}
             </p>
             <div className="mt-5 flex gap-3">
@@ -37,7 +37,7 @@ export function B2BFooter() {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#04342c]/14 text-[#04342c]/70 transition-colors hover:border-[#0f6e56]/35 hover:text-[#0f6e56]"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#0f172a]/12 text-[#0f172a]/60 transition-colors hover:border-[#2563eb]/35 hover:text-[#2563eb]"
                   aria-label={s.label}
                 >
                   {s.label === "LinkedIn" ? <IconLinkedIn className="h-5 w-5" /> : <IconYouTube className="h-5 w-5" />}
@@ -47,11 +47,11 @@ export function B2BFooter() {
           </div>
           {B2B_FOOTER.columns.map((col) => (
             <div key={col.title}>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#04342c]/48">{col.title}</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#0f172a]/45">{col.title}</p>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="text-[#04342c]/75 transition-colors hover:text-[#0f6e56]">
+                    <Link href={l.href} className="text-[#0f172a]/65 transition-colors hover:text-[#2563eb]">
                       {l.label}
                     </Link>
                   </li>
@@ -60,9 +60,9 @@ export function B2BFooter() {
             </div>
           ))}
         </div>
-        <div className="mt-12 border-t border-[#04342c]/10 pt-6 text-xs text-[#04342c]/50">
+        <div className="mt-12 border-t border-[#0f172a]/10 pt-6 text-xs text-[#0f172a]/45">
           {B2B_FOOTER.legal}{" "}
-          <Link href="/terms" className="text-[#04342c]/65 transition-colors hover:text-[#0f6e56]">
+          <Link href="/terms" className="text-[#0f172a]/60 transition-colors hover:text-[#2563eb]">
             Terms
           </Link>
         </div>

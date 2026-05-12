@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Sensors catalog",
   description:
-    "Geotechnical, structural, environmental, and process sensors—filter by discipline and download catalogs.",
+    "Temperature, humidity, and environmental sensors for commercial monitoring — filter by category and explore the full hardware catalog.",
 };
 
 export default function ProductsSensorsPage() {

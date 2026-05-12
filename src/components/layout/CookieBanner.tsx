@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-const STORAGE_KEY = "tg_cookie_ack";
+const STORAGE_KEY = "ew_cookie_ack";
 
 export function CookieBanner() {
   const [visible, setVisible] = useState(false);

@@ -13,11 +13,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
   title: {
-    default: "TESTOGAUGE | Precision Monitoring for Critical Structures",
-    template: "%s | TESTOGAUGE",
+    default: "EnviroWatch | Real-Time Environmental Monitoring for Commercial Spaces",
+    template: "%s | EnviroWatch",
   },
   description:
-    "Advanced instrumentation and real-time monitoring solutions for geotechnical, structural, and infrastructure applications.",
+    "Monitor temperature, humidity, and environmental conditions across your commercial locations. Prevent product loss, stay compliant, and get instant alerts — 24/7.",
 };
 
 export default function RootLayout({

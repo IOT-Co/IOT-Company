@@ -12,7 +12,7 @@ export function ProjectTable({
   showConsoleLink = true,
 }: ProjectTableProps) {
   return (
-    <div className="overflow-x-auto rounded-sm border border-border">
+    <div className="overflow-x-auto rounded-xl border border-border">
       <table className="w-full min-w-[520px] text-left text-sm">
         <thead>
           <tr className="border-b border-border bg-surface-muted">
@@ -40,7 +40,7 @@ export function ProjectTable({
         </thead>
         <tbody>
           {projects.map((p) => (
-            <tr key={p.id} className="border-b border-border last:border-0">
+            <tr key={p.id} className="border-b border-border transition-colors last:border-0 hover:bg-surface-muted/40">
               <td className="px-4 py-3 font-medium text-foreground">{p.name}</td>
               <td className="px-4 py-3 text-muted">{p.region}</td>
               <td className="px-4 py-3">

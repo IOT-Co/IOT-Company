@@ -10,7 +10,7 @@ const tips = [
   {
     icon: Filter,
     title: "Filter by discipline",
-    body: "Use tags like geotechnical, structural, or journals to focus on what your program needs.",
+    body: "Use tags like food safety, pharmaceutical, or compliance to focus on what your program needs.",
   },
   {
     icon: ExternalLink,

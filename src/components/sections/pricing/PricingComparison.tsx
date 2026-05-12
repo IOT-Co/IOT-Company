@@ -1,5 +1,25 @@
 import { PRICING_COMPARISON_ROWS } from "@/lib/pricing-data";
 import { FadeInView } from "@/components/ui/Motion";
+import { Check, Minus } from "lucide-react";
+
+function CellValue({ value, accent }: { value: string; accent?: boolean }) {
+  if (value === "—") {
+    return (
+      <span className="inline-flex items-center justify-center">
+        <Minus className="h-4 w-4 text-border-strong" aria-label="Not included" />
+      </span>
+    );
+  }
+  if (value === "Included") {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <Check className={`h-4 w-4 shrink-0 ${accent ? "text-accent" : "text-success"}`} aria-hidden />
+        <span className={accent ? "text-accent font-medium" : "text-muted"}>{value}</span>
+      </span>
+    );
+  }
+  return <span className={accent ? "font-medium text-foreground" : "text-muted"}>{value}</span>;
+}
 
 export function PricingComparison() {
   return (
@@ -14,41 +34,48 @@ export function PricingComparison() {
             negotiated scope—not fixed caps.
           </p>
         </FadeInView>
-        <FadeInView className="mt-12 overflow-x-auto rounded-sm border border-border">
+
+        <FadeInView className="mt-12 overflow-x-auto rounded-xl border border-border shadow-card">
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-surface-muted">
-                <th className="px-5 py-4 font-display text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+                <th className="w-[38%] px-6 py-4 font-display text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                   Capability
                 </th>
-                <th className="px-5 py-4 font-display text-xs font-semibold uppercase tracking-[0.15em] text-foreground">
+                <th className="px-6 py-4 font-display text-xs font-semibold uppercase tracking-[0.15em] text-foreground">
                   Starter
                 </th>
-                <th className="px-5 py-4 font-display text-xs font-semibold uppercase tracking-[0.15em] text-accent">
+                <th className="bg-accent/[0.05] px-6 py-4 font-display text-xs font-semibold uppercase tracking-[0.15em] text-accent">
                   Professional
                 </th>
-                <th className="px-5 py-4 font-display text-xs font-semibold uppercase tracking-[0.15em] text-foreground">
+                <th className="px-6 py-4 font-display text-xs font-semibold uppercase tracking-[0.15em] text-foreground">
                   Enterprise
                 </th>
               </tr>
             </thead>
             <tbody>
-              {PRICING_COMPARISON_ROWS.map((row) => (
+              {PRICING_COMPARISON_ROWS.map((row, i) => (
                 <tr
                   key={row.label}
-                  className="border-b border-border last:border-0"
+                  className={`border-b border-border last:border-0 ${
+                    i % 2 === 0 ? "bg-surface" : "bg-surface-muted/40"
+                  }`}
                 >
                   <th
                     scope="row"
-                    className="px-5 py-3.5 font-medium text-foreground"
+                    className="px-6 py-4 font-medium text-foreground"
                   >
                     {row.label}
                   </th>
-                  <td className="px-5 py-3.5 text-muted">{row.starter}</td>
-                  <td className="bg-accent/[0.06] px-5 py-3.5 text-muted">
-                    {row.professional}
+                  <td className="px-6 py-4">
+                    <CellValue value={row.starter} />
                   </td>
-                  <td className="px-5 py-3.5 text-muted">{row.enterprise}</td>
+                  <td className="bg-accent/[0.04] px-6 py-4">
+                    <CellValue value={row.professional} accent />
+                  </td>
+                  <td className="px-6 py-4">
+                    <CellValue value={row.enterprise} />
+                  </td>
                 </tr>
               ))}
             </tbody>

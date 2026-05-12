@@ -7,7 +7,6 @@ import { DashboardPreferences } from "./DashboardPreferences";
 import { WebhooksClient } from "./WebhooksClient";
 import { NotificationChannelsClient } from "./NotificationChannelsClient";
 import { RetentionPolicyClient } from "./RetentionPolicyClient";
-import { DASHBOARD_DEMO } from "@/lib/dashboard-demo";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -26,14 +25,17 @@ export default async function DashboardSettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-        Settings
-      </h1>
-      <p className="mt-2 text-sm text-muted">
-        Account details from your session. Password changes use your
-        registration flow; there is no hosted email reset for credentials
-        auth in this demo.
-      </p>
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2563eb]">
+          Account
+        </p>
+        <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Settings
+        </h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+          Manage your profile, notification preferences, workspace configuration, and security settings.
+        </p>
+      </div>
 
       <div className="mt-10 space-y-8">
         <section className="tg-card p-6">
@@ -90,12 +92,10 @@ export default async function DashboardSettingsPage() {
             Workspace
           </p>
           <p className="mt-3 text-sm text-foreground">
-            {company ?? DASHBOARD_DEMO.organization}
+            {company ?? "—"}
           </p>
           <p className="mt-2 text-sm text-muted">
-            Plan:{" "}
-            <span className="text-foreground">{DASHBOARD_DEMO.plan.name}</span>
-            . Manage seats and billing from the billing area.
+            Manage seats, usage, and billing from the billing area.
           </p>
           <Button
             href="/dashboard/billing"
@@ -111,8 +111,7 @@ export default async function DashboardSettingsPage() {
             Security
           </p>
           <p className="mt-3 text-sm text-muted">
-            With Django JWT you can change your password below. For access
-            issues,{" "}
+            Change your account password below. For access issues, visit{" "}
             <Link
               href="/dashboard/support"
               className="font-medium text-accent hover:text-foreground"
@@ -124,7 +123,7 @@ export default async function DashboardSettingsPage() {
               href="/contact"
               className="font-medium text-accent hover:text-foreground"
             >
-              contact
+              contact us
             </Link>
             .
           </p>
@@ -140,12 +139,12 @@ export default async function DashboardSettingsPage() {
           </p>
           <p className="mt-4 text-sm text-muted">
             Use the <strong className="text-foreground">Sign out</strong>{" "}
-            control in the sidebar, or{" "}
+            button in the sidebar footer, or{" "}
             <Link
               href="/"
               className="font-medium text-accent hover:text-foreground"
             >
-              return to the marketing site
+              return to the homepage
             </Link>
             .
           </p>

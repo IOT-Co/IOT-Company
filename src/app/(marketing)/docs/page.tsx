@@ -6,7 +6,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Documentation",
   description:
-    "Get started with TESTOGAUGE HTTP ingest, WebSockets, and the client dashboard.",
+    "Get started with EnviroWatch HTTP ingest, WebSockets, and the client dashboard.",
 };
 
 export default function DocsPage() {
@@ -14,7 +14,7 @@ export default function DocsPage() {
     <>
       <PageHeader
         title="Documentation"
-        description="Quick reference for developers and field integrators connecting gateways to the TESTOGAUGE API."
+        description="Quick reference for developers and field integrators connecting gateways to the EnviroWatch API."
       />
       <div className="mx-auto max-w-3xl space-y-12 px-4 py-16 sm:px-6 lg:px-8">
         <section className="tg-card p-6 sm:p-8">
@@ -155,10 +155,9 @@ Authorization: Bearer <access_jwt>`}
             Dashboard authentication
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            The Next.js app uses NextAuth with Django JWT when{" "}
-            <code className="text-xs">NEXT_PUBLIC_DJANGO_API_URL</code> is set.
-            Sign in returns an access token used for API and WebSocket query
-            parameters.
+            The dashboard uses token-based authentication. Signing in returns a
+            short-lived access token used for all API calls and WebSocket connections.
+            Tokens are automatically refreshed in the background during active sessions.
           </p>
         </section>
 
@@ -167,10 +166,8 @@ Authorization: Bearer <access_jwt>`}
             Enterprise SSO
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            SAML 2.0 and OIDC single sign-on are not enabled in this demo
-            repository. Production deployments typically front the app with an
-            identity provider or add an Auth.js / Django Social Auth
-            integration—contact your account team for a scoped design.
+            SAML 2.0 and OIDC single sign-on are available on enterprise plans.
+            Contact your account team for a scoped SSO integration design.
           </p>
         </section>
 

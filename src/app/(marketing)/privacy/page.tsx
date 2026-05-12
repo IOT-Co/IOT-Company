@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy",
   description:
-    "How TESTOGAUGE describes handling of information for this marketing site and demo dashboard.",
+    "How EnviroWatch handles information for this marketing site and demo dashboard.",
 };
 
 export default function PrivacyPage() {
@@ -24,8 +24,7 @@ export default function PrivacyPage() {
               Contact form submissions include the fields you provide (name,
               email, message, and optional project context). Authentication for
               the dashboard uses cookies and tokens as implemented by your
-              deployment (e.g. NextAuth session cookies, Django JWT when
-              configured).
+              deployment (e.g. session cookies and secure tokens).
             </p>
           </section>
           <section>
@@ -34,7 +33,7 @@ export default function PrivacyPage() {
             </h2>
             <p className="mt-3">
               Information is used to respond to inquiries and to operate the
-              monitoring demo. Production deployments should document lawful
+              EnviroWatch platform. Deployments should document lawful
               bases, retention, subprocessors, and regional rights (GDPR, CCPA,
               etc.) as applicable.
             </p>

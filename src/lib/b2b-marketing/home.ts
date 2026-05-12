@@ -1,57 +1,57 @@
 export const B2B_HOME_STATS = [
-  { value: "14", label: "Sectors served" },
-  { value: "60+", label: "Sensor families" },
-  { value: "3,200+", label: "Projects delivered" },
-  { value: "24/7", label: "Helpdesk" },
+  { value: "500+", label: "Locations monitored" },
+  { value: "8", label: "Industries served" },
+  { value: "< 5 min", label: "Setup time per device" },
+  { value: "24/7", label: "Alert coverage" },
 ] as const;
 
 export const B2B_HOME_SECTORS = [
-  { title: "Energy & renewable", href: "/industries/energy-renewable", blurb: "Wind, solar, hydro, and storage civil assets." },
-  { title: "Oil & gas", href: "/industries/oil-gas", blurb: "Pipelines, terminals, and offshore structures." },
-  { title: "Ports & marine", href: "/industries/ports-marine", blurb: "Wharves, quay walls, and coastal protection." },
-  { title: "Bridges", href: "/industries/transportation", blurb: "Deck, piers, bearings, and stay systems." },
-  { title: "Tunnels & metros", href: "/industries/transportation", blurb: "Convergence, settlement, and convergence monitoring." },
-  { title: "Mining & tailings", href: "/sectors/mining-tailings", blurb: "TSFs, slopes, and water management." },
+  { title: "Restaurants & Food Service", href: "/industries/restaurants", blurb: "Walk-in fridges, freezers, and food storage monitoring." },
+  { title: "Pharmacies & Clinics", href: "/industries/pharmacies", blurb: "Medication and vaccine cold storage compliance." },
+  { title: "Cold Storage & Grocery", href: "/industries/cold-storage", blurb: "Display cases, back-of-house, and cold chain visibility." },
+  { title: "Warehouses", href: "/industries/warehouses", blurb: "Zone-based temperature and humidity for large facilities." },
+  { title: "Server Rooms", href: "/industries/server-rooms", blurb: "Rack-level heat and humidity to protect IT infrastructure." },
+  { title: "Greenhouses", href: "/industries/greenhouses", blurb: "Growing zone climate control and soil temperature monitoring." },
 ] as const;
 
 export const B2B_STACK = [
-  { n: "01", title: "Sensors", body: "Geotechnical, structural, environmental, and process instrumentation calibrated for harsh field duty." },
-  { n: "02", title: "Connectivity", body: "LTE, LoRaWAN, satellite, and industrial buses with secure edge acquisition." },
-  { n: "03", title: "Software", body: "Acquisition, validation, alarming, and long-term records aligned to owner workflows." },
-  { n: "04", title: "Solutions", body: "Program design, installation, commissioning, and lifecycle support from one accountable team." },
+  { n: "01", title: "Sensor devices", body: "Compact WiFi monitors measuring temperature, humidity, and pressure. Installs in minutes with no tools or cabling." },
+  { n: "02", title: "Connectivity", body: "WiFi with local offline buffering — no data lost during outages. ConnectHub for multi-probe locations." },
+  { n: "03", title: "Dashboard", body: "Live readings, device status, alert history, and location management from one cloud platform." },
+  { n: "04", title: "Alerts & reports", body: "Configurable thresholds, instant notifications, and automated daily and weekly reports." },
 ] as const;
 
 export const B2B_HOME_PROJECTS = [
   {
-    slug: "tailings",
-    title: "Tailings dam integrity",
-    href: "/projects/tailings-dam-monitoring",
+    slug: "restaurant",
+    title: "Restaurant cold chain monitoring",
+    href: "/projects",
     size: "large" as const,
-    blurb: "Distributed piezometers, inclinometers, and GNSS on a high-consequence TSF.",
+    blurb: "Four EnviroSense monitors covering walk-in fridge, walk-in freezer, prep area, and dry storage — with overnight alerts for the owner.",
   },
   {
-    slug: "metro",
-    title: "Metro convergence",
+    slug: "pharmacy",
+    title: "Pharmacy compliance monitoring",
     href: "/projects",
     size: "small" as const,
-    blurb: "Tunnel rings, shafts, and third-party assets under inner-city constraints.",
+    blurb: "Continuous medication fridge monitoring with tamper-evident logs for regulatory audits.",
   },
   {
-    slug: "offshore",
-    title: "Offshore jacket monitoring",
+    slug: "warehouse",
+    title: "Multi-zone warehouse",
     href: "/projects",
     size: "small" as const,
-    blurb: "Fatigue-critical joints with long-baseline displacement sensing.",
+    blurb: "Six ConnectHub devices across three warehouse zones, managed from a single dashboard.",
   },
 ] as const;
 
 export const B2B_HOME_NEWS = [
-  { title: "GISTM-aligned monitoring kits now shipping", date: "Mar 2026", href: "/changelog" },
-  { title: "New ATEX/IECEx catalog for process interfaces", date: "Feb 2026", href: "/products" },
+  { title: "EnviroWatch now supports SMS alerts for all plans", date: "Apr 2026", href: "/changelog" },
+  { title: "New automated weekly report format with trend charts", date: "Mar 2026", href: "/changelog" },
 ] as const;
 
 export const B2B_HOME_PODCAST = {
-  title: "Signals & Structures",
-  episode: "Ep. 42 — Designing redundancy without dashboard noise",
+  title: "Cold Chain & Beyond",
+  episode: "Ep. 08 — Why most food businesses find out about fridge failures too late",
   href: "/resources",
 } as const;

@@ -54,8 +54,7 @@ def normalize_simple_ingest_body(data: dict[str, Any]) -> dict[str, Any]:
         if did is not None:
             out["device_serial"] = str(did).strip()
 
-    if not out.get("timestamp"):
-        out["timestamp"] = datetime.now(timezone.utc)
+    out["timestamp"] = datetime.now(timezone.utc).isoformat()
 
     measurements = out.get("measurements")
     if not isinstance(measurements, dict) or len(measurements) == 0:

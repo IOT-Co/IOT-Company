@@ -21,28 +21,24 @@ export async function DashboardTopBar() {
     : null;
 
   return (
-    <header className="sticky top-0 z-30 hidden border-b border-[#04342c]/8 md:block"
-      style={{ background: "rgba(247,250,249,0.96)", backdropFilter: "blur(12px)" }}
+    <header
+      className="sticky top-0 z-30 hidden border-b border-[#0f172a]/10 md:block"
+      style={{ background: "rgba(255,255,255,0.97)", backdropFilter: "blur(14px)" }}
     >
-      <div className="flex items-center justify-between gap-4 px-6 py-3">
+      {/* Brand accent line at very top */}
+      <div className="h-[2px] w-full bg-gradient-to-r from-[#0f172a] via-[#2563eb] to-[#60a5fa]" />
+
+      <div className="flex items-center justify-between gap-4 px-6 py-2.5">
         {/* Page title / breadcrumb */}
         <DashboardTopBarTitle />
 
         {/* Right side */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Quick nav pills */}
-          <div className="hidden lg:flex items-center gap-1 mr-2">
-            <Link href="/dashboard/advisor"
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium text-[#04342c]/55 transition-colors hover:bg-[#0f6e56]/8 hover:text-[#0f6e56]"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-3.5 w-3.5">
-                <path d="M12 2a8 8 0 0 1 8 8v.5C20 16 16 20 12 20s-8-4-8-9.5V10a8 8 0 0 1 8-8Z" />
-                <path d="M12 20v2M8 22h8" />
-              </svg>
-              AI Advisor
-            </Link>
-            <Link href="/dashboard/alerts"
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium text-[#04342c]/55 transition-colors hover:bg-[#0f6e56]/8 hover:text-[#0f6e56]"
+        <div className="flex items-center gap-3 shrink-0">
+          {/* Quick nav */}
+          <div className="hidden lg:flex items-center gap-1">
+            <Link
+              href="/dashboard/alerts"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium text-[#0f172a]/50 transition-colors hover:bg-[#0f172a]/5 hover:text-[#0f172a]"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-3.5 w-3.5">
                 <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
@@ -51,22 +47,22 @@ export async function DashboardTopBar() {
             </Link>
           </div>
 
-          <div className="h-5 w-px bg-[#04342c]/10" />
+          <div className="hidden lg:block h-4 w-px bg-[#0f172a]/10" />
 
           {/* User chip */}
-          <div className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-1.5 ring-1 ring-[#04342c]/10 shadow-sm">
+          <div className="flex items-center gap-2.5 rounded-lg border border-[#0f172a]/10 bg-[#f8fafc] px-3 py-1.5">
             <div
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold text-white"
-              style={{ background: "linear-gradient(135deg, #0f6e56 0%, #04342c 100%)" }}
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-white"
+              style={{ background: "linear-gradient(135deg, #2563eb 0%, #0f172a 100%)" }}
             >
               {initials}
             </div>
             <div className="hidden sm:block">
-              <p className="text-[12px] font-semibold leading-none text-[#04342c]">
+              <p className="text-[12px] font-semibold leading-none text-[#0f172a]">
                 {name?.trim() || email || "Account"}
               </p>
               {roleLabel ? (
-                <p className="mt-0.5 text-[10px] font-medium text-[#04342c]/45">{roleLabel}</p>
+                <p className="mt-0.5 text-[10px] text-[#0f172a]/40">{roleLabel}</p>
               ) : null}
             </div>
           </div>

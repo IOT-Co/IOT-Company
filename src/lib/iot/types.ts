@@ -1,6 +1,11 @@
 /** Core platform types — extend via config, not ad-hoc strings. */
 
 export type DeviceCategoryId =
+  | "env_monitor"
+  | "temp_probe"
+  | "gateway"
+  | "humidity_sensor"
+  | "pressure_sensor"
   | "piezometer"
   | "inclinometer"
   | "tiltmeter"

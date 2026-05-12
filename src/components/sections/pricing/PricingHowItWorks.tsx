@@ -2,20 +2,20 @@ import { FadeInView } from "@/components/ui/Motion";
 
 const points = [
   {
-    title: "Hardware",
-    body: "Priced from the monitoring scope and sensor mix—piezometric, displacement, strain, tilt, crack response, and logging channels.",
+    title: "Devices",
+    body: "Priced by sensor type and quantity—temperature monitors, probes, gateways, and humidity sensors for each location and zone.",
   },
   {
-    title: "Setup & deployment",
-    body: "Reflects site complexity, installation windows, commissioning depth, and validation rigor required for defensible data.",
+    title: "Setup & onboarding",
+    body: "Reflects the number of locations, device configuration, alert threshold setup, and any compliance reporting requirements.",
   },
   {
     title: "Monthly software",
-    body: "Scales with active projects, enrolled devices, user access, alert sophistication, and reporting expectations.",
+    body: "Scales with active locations, enrolled devices, user accounts, alert rules, and automated reporting cadence.",
   },
   {
-    title: "Enterprise programs",
-    body: "May bundle onboarding, integration, governance reviews, and long-term support into a tailored commercial framework.",
+    title: "Enterprise plans",
+    body: "May bundle multi-site management, API integration, priority support, and custom compliance reporting into a tailored agreement.",
   },
 ] as const;
 
@@ -29,14 +29,14 @@ export function PricingHowItWorks() {
               How pricing works
             </h2>
             <p className="mt-5 text-base leading-relaxed text-muted sm:text-lg">
-              TESTOGAUGE is not a seat-based SaaS bolt-on. Programs align to
-              instrumentation, deployment labor, software scale, and the
-              operational decisions monitoring must support.
+              EnviroWatch is not a per-seat subscription. Plans align to
+              device count, location scale, software features, and the
+              compliance requirements your business needs to meet.
             </p>
             <p className="mt-5 text-sm leading-relaxed text-muted">
-              Quotes are prepared after a short technical scope review—asset
-              types, risk drivers, device counts, and reporting cadence—so
-              numbers map to engineering reality.
+              Quotes are prepared after a brief scope review—business type,
+              number of locations, device count, and reporting needs—so
+              pricing reflects your actual setup.
             </p>
           </FadeInView>
           <div className="flex flex-col gap-8">

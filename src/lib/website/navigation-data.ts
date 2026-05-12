@@ -25,25 +25,26 @@ export const ENTERPRISE_NAV: NavItem[] = [
     label: "Industries",
     dropdown: [
       {
-        title: "Energy",
+        title: "Food & Beverage",
         items: [
-          { href: "/industries/energy-renewable", label: "Energy & Renewable", description: "Wind, solar, substations" },
-          { href: "/industries/oil-gas", label: "Oil & Gas", description: "Upstream, midstream, downstream" },
+          { href: "/industries/restaurants", label: "Restaurants & Food Service", description: "Fridges, freezers, food storage" },
+          { href: "/industries/cold-storage", label: "Cold Storage & Grocery", description: "Display cases, cold rooms, retail" },
+          { href: "/industries/food-production", label: "Food Processing", description: "Production zones, HACCP compliance" },
         ],
       },
       {
-        title: "Infrastructure",
+        title: "Healthcare & Compliance",
         items: [
-          { href: "/industries/transportation", label: "Rail & Transportation", description: "Bridges, tunnels, rail" },
-          { href: "/industries/infrastructure", label: "Dams & Buildings", description: "Dams, foundations, civil" },
-          { href: "/industries/ports-marine", label: "Ports & Marine", description: "Ports, offshore, subsea" },
+          { href: "/industries/pharmacies", label: "Pharmacies & Clinics", description: "Medication and vaccine storage" },
+          { href: "/industries/warehouses", label: "Warehouses & Distribution", description: "Zone-based environmental control" },
         ],
       },
       {
-        title: "Earth & Environment",
+        title: "Commercial & Industrial",
         items: [
-          { href: "/industries/mining-manufacturing", label: "Mining & Manufacturing", description: "Tailings, slopes, assets" },
-          { href: "/industries/environment-geohazards", label: "Environment & Geohazards", description: "Early warning, climate" },
+          { href: "/industries/server-rooms", label: "Server Rooms & Data Centers", description: "Heat and humidity protection" },
+          { href: "/industries/greenhouses", label: "Greenhouses", description: "Climate and soil temperature control" },
+          { href: "/industries/commercial-buildings", label: "Commercial Buildings", description: "HVAC and building environment" },
         ],
       },
     ],
@@ -53,20 +54,18 @@ export const ENTERPRISE_NAV: NavItem[] = [
     label: "Products",
     dropdown: [
       {
-        title: "Sensing",
+        title: "Devices",
         items: [
-          { href: "/products#geotechnical", label: "Geotechnical Sensors", description: "Piezometers, inclinometers, extensometers" },
-          { href: "/products#structural", label: "Structural Sensors", description: "Strain gauges, tiltmeters, crack meters" },
-          { href: "/products#industrial", label: "Industrial Sensors", description: "Pressure, temperature, flow, level" },
-          { href: "/products#vibration", label: "Vibration & Overpressure", description: "Seismographs, blast monitoring" },
+          { href: "/products/envirosense", label: "EnviroSense Monitor", description: "Temperature, humidity & pressure" },
+          { href: "/products/tempprobe-wp", label: "TempProbe WP", description: "Waterproof temperature probe" },
+          { href: "/products/connecthub", label: "ConnectHub Gateway", description: "Multi-sensor WiFi gateway" },
         ],
       },
       {
-        title: "Systems",
+        title: "Platform",
         items: [
-          { href: "/products#connectivity", label: "Connectivity & Gateways", description: "LoRaWAN, LTE, satellite" },
-          { href: "/products#software", label: "Software Applications", description: "IoT platform, SHM, digital twin" },
-          { href: "/products#ews", label: "Early Warning Systems", description: "Real-time alerts and notifications" },
+          { href: "/products/envirowatch-platform", label: "EnviroWatch Platform", description: "Dashboard, alerts & reports" },
+          { href: "/products/sensors", label: "All products", description: "Full product catalog" },
         ],
       },
     ],
@@ -76,30 +75,25 @@ export const ENTERPRISE_NAV: NavItem[] = [
     label: "Services",
     dropdown: [
       {
-        title: "Technical Services",
+        title: "Monitoring Services",
         items: [
-          { href: "/services#monitoring", label: "Monitoring Programs", description: "Short, mid, long-term monitoring" },
-          { href: "/services#engineering", label: "Engineering Services", description: "Structural, geotechnical, civil" },
-          { href: "/services#ndt", label: "Inspection & NDT", description: "ET, MT, PT, RT, UT, VT" },
+          { href: "/services#setup", label: "Device Setup", description: "Guided onboarding and configuration" },
+          { href: "/services#alerts", label: "Alert Configuration", description: "Threshold and notification setup" },
+          { href: "/services#reporting", label: "Compliance Reporting", description: "HACCP and regulatory reports" },
         ],
       },
       {
-        title: "Industrial Services",
+        title: "Support",
         items: [
-          { href: "/services#automation", label: "Industrial Automation", description: "PLC, SCADA, panels, control" },
-          { href: "/services#calibration", label: "Calibration & Repairs", description: "NIST-traceable, field & lab" },
-          { href: "/services#training", label: "Training", description: "Operator and certification training" },
+          { href: "/services#support", label: "Technical Support", description: "Device and platform support" },
+          { href: "/contact", label: "Contact Us", description: "Talk to our team" },
         ],
       },
     ],
   },
   {
-    href: "/projects",
-    label: "Projects",
-  },
-  {
-    href: "/learning",
-    label: "Learning",
+    href: "/pricing",
+    label: "Pricing",
   },
   {
     href: "/company",
